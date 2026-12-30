@@ -1,13 +1,33 @@
--- Low poly scenery for Sunny Shallows: palms, huts, villagers and lamps.
+-- Building blocks for the harbour: worn planks, piles, ropes, carved signs, lamps and the meshes of the zone.
 local WorldKit = require(script.Parent.Parent.WorldKit)
 
 local Props = {}
 
-local WOOD = Color3.fromRGB(150, 100, 62)
-local DARK = Color3.fromRGB(70, 48, 40)
+local TIMBER = {
+	Color3.fromRGB(122, 104, 86),
+	Color3.fromRGB(134, 115, 94),
+	Color3.fromRGB(110, 94, 79),
+	Color3.fromRGB(143, 126, 105),
+	Color3.fromRGB(101, 87, 75),
+}
+local TARRED = Color3.fromRGB(62, 52, 45)
+local ROPE = BrickColor.new("Burlap")
+local BRASS = Color3.fromRGB(176, 138, 74)
+local LETTERS = Color3.fromRGB(236, 224, 198)
+local LAMPLIGHT = Color3.fromRGB(255, 186, 104)
+
+Props.TIMBER, Props.TARRED, Props.BRASS, Props.LAMPLIGHT = TIMBER, TARRED, BRASS, LAMPLIGHT
+
+local random = Random.new(41)
 
 function Props.part(parent: Instance, cframe: CFrame, size: Vector3, color: Color3, extra: any?): any
-	local props: any = { Parent = parent, CFrame = cframe, Size = size, Color = color }
+	local props: any = {
+		Parent = parent,
+		CFrame = cframe,
+		Size = size,
+		Color = color,
+		Material = Enum.Material.Wood,
+	}
 	for key, value in extra or {} do
 		props[key] = value
 	end
@@ -20,135 +40,170 @@ function Props.decor(parent: Instance, cframe: CFrame, size: Vector3, color: Col
 	return part
 end
 
--- An upright cylinder; `cframe` is its centre.
-function Props.pole(
+function Props.mesh(parent: Instance, name: string, cframe: CFrame, options: any?): MeshPart
+	return WorldKit.mesh("Shallows", name, cframe, parent, options)
+end
+
+-- Loose boards laid across the way from one point to the other; the points are on the walking height.
+function Props.deck(
 	parent: Instance,
-	cframe: CFrame,
-	height: number,
+	from: Vector3,
+	to: Vector3,
 	width: number,
-	color: Color3,
-	solid: boolean?
-): any
-	local make = if solid then Props.part else Props.decor
-	return make(
-		parent,
-		cframe * CFrame.Angles(0, 0, math.pi / 2),
-		Vector3.new(height, width, width),
-		color,
-		{ Shape = Enum.PartType.Cylinder }
-	)
-end
-
--- A stretched ball; plain Ball parts are always round.
-function Props.blob(parent: Instance, cframe: CFrame, size: Vector3, color: Color3): BasePart
-	local part = Props.decor(parent, cframe, size, color)
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Parent = part
-	return part
-end
-
-function Props.palm(parent: Instance, base: Vector3, height: number, lean: number)
-	local turn = CFrame.Angles(0, lean, 0)
-	local at = CFrame.new(base) * turn
-	local step = height / 4
-	for index = 1, 4 do
-		at *= CFrame.Angles(math.rad(4.2), 0, 0)
-		local shade = if index % 2 == 0 then Color3.fromRGB(150, 105, 66) else Color3.fromRGB(172, 124, 78)
-		Props.pole(parent, at * CFrame.new(0, step / 2, 0), step + 0.3, 1.9 - index * 0.17, shade, index == 1)
-		at *= CFrame.new(0, step, 0)
+	board: number?,
+	pieces: number?
+)
+	local along = CFrame.lookAt(from, to)
+	local length = (to - from).Magnitude
+	local count = math.max(1, math.round(length / (board or 2)))
+	local step = length / count
+	local split = pieces or 1
+	for index = 1, count do
+		local left = -width / 2
+		for piece = 1, split do
+			-- staggered joints, so no seam runs through the whole deck
+			local right = if piece == split
+				then width / 2
+				else -width / 2 + width * piece / split + ((index * 5) % 7 - 3) * 1.1
+			local wear = random:NextNumber(-0.05, 0)
+			local tilt = CFrame.Angles(random:NextNumber(-0.006, 0.006), 0, 0)
+			Props.part(
+				parent,
+				along * CFrame.new((left + right) / 2, -0.25 + wear, -(index - 0.5) * step) * tilt,
+				Vector3.new(right - left - 0.06, 0.5, step - 0.09),
+				TIMBER[random:NextInteger(1, #TIMBER)]
+			)
+			left = right
+		end
 	end
-	local crown = CFrame.new(at.Position)
-	for index = 1, 6 do
-		local yaw = CFrame.Angles(0, index / 6 * math.pi * 2 + lean, 0)
-		local inner = crown * yaw * CFrame.Angles(math.rad(22), 0, 0) * CFrame.new(0, 0, -2.6)
-		local green = if index % 2 == 0 then Color3.fromRGB(52, 178, 82) else Color3.fromRGB(96, 204, 74)
-		Props.decor(parent, inner, Vector3.new(2.6, 0.3, 5.4), green)
-		local outer = inner
-			* CFrame.new(0, 0, -2.5)
-			* CFrame.Angles(math.rad(-52), 0, 0)
-			* CFrame.new(0, 0, -2.2)
-		Props.decor(parent, outer, Vector3.new(1.7, 0.25, 4.6), green)
-	end
-	for index = 1, 2 do
-		local offset = CFrame.Angles(0, index * 2.1, 0) * CFrame.new(0.8, -0.7, 0)
-		Props.decor(parent, crown * offset, Vector3.new(1.3, 1.3, 1.3), Color3.fromRGB(116, 76, 44), {
-			Shape = Enum.PartType.Ball,
-		})
+	for _, side in { -0.42, 0, 0.42 } do
+		local beam = along * CFrame.new(side * width, -0.95, -length / 2)
+		Props.part(parent, beam, Vector3.new(0.9, 0.9, length), TARRED)
 	end
 end
 
--- A hut whose door looks along the front of `cframe` (on the ground).
-function Props.hut(parent: Instance, cframe: CFrame, wall: Color3, roof: Color3)
-	Props.part(parent, cframe * CFrame.new(0, 4, 0), Vector3.new(14, 8, 11), wall)
+-- A wooden pile from the seabed up; `top` is where it ends above the water.
+function Props.pile(parent: Instance, x: number, z: number, water: number, top: number)
+	local height = 13
+	local lean = CFrame.Angles(0, random:NextNumber(0, 6), 0)
+		* CFrame.Angles(random:NextNumber(-0.02, 0.02), 0, 0)
+	Props.mesh(parent, "Pile", CFrame.new(x, water + top - height, z) * lean, { height = height })
+end
+
+-- A slack rope between two points; the engine draws the curve, so it costs no parts.
+function Props.rope(parent: Instance, from: Vector3, to: Vector3, slack: number?)
+	local holder = Props.decor(parent, CFrame.new(from), Vector3.one * 0.2, TARRED)
+	holder.Name, holder.Transparency = "RopeEnd", 1
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	b.Position = to - from
+	a.Parent, b.Parent = holder, holder
+	local rope = Instance.new("RopeConstraint")
+	rope.Attachment0, rope.Attachment1 = a, b
+	rope.Length = (to - from).Magnitude * (slack or 1.06)
+	rope.Thickness = 0.22
+	rope.Color = ROPE
+	rope.Visible = true
+	rope.Parent = holder
+end
+
+-- Piles with a rope between them along the edge of a deck.
+function Props.railing(parent: Instance, from: Vector3, to: Vector3, spacing: number?)
+	local count = math.max(1, math.round((to - from).Magnitude / (spacing or 9)))
+	local previous
+	for index = 0, count do
+		local spot = from:Lerp(to, index / count)
+		Props.pile(parent, spot.X, spot.Z, spot.Y - 3, 6.1)
+		local knot = spot + Vector3.new(0, 2.5, 0)
+		if previous then
+			Props.rope(parent, previous, knot)
+		end
+		previous = knot
+	end
+end
+
+-- Carved letters on a plank, readable from both sides; `cframe` is the middle of the board.
+function Props.sign(parent: Instance, cframe: CFrame, text: string, width: number, height: number): BasePart
+	local board = Props.decor(parent, cframe, Vector3.new(width, height, 0.35), TARRED, { Name = "Sign" })
 	for _, side in { -1, 1 } do
-		local turn = if side == -1 then CFrame.new() else CFrame.Angles(0, math.pi, 0)
-		Props.part(
-			parent,
-			cframe * CFrame.new(0, 10.4, side * 3.5) * turn,
-			Vector3.new(16, 4.8, 7),
-			roof,
-			{ ClassName = "WedgePart" }
-		)
-		Props.decor(parent, cframe * CFrame.new(side * 7.1, 4, -5.6), Vector3.new(0.6, 8, 0.6), DARK)
-		local window = cframe * CFrame.new(side * 4.2, 4.6, -5.55)
-		Props.decor(parent, window, Vector3.new(3.4, 3.4, 0.3), Color3.fromRGB(245, 250, 255))
 		Props.decor(
 			parent,
-			window * CFrame.new(0, 0, -0.1),
-			Vector3.new(2.6, 2.6, 0.3),
-			Color3.fromRGB(255, 214, 120),
-			{
-				Material = Enum.Material.Neon,
-			}
+			cframe * CFrame.new(0, side * height / 2, 0),
+			Vector3.new(width + 0.3, 0.16, 0.5),
+			BRASS,
+			{ Material = Enum.Material.Metal }
 		)
 	end
-	Props.decor(parent, cframe * CFrame.new(0, 2.8, -5.6), Vector3.new(3.4, 5.6, 0.3), DARK)
-	Props.decor(parent, cframe * CFrame.new(0, 12.9, 0), Vector3.new(16.4, 0.6, 1), DARK)
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = face
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = math.clamp(110 / height, 16, 60)
+		gui.LightInfluence = 0.75
+		gui.MaxDistance = 220
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.48)
+		label.Size = UDim2.fromScale(0.9, 0.78)
+		label.FontFace = Font.fromName("Oswald", Enum.FontWeight.SemiBold)
+		label.TextScaled = true
+		label.TextColor3 = LETTERS
+		label.Text = string.upper(text)
+		label.Parent = gui
+		gui.Parent = board
+	end
+	return board
 end
 
--- A friendly shopkeeper made of parts, standing on the ground at `cframe` and looking forward.
-function Props.villager(parent: Instance, cframe: CFrame, shirt: Color3, hat: Color3)
-	local skin = Color3.fromRGB(240, 190, 140)
-	local function add(x: number, y: number, z: number, size: Vector3, color: Color3, extra: any?): BasePart
-		return Props.decor(parent, cframe * CFrame.new(x, y, z), size, color, extra)
-	end
-	for _, side in { -1, 1 } do
-		add(side * 0.55, 1, 0, Vector3.new(0.9, 2, 1), Color3.fromRGB(58, 80, 130))
-		add(side * 1.45, 3.1, 0, Vector3.new(0.7, 2.1, 0.8), shirt)
-		add(side * 0.45, 5.3, -1.02, Vector3.new(0.28, 0.4, 0.15), DARK)
-	end
-	add(0, 3.1, 0, Vector3.new(2.2, 2.3, 1.3), shirt)
-	add(0, 5.15, 0, Vector3.new(2.2, 2.2, 2.2), skin, { Shape = Enum.PartType.Ball })
-	local lip = Color3.fromRGB(150, 70, 60)
-	add(0, 4.62, -1.03, Vector3.new(0.6, 0.16, 0.12), lip)
-	for _, side in { -1, 1 } do
-		local corner = add(side * 0.4, 4.72, -0.99, Vector3.new(0.34, 0.16, 0.12), lip)
-		corner.CFrame *= CFrame.Angles(0, 0, side * math.rad(38))
-	end
-	Props.pole(parent, cframe * CFrame.new(0, 6.15, 0), 0.25, 3.2, hat)
-	Props.pole(parent, cframe * CFrame.new(0, 6.65, 0), 0.9, 1.9, hat)
-end
-
-function Props.lantern(parent: Instance, base: Vector3, lit: boolean?)
-	Props.pole(parent, CFrame.new(base + Vector3.new(0, 3, 0)), 6, 0.55, DARK)
-	local lamp = Props.decor(
+-- A sign hanging from an arm on a post; `cframe` is on the ground and faces the reader.
+function Props.signpost(parent: Instance, cframe: CFrame, text: string, width: number)
+	local height = 8.4
+	Props.part(parent, cframe * CFrame.new(0, height / 2 - 1, 0), Vector3.new(0.7, height + 2, 0.7), TARRED)
+	Props.decor(
 		parent,
-		CFrame.new(base + Vector3.new(0, 6.5, 0)),
-		Vector3.new(1.3, 1.3, 1.3),
-		Color3.fromRGB(255, 208, 110),
-		{ Material = Enum.Material.Neon }
+		cframe * CFrame.new(width / 2 + 0.1, height - 0.6, 0),
+		Vector3.new(width + 1.6, 0.45, 0.45),
+		TARRED
 	)
-	Props.decor(parent, lamp.CFrame * CFrame.new(0, 0.85, 0), Vector3.new(1.8, 0.4, 1.8), DARK)
-	if lit then
-		WorldKit.light(lamp, Color3.fromRGB(255, 200, 110), 16, 0.8)
+	for _, x in { 0.9, width - 0.3 } do
+		Props.decor(
+			parent,
+			cframe * CFrame.new(x, height - 1.1, 0),
+			Vector3.new(0.12, 0.7, 0.12),
+			Color3.fromRGB(70, 62, 56),
+			{ Material = Enum.Material.CorrodedMetal }
+		)
 	end
+	Props.sign(parent, cframe * CFrame.new(width / 2 + 0.3, height - 2.3, 0), text, width, 1.7)
 end
 
-function Props.barrel(parent: Instance, base: Vector3)
-	Props.pole(parent, CFrame.new(base + Vector3.new(0, 1.3, 0)), 2.6, 2.2, WOOD, true)
-	for _, y in { 0.6, 2 } do
-		Props.pole(parent, CFrame.new(base + Vector3.new(0, y, 0)), 0.25, 2.35, DARK)
+function Props.lamp(parent: Instance, cframe: CFrame, range: number?)
+	local lamp = Props.mesh(parent, "Lamp", cframe, { height = 8.6, decor = true })
+	local at = Instance.new("Attachment")
+	at.Position = Vector3.new(0, lamp.Size.Y * 0.2, 0)
+	at.Parent = lamp
+	WorldKit.light(at :: any, LAMPLIGHT, range or 22, 1.1)
+end
+
+-- Rails and rungs to look at, with an invisible truss that lets swimmers climb out.
+function Props.ladder(parent: Instance, cframe: CFrame)
+	Props.part(
+		parent,
+		cframe * CFrame.new(0, -4, 0),
+		Vector3.new(2, 8, 2),
+		TARRED,
+		{ ClassName = "TrussPart", Transparency = 1, CastShadow = false }
+	)
+	for _, side in { -1, 1 } do
+		Props.decor(parent, cframe * CFrame.new(side, -2.6, 0.3), Vector3.new(0.3, 7.4, 0.35), TIMBER[5])
+	end
+	for rung = 0, 5 do
+		Props.decor(
+			parent,
+			cframe * CFrame.new(0, 0.6 - rung * 1.2, 0.3),
+			Vector3.new(2, 0.22, 0.3),
+			TIMBER[2]
+		)
 	end
 end
 

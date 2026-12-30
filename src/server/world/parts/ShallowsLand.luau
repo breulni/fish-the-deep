@@ -1,178 +1,218 @@
--- The island, its village and the islets around the pier.
-local Props = require(script.Parent.ShallowsProps)
+-- The village on the island, the lighthouse on its headland, and the plants, rocks and boats around them.
 local WorldKit = require(script.Parent.Parent.WorldKit)
+local Props = require(script.Parent.ShallowsProps)
+local Terrain = require(script.Parent.ShallowsTerrain)
 
 local Land = {}
 
-local DECK = 3
-local SAND = Color3.fromRGB(250, 218, 150)
-local DARK = Color3.fromRGB(96, 62, 46)
-local WHITE = Color3.fromRGB(250, 250, 245)
-
 local folder: Instance
 local center: Vector3
+local random: Random
 
-local function at(x: number, y: number, z: number): Vector3
-	return center + Vector3.new(x, y, z)
+-- x, z, radius: where nothing may grow
+local KEEP = {
+	{ 0, 100, 14 },
+	{ -21, 113, 11 },
+	{ 21, 113, 11 },
+	{ 25, 137, 8 },
+	{ -19, 138, 11 },
+	{ -46, 146, 14 },
+	{ 47, 158, 14 },
+	{ 8, 194, 15 },
+	{ -36, 176, 12 },
+	{ 40, 192, 12 },
+	{ -106, -103, 15 },
+}
+
+local function ground(x: number, z: number): Vector3
+	return Terrain.ground(center, x, z)
 end
 
-local function facing(x: number, z: number, towardX: number, towardZ: number): CFrame
-	return CFrame.lookAt(at(x, DECK, z), at(towardX, DECK, towardZ))
-end
-
-local function disc(x: number, z: number, radius: number, top: number, color: Color3, bottom: number?)
-	local low = bottom or -8
-	Props.pole(folder, CFrame.new(at(x, (top + low) / 2, z)), top - low, radius * 2, color, true).Material =
-		Enum.Material.Sand
-end
-
-local function island()
-	-- x, z, radius; stacked rings make a low poly beach that swimmers can walk up
-	local lobes = { { 0, 158, 58 }, { -48, 152, 36 }, { 48, 172, 36 }, { 0, 200, 44 } }
-	local rings = {
-		{ 0, DECK - 0.1, SAND },
-		{ 4, 2.1, Color3.fromRGB(246, 210, 140) },
-		{ 8, 1.3, Color3.fromRGB(240, 200, 128) },
-		{ 12, 0.5, Color3.fromRGB(226, 184, 116) },
-		{ 16, -0.6, Color3.fromRGB(214, 186, 128) },
-		{ 28, -4.5, Color3.fromRGB(190, 205, 160) },
-	}
-	for index, lobe in lobes do
-		for _, ring in rings do
-			disc(lobe[1], lobe[2], lobe[3] + ring[1], ring[2] - index * 0.02, ring[3])
+local function free(x: number, z: number, room: number): boolean
+	if Terrain.trail(x, z) < 4 + room then
+		return false
+	end
+	for _, spot in KEEP do
+		if (x - spot[1]) ^ 2 + (z - spot[2]) ^ 2 < (spot[3] + room) ^ 2 then
+			return false
 		end
 	end
-	for _, patch in { { 0, 192, 30 }, { -46, 160, 24 }, { 46, 180, 24 } } do
-		Props.pole(
-			folder,
-			CFrame.new(at(patch[1], DECK - 0.2, patch[2])),
-			0.3 + patch[3] / 500,
-			patch[3] * 2,
-			Color3.fromRGB(112, 200, 84)
-		).Material =
-			Enum.Material.Grass
+	return true
+end
+
+local function plant(name: string, x: number, z: number, height: number, sink: number, decor: boolean?)
+	local lean = CFrame.Angles(random:NextNumber(-0.06, 0.06), random:NextNumber(0, math.pi * 2), 0)
+	Props.mesh(folder, name, CFrame.new(ground(x, z)) * lean, { height = height, sink = sink, decor = decor })
+end
+
+local function smoke(position: Vector3)
+	local source = Props.decor(folder, CFrame.new(position), Vector3.one * 0.4, Props.TARRED)
+	source.Transparency = 1
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	emitter.Rate = 1.6
+	emitter.Lifetime = NumberRange.new(6, 9)
+	emitter.Speed = NumberRange.new(1.4, 2)
+	emitter.Acceleration = Vector3.new(0.35, 0.05, 0.15)
+	emitter.RotSpeed = NumberRange.new(-12, 12)
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.Size = NumberSequence.new(0.9, 5)
+	emitter.Color = ColorSequence.new(Color3.fromRGB(190, 190, 188))
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, 0.72),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Parent = source
+end
+
+-- A home that looks at the middle of the village.
+local function house(library: string, name: string, x: number, z: number, height: number): (MeshPart, CFrame)
+	local spot = ground(x, z)
+	local cf = CFrame.lookAt(spot, Vector3.new(center.X, spot.Y, center.Z + 126))
+	return WorldKit.mesh(library, name, cf, folder, { height = height, sink = 0.5 }), cf
+end
+
+local function village()
+	for _, spot in { { -46, 146, 24 }, { 47, 158, 22 }, { 8, 194, 25 } } do
+		local home, cf = house("Shallows", "Cottage", spot[1], spot[2], spot[3])
+		local porch = cf * CFrame.new(0, 6.5, -home.Size.Z / 2 - 1.5)
+		local glow = Props.decor(folder, porch, Vector3.one * 0.3, Props.LAMPLIGHT)
+		glow.Transparency = 1
+		WorldKit.light(glow, Props.LAMPLIGHT, 15, 1)
+		smoke((cf * CFrame.new(home.Size.X * 0.3, home.Size.Y, 0)).Position)
 	end
-	for index = 0, 11 do
-		local stone = CFrame.new(at(math.sin(index * 1.7) * 1.2, DECK - 0.1, 108 + index * 5.4))
-		Props.pole(folder, stone, 0.2, 4.6, Color3.fromRGB(214, 172, 120))
+	house("Common", "FisherHut", -36, 176, 15)
+	house("Common", "FisherHut", 40, 192, 15)
+	house("Common", "FisherHut", -92, 152, 14)
+	for _, lamp in { { -7, 109, 90 }, { 8, 131, -90 }, { -8, 160, 90 } } do
+		local turn = CFrame.Angles(0, math.rad(lamp[3]), 0)
+		Props.lamp(folder, CFrame.new(ground(lamp[1], lamp[2])) * turn, 24)
+	end
+	Props.mesh(folder, "Nets", CFrame.new(ground(-36, 118)) * CFrame.Angles(0, 0.7, 0), { height = 7 })
+	for _, pile in { { 33, 146, 5.6 }, { -33, 150, 5 }, { -31, 126, 4 } } do
+		local turn = CFrame.Angles(0, random:NextNumber(0, 6), 0)
+		Props.mesh(folder, "Cargo", CFrame.new(ground(pile[1], pile[2])) * turn, { height = pile[3] })
 	end
 end
 
 local function lighthouse()
-	local base = at(-6, DECK, 222)
-	disc(-6, 222, 14, DECK + 1.6, Color3.fromRGB(160, 160, 168))
-	for index = 1, 6 do
-		local color = if index % 2 == 0 then WHITE else Color3.fromRGB(230, 72, 66)
-		Props.pole(folder, CFrame.new(base + Vector3.new(0, index * 7 - 2, 0)), 7, 14.5 - index, color, true)
-	end
-	Props.pole(folder, CFrame.new(base + Vector3.new(0, 44.6, 0)), 1, 11, DARK)
-	local lamp =
-		Props.pole(folder, CFrame.new(base + Vector3.new(0, 47.5, 0)), 5, 6, Color3.fromRGB(255, 224, 120))
-	lamp.Material = Enum.Material.Neon
-	WorldKit.light(lamp, Color3.fromRGB(255, 220, 130), 40, 1.5)
-	for index, width in { 9, 6, 3 } do
-		Props.pole(
-			folder,
-			CFrame.new(base + Vector3.new(0, 49.5 + index * 1.5, 0)),
-			1.5,
-			width,
-			Color3.fromRGB(230, 72, 66)
-		)
-	end
+	local spot = ground(-106, -103)
+	local tower = Props.mesh(
+		folder,
+		"Lighthouse",
+		CFrame.lookAt(spot, Vector3.new(center.X - 124, spot.Y, center.Z - 74)),
+		{ height = 82, sink = 3 }
+	)
+	tower.Name = "Lighthouse"
+	local lamp = Props.decor(folder, CFrame.new(spot + Vector3.new(0, 68, 0)), Vector3.one, Props.LAMPLIGHT)
+	lamp.Transparency = 1
+	WorldKit.light(lamp, Color3.fromRGB(255, 214, 150), 48, 2.4)
 end
 
-local function village()
-	local huts = {
-		{ -50, 144, Color3.fromRGB(255, 208, 92), Color3.fromRGB(226, 78, 72) },
-		{ -38, 184, Color3.fromRGB(120, 208, 220), Color3.fromRGB(240, 130, 60) },
-		{ 50, 154, Color3.fromRGB(255, 150, 160), Color3.fromRGB(70, 120, 200) },
-		{ 44, 192, Color3.fromRGB(160, 216, 130), Color3.fromRGB(180, 90, 190) },
-		{ 20, 208, Color3.fromRGB(245, 240, 225), Color3.fromRGB(46, 160, 150) },
-	}
-	for _, hut in huts do
-		Props.hut(folder, facing(hut[1], hut[2], 0, 130), hut[3], hut[4])
-	end
-	lighthouse()
-	local palms = {
-		{ -36, 108, 17, 1.2 },
-		{ 37, 106, 15, -1.3 },
-		{ -68, 130, 19, 2.2 },
-		{ -76, 162, 14, 1.4 },
-		{ 70, 146, 16, -2.1 },
-		{ 74, 182, 19, -1.2 },
-		{ -58, 188, 17, 2.8 },
-		{ -22, 210, 15, 0.4 },
-		{ 58, 208, 14, -0.5 },
-		{ -14, 172, 16, 1.9 },
-		{ 18, 176, 13, -1.8 },
-		{ 34, 130, 12, -2.6 },
-	}
-	for _, palm in palms do
-		Props.palm(folder, at(palm[1], DECK - 0.3, palm[2]), palm[3], palm[4])
-	end
-	for index = 1, 14 do
-		local angle = index * 2.4
-		local spot = at(math.cos(angle) * (18 + index % 9 * 3), DECK + 0.4, 190 + math.sin(angle) * 20)
-		local colors = {
-			Color3.fromRGB(255, 100, 140),
-			Color3.fromRGB(255, 224, 80),
-			WHITE,
-			Color3.fromRGB(176, 120, 255),
+local function rocks()
+	-- x, z, height, sink: wild coast on the headland, a few boulders on the beaches
+	for _, item in
+		{
+			{ -88, -112, 11, 3 },
+			{ -118, -128, 14, 4 },
+			{ -96, -128, 9, 3 },
+			{ -128, -96, 10, 3 },
+			{ -104, -78, 7, 2 },
+			{ -122, -42, 9, 3 },
+			{ -160, -30, 13, 4 },
+			{ -128, 6, 7, 2 },
+			{ -164, 28, 12, 4 },
+			{ -122, 52, 8, 3 },
+			{ -154, 82, 11, 3 },
+			{ -98, 100, 7, 2 },
+			{ -72, 118, 5, 1.6 },
+			{ -50, 104, 4, 1.4 },
+			{ 58, 122, 5, 1.5 },
+			{ 84, 150, 8, 2.5 },
+			{ 88, 186, 10, 3 },
+			{ 60, 246, 12, 4 },
+			{ -44, 236, 10, 3 },
+			{ -84, 186, 9, 3 },
+			{ 100, -76, 9, 3 },
+			{ 84, -56, 5, 2 },
+			{ -14, 232, 13, 5 },
+			{ 22, 224, 10, 4 },
 		}
-		Props.blob(folder, CFrame.new(spot), Vector3.new(1.4, 0.9, 1.4), colors[index % 4 + 1])
-	end
-	for _, spot in { { -62, 116 }, { 60, 122 }, { -80, 182 }, { 84, 196 }, { 24, 244 }, { -36, 238 } } do
-		for index, size in { 7, 4 } do
-			local offset = at(spot[1] + (index - 1) * 3.4, 1.4, spot[2] + (index % 2) * 2)
-			Props.part(
-				folder,
-				CFrame.new(offset) * CFrame.Angles(index, index * 2, 0),
-				Vector3.one * size * 0.8,
-				Color3.fromRGB(150, 156, 170)
-			)
-		end
-	end
-	Props.barrel(folder, at(-31, DECK, 130))
-	for _, side in { -1, 1 } do
-		Props.lantern(folder, at(side * 8, DECK - 0.1, 106), true)
-		Props.lantern(folder, at(side * 9, DECK - 0.1, 148), true)
+	do
+		plant("RockA", item[1], item[2], item[3], item[4])
 	end
 end
 
--- Islets, buoys and reef colours around the view from the pier.
-local function water()
-	for _, islet in { { -104, -6, 13, 1.6 }, { 86, -52, 11, -1.5 } } do
-		disc(islet[1], islet[2], islet[3] + 9, -3, Color3.fromRGB(190, 205, 160), -12)
-		disc(islet[1], islet[2], islet[3] + 3, 0.6, Color3.fromRGB(236, 196, 124))
-		disc(islet[1], islet[2], islet[3], 1.8, SAND)
-		Props.palm(folder, at(islet[1], 1.6, islet[2]), 13, islet[4])
-		Props.palm(folder, at(islet[1] + 4, 1.6, islet[2] + 3), 9, islet[4] + 2.6)
-	end
-	for _, z in { 8, -56, -120, -184 } do
-		for _, side in { -1, 1 } do
-			local spot = at(side * 49, 0.6, z)
-			Props.pole(folder, CFrame.new(spot), 2, 2.4, Color3.fromRGB(235, 72, 60))
-			Props.pole(folder, CFrame.new(spot + Vector3.new(0, 1.4, 0)), 0.8, 1.8, WHITE)
+local function scatter(name: string, count: number, low: number, high: number, minY: number, maxY: number)
+	local placed, tries = 0, 0
+	while placed < count and tries < count * 40 do
+		tries += 1
+		local x, z = random:NextNumber(-165, 88), random:NextNumber(-125, 250)
+		local y = Terrain.height(x, z)
+		if y > minY and y < maxY and free(x, z, 1.5) then
+			placed += 1
+			plant(name, x, z, random:NextNumber(low, high), 0.35, true)
 		end
 	end
-	local reef =
-		{ Color3.fromRGB(255, 110, 140), Color3.fromRGB(255, 170, 60), Color3.fromRGB(180, 110, 255) }
-	for index = 1, 16 do
-		local side = if index % 2 == 0 then 1 else -1
-		local spot = at(side * (32 + index * 13 % 50), -4, 66 - index * 13 % 78)
-		Props.blob(
-			folder,
-			CFrame.new(spot),
-			Vector3.new(3.5, 2.6, 3.5) * (1 + index % 3 * 0.3),
-			reef[index % 3 + 1]
-		)
+	task.wait()
+end
+
+local function growth()
+	-- x, z, height
+	for _, palm in
+		{
+			{ -33, 108, 22 },
+			{ -40, 113, 17 },
+			{ 36, 116, 24 },
+			{ 42, 121, 18 },
+			{ -64, 134, 20 },
+			{ 66, 142, 21 },
+			{ 71, 150, 16 },
+			{ -14, 158, 19 },
+			{ 22, 164, 23 },
+			{ -58, 168, 24 },
+			{ 60, 180, 20 },
+			{ -20, 200, 25 },
+			{ 30, 212, 21 },
+			{ -84, 128, 17 },
+			{ -134, 92, 16 },
+			{ 90, -64, 19 },
+			{ 95, -68, 15 },
+		}
+	do
+		plant("PalmA", palm[1], palm[2], palm[3], 0.4)
+	end
+	scatter("Grass", 62, 2.4, 4.4, 2.3, 9)
+	scatter("Bush", 34, 3, 6, 2.6, 26)
+end
+
+local function water()
+	-- the ketch at anchor frames the view from the quay, its sister lies along the quay
+	local anchor = CFrame.new(center + Vector3.new(74, 0, -22)) * CFrame.Angles(0, 0.75, 0)
+	Props.mesh(folder, "Ketch", anchor, { length = 40, sink = 2.6 })
+	Props.mesh(folder, "Ketch", CFrame.new(center + Vector3.new(41, 0, 57)), { length = 36, sink = 2.4 })
+	Props.rope(folder, center + Vector3.new(29.4, 5.4, 71.6), center + Vector3.new(36, 4, 70), 1.1)
+	for _, boat in { { -24, 92, 0.5 }, { 52, 112, -0.9 } } do
+		local spot = CFrame.new(ground(boat[1], boat[2])) * CFrame.Angles(0, boat[3], 0.12)
+		WorldKit.mesh("Common", "Rowboat", spot, folder, { length = 13, sink = 0.5 })
+	end
+	for _, z in { -36, -150 } do
+		for _, side in { -1, 1 } do
+			local spot = CFrame.new(center + Vector3.new(side * 52, 0, z))
+				* CFrame.Angles(0.05 * side, z, 0.06)
+			Props.mesh(folder, "Buoy", spot, { height = 11, sink = 2.4 })
+		end
 	end
 end
 
 function Land.build(zoneFolder: Instance, zoneCenter: Vector3)
 	folder, center = zoneFolder, zoneCenter
-	island()
+	random = Random.new(7)
 	village()
+	lighthouse()
+	rocks()
+	growth()
 	water()
 end
 

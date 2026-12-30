@@ -58,7 +58,16 @@ local FLATS = {
 -- Points of the footpaths: from the pier through the village, and along the headland to the lighthouse.
 local PATHS = {
 	{ { 0, 98 }, { 1, 122 }, { -2, 150 }, { 4, 178 } },
-	{ { -1, 134 }, { -34, 134 }, { -74, 140 }, { -110, 116 }, { -132, 78 }, { -142, 20 }, { -134, -36 }, { -112, -88 } },
+	{
+		{ -1, 134 },
+		{ -34, 134 },
+		{ -74, 140 },
+		{ -110, 116 },
+		{ -132, 78 },
+		{ -142, 20 },
+		{ -134, -36 },
+		{ -112, -88 },
+	},
 	{ { 1, 126 }, { 30, 128 }, { 44, 134 } },
 }
 
@@ -101,6 +110,10 @@ local function pathDistance(x: number, z: number): number
 		end
 	end
 	return best
+end
+
+function Terrain.trail(x: number, z: number): number
+	return pathDistance(x, z)
 end
 
 -- Height of the ground, and how rocky it is (0..1).
@@ -171,7 +184,8 @@ function Terrain.build(center: Vector3, x0: number, x1: number, z0: number, z1: 
 			local nx, nz = (endX - startX) / CELL, (endZ - startZ) / CELL
 			local solid, amount, liquid = table.create(nx), table.create(nx), table.create(nx)
 			for ix = 1, nx do
-				solid[ix], amount[ix], liquid[ix] = table.create(layers), table.create(layers), table.create(layers)
+				solid[ix], amount[ix], liquid[ix] =
+					table.create(layers), table.create(layers), table.create(layers)
 				for iy = 1, layers do
 					solid[ix][iy], amount[ix][iy] = table.create(nz, air), table.create(nz, 0)
 					liquid[ix][iy] = table.create(nz, 0)
