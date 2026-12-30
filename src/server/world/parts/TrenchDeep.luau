@@ -1,359 +1,245 @@
--- The bottom of the Midnight Trench: a black canyon around a dark lake, with a dive deck in an air dome.
+-- The bottom of the Midnight Trench: a black canyon seen from a steel dock. Smoking vents on the right, a wrecked
+-- submarine on the left and the bones of something enormous where the light ends.
 local WorldKit = require(script.Parent.Parent.WorldKit)
 local Kit = require(script.Parent.TrenchKit)
+local TrenchRock = require(script.Parent.TrenchRock)
 
 local rgb = Kit.rgb
-local ROCK, ROCK_LIGHT, METAL = rgb(14, 16, 30), rgb(26, 30, 52), rgb(92, 104, 150)
-local BLUE, CYAN, PINK = rgb(70, 96, 255), rgb(56, 220, 255), rgb(214, 84, 255)
-local LIME, AMBER = rgb(96, 255, 176), rgb(255, 190, 60)
-local GLOWS = { BLUE, CYAN, LIME, PINK }
+local WARM, EMBER = rgb(255, 196, 132), rgb(255, 112, 52)
+local LIVING, PALE = rgb(92, 196, 190), rgb(150, 190, 214) -- light of animals and bacteria
+local SMOKE = rgb(58, 62, 70)
+local RUST = rgb(96, 66, 48)
 
-local HALF = 146 -- inner half size of the cave
-local TOP = 124 -- ceiling above the water
+local HALF = 140 -- from the middle to the side walls at the water
+local TOP = 112 -- height of the roof above the water
 local FLOOR = 40 -- lake depth
 
 local TrenchDeep = {}
 
 local function lightAt(folder, at: Vector3, color: Color3, range: number, brightness: number)
-	local holder = Kit.decor(folder, CFrame.new(at), Vector3.one * 0.5, color)
-	holder.Transparency = 1
-	WorldKit.light(holder, color, range, brightness)
+	WorldKit.light(Kit.anchor(folder, at), color, range, brightness)
 end
 
-local function shell(folder, origin: Vector3, random: Random)
+local function lake(origin: Vector3)
 	WorldKit.fill(
-		CFrame.new(origin - Vector3.new(0, FLOOR + 6, 0)),
-		Vector3.new(HALF * 2, 12, HALF * 2),
-		Enum.Material.Basalt
-	)
-	WorldKit.fill(
-		CFrame.new(origin - Vector3.new(0, FLOOR / 2, 0)),
-		Vector3.new(HALF * 2, FLOOR, HALF * 2),
+		CFrame.new(origin + Vector3.new(0, -FLOOR / 2, -10)),
+		Vector3.new(376, FLOOR, 372),
 		Enum.Material.Water
 	)
-	local height = TOP + FLOOR + 16
-	local middle = (TOP - FLOOR - 16) / 2
-	for turn = 0, 3 do
-		local wall = CFrame.new(origin) * CFrame.Angles(0, turn * math.pi / 2, 0)
-		Kit.solid(
-			folder,
-			wall * CFrame.new(0, middle, -HALF - 8),
-			Vector3.new(HALF * 2 + 32, height, 16),
-			ROCK,
-			Enum.Material.Slate
-		)
-		for index = -4, 4 do
-			local x = index * 34 + random:NextNumber(-7, 7)
-			if turn == 2 and math.abs(x) < 70 then
-				continue -- the dive deck stands against this wall
-			end
-			local tall = random:NextNumber(50, TOP + FLOOR)
-			local tilt = CFrame.Angles(0, random:NextNumber(-0.6, 0.6), random:NextNumber(-0.09, 0.09))
-			Kit.solid(
-				folder,
-				wall * CFrame.new(x, tall / 2 - FLOOR, -HALF + random:NextNumber(-2, 5)) * tilt,
-				Vector3.new(random:NextNumber(22, 34), tall, random:NextNumber(12, 24)),
-				if index % 2 == 0 then ROCK_LIGHT else ROCK,
-				Enum.Material.Slate
-			)
-			if index % 2 == 1 then
-				Kit.solid(
-					folder,
-					wall
-						* CFrame.new(x + 12, TOP - 6, -HALF + 14)
-						* CFrame.Angles(0.5, random:NextNumber(0, 1.5), 0.5),
-					Vector3.new(22, 30, 22),
-					ROCK,
-					Enum.Material.Slate
-				)
+	TrenchRock.canyon(origin, HALF, FLOOR, TOP)
+	-- broken columns that stand free in the water
+	for index, spot in
+		{ { -112, -52, 17, 74 }, { 118, 22, 16, 66 }, { 26, -150, 15, 92 }, { -52, -146, 18, 80 } }
+	do
+		TrenchRock.stack(origin + Vector3.new(spot[1], -FLOOR, spot[2]), spot[3], spot[4], index * 9.1)
+	end
+end
+
+local function columns(folder, origin: Vector3, random: Random)
+	for _, spot in
+		{
+			{ -66, 58, 15 },
+			{ -84, 44, 24 },
+			{ 72, 52, 18 },
+			{ 92, 40, 27 },
+			{ -98, -78, 30 },
+			{ 112, -86, 32 },
+			{ -120, 78, 34 },
+			{ 122, 84, 38 },
+			{ 104, 2, 20 },
+			{ 50, -132, 24 },
+		}
+	do
+		local turn = CFrame.Angles(0, random:NextNumber(0, 6), random:NextNumber(-0.08, 0.08))
+		Kit.mesh(folder, "Columns", CFrame.new(origin + Vector3.new(spot[1], -6, spot[2])) * turn, {
+			height = spot[3],
+		})
+	end
+end
+
+-- Black smokers. The heat only shows as a dull glow low between the chimneys.
+local function vents(folder, origin: Vector3)
+	for index, spot in { { 78, -18, 40 }, { 98, -40, 52 }, { 62, -56, 34 }, { 88, -78, 44 } } do
+		local foot = origin + Vector3.new(spot[1], -9, spot[2])
+		local tall = spot[3]
+		Kit.mesh(folder, "Vent", CFrame.new(foot) * CFrame.Angles(0, index * 1.7, 0), { height = tall })
+		local mouth = Kit.anchor(folder, foot + Vector3.new(0, tall - 1, 0), Vector3.new(3, 1, 3))
+		Kit.smoke(mouth, SMOKE, {
+			rate = 5,
+			life = 9,
+			size = 26,
+			start = 0.12,
+			speed = 7,
+			up = 0.4,
+			spread = 7,
+			alpha = 0.5,
+			light = 0.75,
+		})
+		if index <= 2 then
+			lightAt(folder, foot + Vector3.new(-6, 14, 7), EMBER, 34, 1.5)
+		end
+	end
+	for index, spot in { { 66, -8 }, { 86, -4 }, { 72, -34 }, { 52, -44 } } do
+		local at = CFrame.new(origin + Vector3.new(spot[1], -1.5, spot[2])) * CFrame.Angles(0, index * 2, 0)
+		Kit.mesh(folder, "Columns", at * CFrame.new(0, -7, 0), { height = 9 })
+		Kit.mesh(folder, "Worms", at * CFrame.new(0, 1, 0), { height = 7, decor = true })
+	end
+	lightAt(folder, origin + Vector3.new(66, 7, -14), LIVING, 26, 1.1)
+end
+
+-- The wreck lies on its side against the rocks. One battery lamp inside never went out.
+local function wreck(folder, origin: Vector3)
+	local base = CFrame.new(origin + Vector3.new(-78, -11, -6))
+		* CFrame.Angles(0, math.rad(-32), 0)
+		* CFrame.Angles(math.rad(5), 0, math.rad(-17))
+	Kit.mesh(folder, "Sub", base, { length = 104 })
+	lightAt(folder, origin + Vector3.new(-62, 13, 8), WARM, 30, 1.1)
+	lightAt(folder, origin + Vector3.new(-54, 26, -34), PALE, 52, 1)
+end
+
+-- Colossal bones: the spine runs along the far side of the lake, the ribs come down into the water like arches.
+local function bones(folder, origin: Vector3)
+	local function spine(t: number): Vector3
+		return origin + Vector3.new(-34 + 132 * t, 45 - 30 * t * t, -98 - 34 * math.sin(t * 2.4))
+	end
+	for index = 0, 15 do
+		local t = index / 15
+		local at = spine(t)
+		local along = CFrame.lookAt(at, spine(t + 0.02))
+		local size = 9.5 - 6 * t
+		Kit.mesh(folder, "Vertebra", along * CFrame.new(0, -size / 2, 0), { height = size, decor = true })
+		if index >= 1 and index <= 10 then
+			local tall = (at.Y - origin.Y + 8) * 1.04
+			for _, side in { -1, 1 } do
+				Kit.rib(folder, along, side, tall, 24 - 11 * t)
 			end
 		end
 	end
-	Kit.solid(
+	Kit.mesh(
 		folder,
-		CFrame.new(origin + Vector3.new(0, TOP + 8, 0)),
-		Vector3.new(HALF * 2 + 32, 16, HALF * 2 + 32),
-		ROCK,
-		Enum.Material.Slate
+		"Skull",
+		CFrame.new(origin + Vector3.new(-50, -5, -80))
+			* CFrame.Angles(math.rad(7), math.rad(160), math.rad(9)),
+		{ length = 62 }
 	)
-	for _ = 1, 13 do
-		local at = origin + Vector3.new(random:NextNumber(-110, 110), TOP, random:NextNumber(-120, 80))
-		local long = random:NextNumber(16, 44)
-		Kit.decor(
-			folder,
-			CFrame.new(at - Vector3.new(0, long / 2, 0)) * CFrame.Angles(0, random:NextNumber(0, 3), 0),
-			Vector3.new(7, long, 7),
-			ROCK_LIGHT,
-			Enum.Material.Slate
-		)
-		Kit.glow(
-			folder,
-			CFrame.new(at - Vector3.new(0, long + 1, 0)),
-			Vector3.new(1.4, 2.6, 1.4),
-			GLOWS[random:NextInteger(1, 3)]
-		)
-	end
-	-- cracks of light on the far and side walls
-	for index = 1, 12 do
-		local wall = CFrame.new(origin) * CFrame.Angles(0, (index % 3 - 1) * math.pi / 2, 0)
-		local x, y = random:NextNumber(-125, 125), random:NextNumber(22, 100)
-		local points = { wall:PointToWorldSpace(Vector3.new(x, y, -HALF + 15)) }
-		for _ = 1, 3 do
-			x += random:NextNumber(-9, 9)
-			y -= random:NextNumber(6, 14)
-			table.insert(points, wall:PointToWorldSpace(Vector3.new(x, y, -HALF + 15)))
-		end
-		Kit.path(folder, points, 0.7, GLOWS[index % #GLOWS + 1], Enum.Material.Neon)
-	end
+	-- cold light from behind, so the bones stand out as a silhouette
+	lightAt(folder, origin + Vector3.new(-24, 14, -124), LIVING, 60, 2.2)
+	lightAt(folder, origin + Vector3.new(26, 10, -120), LIVING, 60, 2.4)
+	lightAt(folder, origin + Vector3.new(70, 12, -118), PALE, 56, 1.6)
+	lightAt(folder, origin + Vector3.new(-38, 16, -52), PALE, 46, 1.1)
 end
 
-local function plant(folder, random: Random, root: Vector3, color: Color3)
-	for _ = 1, 2 do
-		local tip = root
-			+ Vector3.new(random:NextNumber(-5, 5), random:NextNumber(6, 16), random:NextNumber(-5, 5))
-		local bend = root:Lerp(tip, 0.5) + Vector3.new(random:NextNumber(-3, 3), 1, random:NextNumber(-3, 3))
-		Kit.path(folder, { root, bend, tip }, 0.45, color:Lerp(ROCK, 0.55))
-		Kit.orb(folder, CFrame.new(tip), Vector3.one * random:NextNumber(1.2, 2.4), color, Enum.Material.Neon)
+-- Sparse living light: jellyfish, plankton and, far away, the lures of things that stay out of sight.
+local function life(folder, origin: Vector3, random: Random)
+	for _, spot in
+		{
+			{ -26, 27, -44, 2.6 },
+			{ -14, 36, -58, 1.7 },
+			{ 34, 44, -66, 3.2 },
+			{ 22, 21, -28, 1.5 },
+			{ -58, 52, -66, 2.2 },
+			{ 56, 30, 14, 1.8 },
+			{ -46, 24, 40, 1.6 },
+		}
+	do
+		Kit.jellyfish(folder, origin + Vector3.new(spot[1], spot[2], spot[3]), spot[4], PALE)
 	end
-end
-
-local function shores(folder, origin: Vector3, random: Random)
-	local islands = {
-		{ -76, 62 },
-		{ 78, 56 },
-		{ -104, -8 },
-		{ 108, -26 },
-		{ -86, -92 },
-		{ 36, -112 },
-		{ -30, -126 },
-		{ -118, 72 },
-		{ 120, 82 },
-	}
-	for index, spot in islands do
-		local at = origin + Vector3.new(spot[1], 0, spot[2])
-		local wide = random:NextNumber(14, 24)
-		Kit.decor(
-			folder,
-			CFrame.new(at) * CFrame.Angles(0.12, random:NextNumber(0, 3), 0.1),
-			Vector3.new(wide, 5, wide * 0.8),
-			ROCK_LIGHT,
-			Enum.Material.Slate
-		)
-		plant(folder, random, at + Vector3.new(0, 2, 0), GLOWS[index % #GLOWS + 1])
-		if index % 3 == 0 then
-			lightAt(folder, at + Vector3.new(0, 12, 0), GLOWS[index % #GLOWS + 1], 48, 1.4)
-		end
-	end
-	for index = 1, 14 do
-		local at = origin + Vector3.new(random:NextNumber(-95, 95), 0.1, random:NextNumber(-100, 55))
-		local pad = Kit.orb(
-			folder,
-			CFrame.new(at),
-			Vector3.new(random:NextNumber(3, 7), 0.35, random:NextNumber(3, 7)),
-			GLOWS[index % #GLOWS + 1],
-			Enum.Material.Neon
-		)
-		pad.Transparency = 0.45
-	end
-end
-
--- The giant angler hanging in the dark at the far wall, seen from the side.
-local function angler(folder, origin: Vector3)
-	local base = CFrame.new(origin + Vector3.new(14, 36, -108)) * CFrame.Angles(0, 0, math.rad(-6))
-	local skin, fin = rgb(54, 42, 100), rgb(88, 62, 150)
-	local function at(x, y, z)
-		return base:PointToWorldSpace(Vector3.new(x, y, z or 0))
-	end
-	local function orb(x, y, z, size, color, material, roll)
-		return Kit.orb(
-			folder,
-			base * CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad(roll or 0)),
-			size,
-			color,
-			material
-		)
-	end
-	-- head faces -X
-	orb(4, 4, 0, Vector3.new(66, 46, 30), skin)
-	orb(36, 2, 0, Vector3.new(36, 22, 18), skin)
-	orb(-12, -18, 2, Vector3.new(46, 13, 24), skin, nil, -13)
-	orb(-14, -8, 9, Vector3.new(34, 13, 8), rgb(120, 24, 96), Enum.Material.Neon, -6).Transparency = 0.35
-	for index = 0, 6 do
-		local x = -31 + index * 6
-		local long = if index % 2 == 0 then 8 else 5
-		Kit.bar(
-			folder,
-			at(x, -2 - index * 0.2, 14.5),
-			at(x + 0.8, -2 - long, 15.5),
-			1,
-			rgb(196, 232, 255),
-			Enum.Material.Neon
-		)
-		Kit.bar(
-			folder,
-			at(x + 2, -17 + index * 0.7, 14.5),
-			at(x + 1.2, -17 + long + index * 0.5, 15.5),
-			1,
-			rgb(196, 232, 255),
-			Enum.Material.Neon
-		)
-	end
-	orb(-17, 10, 14, Vector3.new(10, 10, 4), AMBER, Enum.Material.Neon)
-	orb(-18, 10, 16, Vector3.new(2, 7, 1.4), ROCK)
-	Kit.path(folder, { at(-17, 17, 13), at(-8, 16, 14) }, 2.4, fin)
-	-- lure on a long bent stalk
-	Kit.path(folder, { at(-14, 26), at(-22, 40, 4), at(-36, 44, 10), at(-47, 34, 15) }, 1.4, fin)
-	local lure = orb(-47, 30, 15, Vector3.new(7, 8, 7), rgb(170, 250, 255), Enum.Material.Neon)
-	WorldKit.light(lure, CYAN, 60, 3)
-	orb(-47, 30, 15, Vector3.new(13, 14, 13), CYAN, Enum.Material.Neon).Transparency = 0.75
-	-- fins with glowing rays
-	for index = 0, 4 do
-		local root = at(2 + index * 9, 24 - index * 3)
-		local tip = at(12 + index * 11, 40 - index * 4)
-		Kit.bar(folder, root, tip, 1.2, fin)
-		Kit.orb(folder, CFrame.new(tip), Vector3.one * 2, PINK, Enum.Material.Neon)
-		local tail = at(68, 20 - index * 9)
-		Kit.bar(folder, at(50, 2), tail, 2.2, fin)
-		Kit.orb(folder, CFrame.new(tail), Vector3.one * 2.2, BLUE, Enum.Material.Neon)
-	end
-	orb(10, -6, 16, Vector3.new(20, 9, 3), fin, nil, 25)
-	for index = 0, 8 do
-		orb(
-			-6 + index * 6,
-			-9 + index * 0.7,
-			15.6 - math.max(0, index - 3) * 1.5,
-			Vector3.one * 2,
-			CYAN,
-			Enum.Material.Neon
-		)
-	end
-	lightAt(folder, at(-20, 0, 36), BLUE, 60, 1.6)
-	lightAt(folder, at(32, 8, 34), PINK, 60, 1.2)
-end
-
--- Pairs of eyes of things that stay out of the light. Tagged so the client can let them blink or pulse.
-local function watchers(folder, origin: Vector3)
-	local spots = {
-		{ -92, 46, -116, 7, AMBER },
-		{ -58, 82, -120, 4.5, rgb(255, 72, 96) },
-		{ 108, 80, -112, 5, LIME },
-		{ -126, 30, -48, 5, rgb(255, 72, 96) },
-		{ 126, 52, -40, 6.5, AMBER },
-		{ -124, 70, 30, 4, LIME },
-		{ 80, 18, -122, 3, AMBER },
-	}
-	for _, spot in spots do
+	for _, spot in
+		{ { -104, 38, -128 }, { 12, 62, -168 }, { 98, 54, -140 }, { -30, 24, -166 }, { 112, 26, -60 } }
+	do
 		local at = origin + Vector3.new(spot[1], spot[2], spot[3])
-		local look = CFrame.lookAt(at, origin + Vector3.new(0, 20, 90))
-		local size, color = spot[4], spot[5]
-		for _, side in { -1, 1 } do
-			local place = look * CFrame.new(side * size * 1.1, 0, 0) * CFrame.Angles(0, 0, side * 0.3)
-			Kit.orb(folder, place, Vector3.new(size, size * 0.45, 1), color, Enum.Material.Neon)
-
-			Kit.orb(folder, place * CFrame.new(0, 0, -0.5), Vector3.new(size * 0.14, size * 0.42, 0.4), ROCK)
-		end
-		Kit.orb(
+		local tint = if random:NextNumber() < 0.5 then LIVING else rgb(206, 226, 180)
+		Kit.orb(folder, CFrame.new(at), Vector3.one * 0.9, tint, Enum.Material.Neon)
+		Kit.orb(folder, CFrame.new(at), Vector3.one * 2.6, tint, Enum.Material.Neon).Transparency = 0.88
+	end
+	for _, field in { { 0, 10, 10, 190, 20, 110 }, { 10, 22, -80, 200, 44, 90 } } do
+		local cloud = Kit.anchor(
 			folder,
-			look * CFrame.new(0, -size * 0.2, size),
-			Vector3.new(size * 5, size * 3, size * 1.6),
-			rgb(8, 8, 18)
+			origin + Vector3.new(field[1], field[2], field[3]),
+			Vector3.new(field[4], field[5], field[6])
 		)
+		local glow = Instance.new("ParticleEmitter")
+		glow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		glow.Color = ColorSequence.new(LIVING, PALE)
+		glow.Shape = Enum.ParticleEmitterShape.Box
+		glow.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		glow.Rate = 9
+		glow.Lifetime = NumberRange.new(7, 12)
+		glow.Speed = NumberRange.new(0.2, 0.9)
+		glow.SpreadAngle = Vector2.new(180, 180)
+		glow.LightEmission = 1
+		glow.LightInfluence = 0
+		glow.Size = NumberSequence.new(0.22)
+		glow.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.25),
+			NumberSequenceKeypoint.new(0.7, 0.4),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		glow.Parent = cloud
 	end
+	local mist = Kit.anchor(folder, origin + Vector3.new(0, 3, -90), Vector3.new(180, 1, 90))
+	Kit.smoke(mist, rgb(44, 62, 72), {
+		rate = 2,
+		life = 14,
+		size = 46,
+		start = 0.6,
+		speed = 0.6,
+		spread = 80,
+		alpha = 0.16,
+		light = 0.6,
+	})
 end
 
-local function dome(folder, origin: Vector3)
-	local middle = origin + Vector3.new(0, 4, 112)
-	local radius = 60
-	local function point(turn: number, lift: number): Vector3
-		return middle
-			+ Vector3.new(
-					math.sin(turn) * math.cos(lift),
-					math.sin(lift),
-					-math.cos(turn) * math.cos(lift)
-				)
-				* radius
-	end
-	-- ribs from the deck up to the crown, none straight ahead so the view stays open
-	for _, degrees in { -90, -56, 56, 90 } do
-		local points = {}
-		for step = 0, 6 do
-			table.insert(points, point(math.rad(degrees), math.rad(step * 15)))
-		end
-		Kit.path(folder, points, 1.6, METAL, Enum.Material.Metal)
-		for step = 2, 5 do
-			Kit.glow(folder, CFrame.new(points[step]), Vector3.one * 2.2, CYAN)
-		end
-	end
-	for _, lift in { 40, 65 } do
-		local points = {}
-		for degrees = -90, 90, 22.5 do
-			table.insert(points, point(math.rad(degrees), math.rad(lift)))
-		end
-		Kit.path(folder, points, 0.9, METAL, Enum.Material.Metal)
-	end
-end
-
-local function deck(folder, origin: Vector3)
+local function dock(folder, origin: Vector3)
 	local function at(x, y, z)
 		return origin + Vector3.new(x, y, z)
 	end
-	local wood = rgb(120, 98, 112)
-	Kit.deck(folder, CFrame.new(at(0, 4, 112)), 88, 64, wood, CYAN)
-	for _, x in { -36, 0, 36 } do
-		for _, z in { 86, 136 } do
-			Kit.solid(folder, CFrame.new(at(x, -19, z)), Vector3.new(5, 42, 5), METAL, Enum.Material.Metal)
+	local wood = rgb(92, 84, 76)
+	Kit.deck(folder, CFrame.new(at(0, 4, 112)), 88, 64, wood, WARM)
+	for _, x in { -38, 0, 38 } do
+		for _, z in { 85, 138 } do
+			Kit.pipe(folder, at(x, 2.4, z), at(x, -40, z), 4, RUST, true)
 		end
+		Kit.pipe(folder, at(x, 1, 86), at(x, -16, 137), 1, RUST)
 	end
 	Kit.ramp(folder, at(-36, 4, 80.5), at(-36, -3, 68), 10, wood)
 	Kit.ramp(folder, at(36, 4, 80.5), at(36, -3, 68), 10, wood)
+	for _, side in { -1, 1 } do
+		Kit.rail(folder, at(side * 43.6, 4, 82), at(side * 43.6, 4, 143))
+	end
+	Kit.rail(folder, at(-43, 4, 143.6), at(43, 4, 143.6))
 
 	WorldKit.arrival(CFrame.new(at(0, 4.5, 90)), folder, "DeepArrival")
 	Kit.market(folder, CFrame.lookAt(at(24, 4, 90), at(4, 4, 100)))
 	Kit.shop(folder, CFrame.lookAt(at(-24, 4, 90), at(-4, 4, 100)))
 	Kit.map(folder, CFrame.lookAt(at(-30, 4, 114), at(-6, 4, 104)))
-	Kit.diveBell(folder, CFrame.new(at(28, 4, 118)), "MidnightTrench", false, AMBER)
+	Kit.diveBell(folder, CFrame.new(at(28, 4, 118)), "MidnightTrench", false, WARM)
 
-	Kit.lamp(folder, at(-13, 4, 82), CYAN, true)
-	Kit.lamp(folder, at(13, 4, 82), CYAN, true)
-	Kit.lamp(folder, at(-42, 4, 110), BLUE, true)
-	Kit.lamp(folder, at(42, 4, 110), BLUE, true)
-	lightAt(folder, at(0, 22, 104), rgb(255, 208, 160), 56, 1.2)
-	WorldKit.sign(
-		"Midnight Trench",
-		CFrame.new(at(0, 17, 140)),
-		Vector3.new(24, 5, 0.6),
-		rgb(24, 30, 84),
-		folder
-	)
+	Kit.mesh(folder, "Winch", CFrame.lookAt(at(14, 4, 130), at(28, 4, 122)), { length = 7 })
+	Kit.mesh(folder, "Drums", CFrame.new(at(-36, 4, 134)) * CFrame.Angles(0, 0.8, 0), { length = 7.5 })
+	Kit.mesh(folder, "Anchor", CFrame.new(at(-20, 4, 134)) * CFrame.Angles(0, 2.2, 0), { length = 7 })
+	Kit.lamp(folder, at(-13, 4, 81.5), WARM, true)
+	Kit.lamp(folder, at(13, 4, 81.5), WARM, true)
+	Kit.lamp(folder, at(-42, 4, 104), WARM, true)
+	Kit.lamp(folder, at(42, 4, 104), WARM, true)
+	Kit.floodlight(folder, at(-43, 4, 82), at(-60, 2, 14))
+	Kit.floodlight(folder, at(43, 4, 82), at(64, 0, 16))
+	Kit.plate(folder, "Midnight Trench", CFrame.new(at(0, 12, 143)), Vector3.new(18, 3, 0.4))
+	for _, x in { -8, 8 } do
+		Kit.pipe(folder, at(x, 4, 143.4), at(x, 13.8, 143.4), 0.45, RUST)
+	end
 end
 
 function TrenchDeep.build(folder, origin: Vector3)
 	local random = Random.new(42)
-	shell(folder, origin, random)
-	shores(folder, origin, random)
-	angler(folder, origin)
-	watchers(folder, origin)
-	dome(folder, origin)
-	deck(folder, origin)
-	local drifting = {
-		{ -52, 34, -30 },
-		{ 58, 46, -44 },
-		{ -84, 56, -70 },
-		{ 88, 28, 10 },
-		{ -74, 22, 36 },
-		{ 46, 66, -20 },
-		{ -28, 78, -62 },
-		{ 100, 62, -84 },
-		{ 66, 20, 58 },
-	}
-	for index, spot in drifting do
-		Kit.jellyfish(
-			folder,
-			origin + Vector3.new(spot[1], spot[2], spot[3]),
-			random:NextNumber(2.6, 5.5),
-			GLOWS[index % #GLOWS + 1]
-		)
-	end
+	lake(origin)
+	columns(folder, origin, random)
+	vents(folder, origin)
+	wreck(folder, origin)
+	bones(folder, origin)
+	life(folder, origin, random)
+	dock(folder, origin)
 end
 
 return TrenchDeep
