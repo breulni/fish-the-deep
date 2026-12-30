@@ -104,7 +104,7 @@ function Kit.label(props: Props): TextLabel
 		BackgroundTransparency = 1,
 		FontFace = Kit.font,
 		TextColor3 = Kit.colors.white,
-		TextSize = 20,
+		TextSize = 22,
 		TextWrapped = true,
 		Size = UDim2.new(1, 0, 0, 28),
 	}
@@ -384,7 +384,7 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local label = Kit.title({
 		Text = "",
 		Size = UDim2.fromScale(1, 1),
-		TextSize = 20,
+		TextSize = 22,
 		ZIndex = 2,
 		Parent = frame,
 	})
@@ -420,7 +420,11 @@ function Kit.pulse(gui: GuiObject, amount: number)
 		return
 	end
 	local info = TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-	TweenService:Create(scale, info, { Scale = amount }):Play()
+	local tween = TweenService:Create(scale, info, { Scale = amount })
+	tween:Play()
+	scale.Destroying:Once(function()
+		tween:Cancel()
+	end)
 end
 
 -- Soft light beams that turn a little behind a reward.

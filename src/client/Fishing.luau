@@ -168,6 +168,7 @@ end
 function Fishing.start()
 	setPhase("idle")
 	Store.on("bite", function(bite)
+		Store.set("screen", nil) -- an open screen would hide the fight and block the touch button
 		local state = Store.get("fishing")
 		toggles, accumulator, lastHolding = {}, -0.35, false -- a short moment to get ready
 		Fishing.sim = ReelSim.new(bite.params, bite.seed)

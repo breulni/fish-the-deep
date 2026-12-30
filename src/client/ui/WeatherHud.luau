@@ -131,7 +131,7 @@ function WeatherHud.start()
 	local banner = pill(root, {
 		Name = "Event",
 		Position = UDim2.new(0.5, 0, 0, 54),
-		Size = UDim2.fromOffset(470, 54),
+		Size = UDim2.fromOffset(400, 54),
 		Visible = false,
 	})
 	local headline = Kit.title({
@@ -151,6 +151,9 @@ function WeatherHud.start()
 		Position = UDim2.fromOffset(8, 27),
 		Parent = banner,
 	})
+
+	detail.TextScaled = true
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 16, Parent = detail })
 
 	local big = Kit.title({
 		Name = "ZoneTitle",
