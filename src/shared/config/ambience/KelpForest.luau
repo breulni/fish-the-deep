@@ -5,7 +5,7 @@ return {
 		outdoor = Color3.fromRGB(96, 112, 100),
 		brightness = 2,
 		fogColor = Color3.fromRGB(150, 158, 122),
-		fogDecay = Color3.fromRGB(70, 98, 86),
+		fogDecay = Color3.fromRGB(88, 104, 94),
 		fogDensity = 0.42,
 		haze = 2.6,
 		glare = 0.7,

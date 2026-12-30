@@ -8,11 +8,11 @@ local KelpWalk = {}
 
 -- Cool on purpose: the board texture and the lamplight are both warm, together they give weathered grey-brown.
 local WOODS = {
-	Color3.fromRGB(112, 128, 122),
-	Color3.fromRGB(94, 110, 106),
-	Color3.fromRGB(80, 94, 90),
-	Color3.fromRGB(126, 138, 130),
-	Color3.fromRGB(86, 108, 78), -- moss has grown into this one
+	Color3.fromRGB(122, 125, 114),
+	Color3.fromRGB(104, 107, 97),
+	Color3.fromRGB(88, 91, 83),
+	Color3.fromRGB(134, 134, 122),
+	Color3.fromRGB(100, 106, 82), -- moss has grown into this one
 }
 local BEAM = Color3.fromRGB(48, 54, 50)
 local ROPE = Color3.fromRGB(148, 130, 98)
@@ -43,19 +43,21 @@ local function slab(folder: Instance, frame: CFrame, size: Vector3)
 	})
 end
 
+-- Rope wound around a post. Returns the point where a hanging rope starts.
 local function hook(folder: Instance, at: Vector3): Attachment
-	local part = WorldKit.decor({
+	local winding = WorldKit.decor({
 		Name = "Knot",
-		Size = Vector3.one * 0.5,
-		CFrame = CFrame.new(at),
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.45, 0.82, 0.82),
+		CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2),
 		Color = ROPE,
 		Material = Enum.Material.Fabric,
 		Parent = folder,
 	})
 	local attachment = Instance.new("Attachment")
 	-- Beams bend along the X axis of their attachments: straight down gives a hanging rope.
-	attachment.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
-	attachment.Parent = part
+	attachment.CFrame = winding.CFrame:ToObjectSpace(CFrame.new(at) * CFrame.Angles(0, 0, -math.pi / 2))
+	attachment.Parent = winding
 	return attachment
 end
 
@@ -93,8 +95,9 @@ function KelpWalk.railing(folder: Instance, rng: Random, points: { Vector3 })
 			WOODS[rng:NextInteger(1, #WOODS)]
 		)
 		local nextHigh = hook(folder, point + Vector3.new(0, 3, 0))
+		-- the lower rope shares the winding, so it costs no extra part
 		local nextLow = Instance.new("Attachment")
-		nextLow.CFrame = CFrame.new(0, -1.4, 0) * CFrame.Angles(0, 0, -math.pi / 2)
+		nextLow.CFrame = nextHigh.CFrame * CFrame.new(1.4, 0, 0)
 		nextLow.Parent = nextHigh.Parent
 		if high then
 			hang(high, nextHigh, 1.1, 0.22)

@@ -258,7 +258,7 @@ function KelpHouse.tackle(folder: Instance, rng: Random, frame: CFrame): BasePar
 	})
 	net(folder, frame * CFrame.new(6.4, 8.4, 0.3) * CFrame.Angles(0, math.pi / 2, 0), 4.2, 5, 4)
 	barrel(folder, rng, frame * CFrame.new(7.4, 0, -1.6), 2.7)
-	KelpWalk.board(folder, "Tackle Shop", frame * CFrame.new(0, 9.6, -4.6), Vector3.new(7.5, 1.7, 0.3))
+	KelpWalk.board(folder, "Tackle Shop", frame * CFrame.new(0, 9.4, -5.9), Vector3.new(7.5, 1.7, 0.3))
 	KelpWalk.lantern(folder, frame:PointToWorldSpace(Vector3.new(3.6, 7, -4.4)), 16, 1.2)
 	return solid
 end
@@ -315,7 +315,7 @@ function KelpHouse.chart(folder: Instance, rng: Random, frame: CFrame): BasePart
 		)
 	end
 	roof(folder, rng, frame * CFrame.new(0, 10.2, 1.4), 9.4, 3.2, math.rad(24))
-	KelpWalk.board(folder, "Sea Map", frame * CFrame.new(0, 9.5, -0.9), Vector3.new(5, 1.4, 0.3))
+	KelpWalk.board(folder, "Sea Map", frame * CFrame.new(0, 9.7, -2), Vector3.new(5, 1.4, 0.3))
 	KelpWalk.lantern(folder, frame:PointToWorldSpace(Vector3.new(-2.6, 4.5, -0.6)), 14, 1.1)
 	return solid
 end
@@ -369,14 +369,14 @@ function KelpHouse.hut(folder: Instance, rng: Random, frame: CFrame)
 			)
 		end
 	end
-	local peak = frame * CFrame.new(0, height + 3.7, 0)
-	roof(folder, rng, peak, width + 2.4, 7.6, math.rad(32))
+	local peak = frame * CFrame.new(0, height + 5.1, 0)
+	roof(folder, rng, peak, width + 2.6, 8.9, math.rad(40))
 	for _, x in { -width / 2 + 0.2, width / 2 - 0.2 } do -- gables
-		for index = 1, 3 do
+		for index = 1, 4 do
 			box(
 				folder,
 				frame * CFrame.new(x, height + (index - 0.5) * 1.15, 0),
-				Vector3.new(0.3, 1.1, depth * (1 - index * 0.27)),
+				Vector3.new(0.3, 1.1, depth * (1.04 - index * 0.22)),
 				shade(rng, BROWN)
 			)
 		end
@@ -398,7 +398,7 @@ function KelpHouse.hut(folder: Instance, rng: Random, frame: CFrame)
 		folder,
 		front * CFrame.new(-3, 4.7, 0),
 		Vector3.new(3, 2.6, 0.12),
-		Color3.fromRGB(226, 146, 70),
+		Color3.fromRGB(140, 82, 38),
 		M.Neon
 	)
 	WorldKit.light(pane, Color3.fromRGB(255, 190, 126), 26, 1.8)
@@ -414,16 +414,16 @@ function KelpHouse.hut(folder: Instance, rng: Random, frame: CFrame)
 	do
 		box(folder, front * CFrame.new(bar[1], bar[2], -0.14), Vector3.new(bar[3], bar[4], 0.3), DARK)
 	end
-	drum(folder, frame * CFrame.new(-4, height + 1, 2), 5.6, 0.9, Color3.fromRGB(72, 56, 46), M.CorrodedMetal)
+	drum(folder, frame * CFrame.new(-4, height + 2, 2), 5.6, 0.9, Color3.fromRGB(72, 56, 46), M.CorrodedMetal)
 	drum(
 		folder,
-		frame * CFrame.new(-4, height + 6.9, 2),
+		frame * CFrame.new(-4, height + 7.9, 2),
 		0.25,
 		1.5,
 		Color3.fromRGB(60, 48, 42),
 		M.CorrodedMetal
 	)
-	KelpLight.smoke(folder, frame:PointToWorldSpace(Vector3.new(-4, height + 7.4, 2)))
+	KelpLight.smoke(folder, frame:PointToWorldSpace(Vector3.new(-4, height + 8.4, 2)))
 	net(folder, frame * CFrame.new(-width / 2 - 0.4, 7.4, 0) * CFrame.Angles(0, math.pi / 2, 0), 7, 5, 5)
 	KelpWalk.lantern(folder, front:PointToWorldSpace(Vector3.new(0.3, 5.4, -0.8)), nil)
 end

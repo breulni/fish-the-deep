@@ -49,17 +49,19 @@ function KelpPlants.kelp(
 		* CFrame.Angles(0, -heading, 0)
 		* CFrame.Angles(0, 0, -math.rad(lean))
 		* CFrame.Angles(0, rng:NextNumber(0, TAU), 0)
-	WorldKit.mesh(LIBRARY, "Frond", frame, folder, {
+	local part = WorldKit.mesh(LIBRARY, "Frond", frame, folder, {
 		height = height + 8,
 		decor = true,
 		color = LEAVES[rng:NextInteger(1, #LEAVES)],
 	})
+	-- Squeezed a little, each its own way: at full width the crowns look like willows.
+	part.Size *= Vector3.new(rng:NextNumber(0.55, 0.85), 1, rng:NextNumber(0.55, 0.85))
 end
 
 -- A stand of kelp: one tall strand with shorter ones around it, all bent by the same current.
 function KelpPlants.stand(folder: Instance, rng: Random, at: Vector3, height: number, count: number)
 	local heading = rng:NextNumber(0, TAU)
-	KelpPlants.kelp(folder, rng, at, height, heading, rng:NextNumber(4, 10))
+	KelpPlants.kelp(folder, rng, at, height, heading, rng:NextNumber(7, 14))
 	for index = 2, count do
 		local angle = index * 2.4 + heading
 		local away = Vector3.new(math.cos(angle), 0, math.sin(angle)) * rng:NextNumber(5, 11)
@@ -69,7 +71,7 @@ function KelpPlants.stand(folder: Instance, rng: Random, at: Vector3, height: nu
 			at + away,
 			height * rng:NextNumber(0.4, 0.75),
 			heading + rng:NextNumber(-0.6, 0.6),
-			rng:NextNumber(8, 22)
+			rng:NextNumber(14, 30)
 		)
 	end
 end
