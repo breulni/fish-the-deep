@@ -9,13 +9,17 @@ local DAY_PART = Events.DAY_SECONDS - Events.NIGHT_SECONDS -- daylight, 6:00 to 
 local START_PHASE = 45 -- a new server starts after sunrise, not in the orange dawn
 local HOME_ZONE = "SunnyShallows"
 
+-- A new server stays dry this long: the first minutes should show the sea in the sun.
+local DRY_START = 300
+
 export type Overrides = { night: boolean?, rain: boolean?, event: string? }
 
 -- firstCycle: which night of the full moon cycle a server starts on, so short sessions also see one.
 function Sky.new(now: number, firstCycle: number?)
+	local past = START_PHASE + (firstCycle or 0) * Events.DAY_SECONDS
 	return {
-		origin = now - START_PHASE - (firstCycle or 0) * Events.DAY_SECONDS,
-		rainBlock = 0,
+		origin = now - past,
+		rainBlock = math.ceil((past + DRY_START) / Events.RAIN_BLOCK_SECONDS) - 1,
 		raining = false,
 		event = nil :: { id: string, zone: string, endsAt: number }?,
 		lastEvent = nil :: string?,

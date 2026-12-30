@@ -87,6 +87,20 @@ return function(t)
 		expect.truthy(dry > 0)
 	end)
 
+	t.test("a new server stays dry for five minutes, whatever night it starts on", function()
+		for cycle = 0, 5 do
+			local sky = Sky.new(1000, cycle)
+			for second = 0, 299 do
+				expect.falsy(Sky.step(sky, 1000 + second, always(0), {}).rain)
+			end
+			local rained = false
+			for second = 300, 600 do
+				rained = Sky.step(sky, 1000 + second, always(0), {}).rain or rained
+			end
+			expect.truthy(rained)
+		end
+	end)
+
 	t.test("no rain when the roll stays high", function()
 		run(Events.RAIN_BLOCK_SECONDS * 6, always(0.99), function(view)
 			expect.falsy(view.rain)
