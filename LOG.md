@@ -30,3 +30,46 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Playtest als nieuwe speler (automatisch gespeeld door dezelfde clientcode): eerste vis na 5 s, eerste verkoop na 17 s, Coral Rod na 66 s. Een mens is trager; de rekenbot met een gemiddelde speler komt op 0,4, 1,4 en 1,5 minuten.
 - Muis: werpen, verkopen en sluiten met echte klikken. Touch: hetzelfde plus ingedrukt houden in de simulator van een iPhone 7 (667 x 375).
 - Output schoon, op de verwachte ProfileStore-melding na: in een niet-gepubliceerde place bestaat geen DataStore.
+
+### Fase 2: verzamelen, zeldzaamheid en mutaties (30 december 2026)
+**Subagents.** Verzamelboek (Sonnet), winkel en kaart (Sonnet), quests/dagelijks/toernooi op de server (Opus), de schermen daarvoor (Sonnet), aquarium (Sonnet). Het aquarium zit al in deze fase, omdat het scherm ervan in dezelfde branch zat en anders een fout gaf.
+
+**Keuzes**
+- 60 soorten, 12 per zone: 3 common, 3 uncommon, 2 rare, 2 epic, 1 legendary, 1 secret. Sommige bijten alleen 's nachts, in de regen of bij volle maan.
+- GAME.md geeft Albino en Golden samen 1 op 200. Verdeeld als 60/40.
+- Zelf gekozen prijzen: rugzakken 150 / 900 / 5.000 / 25.000, Shrimp 120 voor 10, Lucky Bait 1.500 voor 5. Radiant Bait is sterker dan Lucky Bait en alleen gratis te verdienen.
+- Hengels veranderen de kansen nooit, alleen beetsnelheid, balk en maximaal gewicht. Dat staat ook zo in de winkel.
+- 26 verhaalquests en 3 jachtquests. Een jachtquest kun je om de 5 minuten ruilen, zodat een zeldzame soort of volle maan nooit een plek dagen blokkeert.
+- Een nieuwe soort geeft 3x ervaring. Een volle pagina geeft de beloning uit GAME.md plus 5 Radiant Bait en een titel.
+
+**Wat stuk ging en is opgelost**
+- Een afgeronde dagquest die je niet voor middernacht (UTC) ophaalde was verloren. Die wordt nu alsnog uitbetaald.
+- Een mislukte toernooiscore werd na de weekwissel nooit meer verstuurd. Nu wel, bij de volgende keer inloggen.
+- Verkopen met een NaN als vis-id gaf een fout op de server. Gevonden door een unittest.
+
+**Getest**
+- 86 unittests geslaagd.
+- Playtest: quests ophalen, verkopen, hengel kopen, dagbeloning (tweede keer geweigerd), quest ruilen (tweede keer geweigerd), boek met mutaties en records. Geen fouten.
+- Opslag na vertrek en opnieuw openen: zie de multiplayertest bij fase 3. Een niet-gepubliceerde place heeft geen DataStore; ProfileStore bewaart daar in het geheugen via dezelfde code. Echt opslaan over herstarts heen moet de eigenaar controleren na publicatie.
+
+### Fase 3: diepere zones, boten en samen spelen (30 december 2026)
+**Subagents.** Coral Reef en Kelp Forest (Sonnet), Midnight Trench en Crystal Abyss (Sonnet), co-op boten (Opus, effort high). De multiplayertests schreef en draaide ik zelf.
+
+**Keuzes**
+- De zones liggen achter elkaar in zee, met een vrije vaarroute. Trench en Abyss hebben ook een diep gebied, bereikbaar met een duikklok.
+- Reizen kan met de kaart (direct) of met de boot. Een boot is wel nodig om Coral Reef te ontgrendelen. Bootprijzen: 500 / 5.000 / 40.000 / 200.000.
+- De boot heeft 4 stoelen. Elke extra bemanningslid geeft iedereen 5% extra ervaring; solo geeft geen nadeel.
+- Boten varen door elkaar heen, zodat niemand een steiger kan blokkeren. Een lege boot verdwijnt na 60 seconden.
+- Vertrekt de schipper, dan neemt een passagier het stuur over.
+- Een server begint op een willekeurige nacht van de maancyclus, zodat ook korte sessies soms volle maan zien.
+
+**Wat stuk ging en is opgelost**
+- Witte onderdelen in de zon gloeiden te fel. De drempel voor gloed is verhoogd.
+- De aankondiging van je eigen zeldzame vis viel over je vangstkaart. Anderen zien hem, jij niet.
+- Knoppen in de wereld en werpen zaten op een controller op dezelfde toets. De wereldknoppen zitten nu op Y.
+
+**Getest**
+- 109 unittests geslaagd.
+- Alle vijf zones en beide diepe gebieden bezocht en er echt gevist. Regen, nacht, Giant Shadow en Glow Tide bekeken.
+- Multiplayertest met 3 echte clients (`tools/studio`, argument "coop"; gedraaid op de samengevoegde versie van fase 4): 32 vervalste verzoeken geweigerd, verzoekenstroom begrensd, twee spelers vissen tegelijk, zelfde event voor iedereen, aankondiging komt aan, boot met 3 man vaart, werpen vanaf de boot, passagier vertrekt met de lijn uit, reizen vanaf de boot, vertrek midden in een gevecht, save opnieuw te openen, nieuwe speler joint. 0 fouten.
+- Balans met de rekenbot (20 gemiddelde spelers): Coral Reef na 14 min, Kelp Forest 43 min, Midnight Trench 124 min, Crystal Abyss 236 min, beste hengel 245 min, 48 van 60 soorten na 10 uur.
