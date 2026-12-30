@@ -5,7 +5,9 @@ Events.DAY_SECONDS = 600 -- one full day and night; the night takes 240 seconds 
 Events.NIGHT_SECONDS = 240
 Events.FULL_MOON_EVERY = 3 -- every third night
 Events.RAIN_CHANCE = 0.35
+Events.RAIN_BLOCK_SECONDS = 150 -- a shower lasts one block and is always followed by a dry one
 Events.GAP_SECONDS = 240 -- quiet time between two events
+Events.FIRST_EVENT_SECONDS = 150 -- a new server shows its first event a bit sooner
 Events.FULL_MOON_LUCK = 15
 
 Events.ORDER = { "Migration", "GiantShadow", "GlowTide" }
