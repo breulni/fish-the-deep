@@ -192,7 +192,7 @@ local function build(folder: Instance, center: Vector3)
 	-- Windswept trees on the rocks, larger on the far stacks so they still read from the water.
 	for _, rock in cliffs do
 		local middle, spread = (rock.min + rock.max) / 2, (rock.max.X - rock.min.X) * 0.13
-		for index = 1, 2 do
+		for index = 1, if rock.max.Y > 90 then 2 else 1 do
 			local angle = rng:NextNumber(0, 6.28)
 			local x = middle.X + math.cos(angle) * spread * index * 0.7
 			local z = middle.Z + math.sin(angle) * spread * index * 0.7
