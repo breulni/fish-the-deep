@@ -6,6 +6,8 @@ local ReefVillage = require(script.Parent.Parent.parts.ReefVillage)
 local ReefWreck = require(script.Parent.Parent.parts.ReefWreck)
 
 local DECK = 3
+local PALM = Color3.fromRGB(176, 184, 146)
+local TREE = Color3.fromRGB(214, 214, 190)
 
 -- Sand islets and reef flats: x, z, radius, height of the top.
 local MOUNDS = {
@@ -66,7 +68,8 @@ local function build(folder: Instance, center: Vector3)
 	local reef = WorldKit.folder("Reef", folder)
 	local wreck = WorldKit.folder("Wreck", folder)
 
-	ReefLand.build(center, MOUNDS, rocks())
+	local cliffs = rocks()
+	ReefLand.build(center, MOUNDS, cliffs)
 
 	-- Main deck, walkways along the lane with fishing decks at both ends, one deck across the lane.
 	ReefVillage.deck(village, at(78, DECK, 6), 40, 60, "z")
@@ -87,20 +90,12 @@ local function build(folder: Instance, center: Vector3)
 
 	WorldKit.arrival(CFrame.lookAt(at(70, DECK + 0.5, 6), at(0, DECK + 0.5, 6)), village)
 
-	local market = ReefVillage.stall(
-		village,
-		CFrame.lookAt(at(86, DECK, 28), at(72, DECK, 12)),
-		"Market",
-		"Fish Market"
-	)
+	local market =
+		ReefVillage.stall(village, CFrame.lookAt(at(86, DECK, 28), at(72, DECK, 12)), "Market", "Fish Market")
 	WorldKit.tag(market, "Market")
 	WorldKit.station(market, "Market", "Sell", "Fish Market")
-	local shop = ReefVillage.stall(
-		village,
-		CFrame.lookAt(at(90, DECK, -7), at(72, DECK, 2)),
-		"Tackle",
-		"Tackle Shop"
-	)
+	local shop =
+		ReefVillage.stall(village, CFrame.lookAt(at(90, DECK, -7), at(72, DECK, 2)), "Tackle", "Tackle Shop")
 	WorldKit.station(shop, "Shop", "Open", "Tackle Shop")
 	local map = ReefVillage.chart(village, CFrame.lookAt(at(76.5, DECK, -21), at(70, DECK, 0)))
 	WorldKit.station(map, "Map", "Open", "Sea Map")
@@ -124,19 +119,18 @@ local function build(folder: Instance, center: Vector3)
 	ReefVillage.rail(village, at(75.6, DECK, 38), at(75.6, DECK, 90))
 	ReefVillage.rail(village, at(100, DECK, 23.6), at(140, DECK, 23.6))
 
-	-- Huts: x, height of the floor, z, turn, size.
-	for _, hut in
-		{
-			{ 110, 45, -120, 27 },
-			{ 128, 50, 160, 24 },
-			{ 153, 42, 200, 25 },
-			{ 112, -30, -60, 25 },
-			{ 90, -62, 80, 23 },
-			{ 92, 82, 110, 24 },
-			{ 88, -104, 70, 22 },
-		}
-	do
-		ReefVillage.hut(village, at(hut[1], 0, hut[2]), hut[3], hut[4])
+	-- Houses: x, z, turn, height, mesh.
+	local houses = {
+		{ 110, 46, -120, 27, "Hut" },
+		{ 134, 52, 170, 21, "Shack" },
+		{ 155, 43, 200, 25, "Hut" },
+		{ 116, -26, 0, 21, "Shack" },
+		{ 90, -62, 80, 23, "Hut" },
+		{ 93, 83, 110, 24, "Hut" },
+		{ 97, -100, 70, 22, "Hut" },
+	}
+	for _, house in houses do
+		ReefVillage.hut(village, at(house[1], 0, house[2]), house[3], house[4], house[5])
 	end
 
 	local lamps = {
@@ -158,7 +152,7 @@ local function build(folder: Instance, center: Vector3)
 
 	ReefVillage.props(village, at, DECK)
 
-	ReefWreck.build(wreck, CFrame.lookAt(at(-124, -9, -44), at(-88, -9, 4)))
+	ReefWreck.build(wreck, CFrame.lookAt(at(-124, -8, -44), at(-88, -8, 4)))
 
 	-- Coral gardens: x, z, radius, number of colonies. The first ones lie in clear view of the decks.
 	for _, spot in
@@ -169,13 +163,11 @@ local function build(folder: Instance, center: Vector3)
 			{ -66, 66, 14, 9 },
 			{ -92, -76, 20, 13 },
 			{ -66, -116, 13, 9 },
-			{ 98, -118, 16, 9 },
+			{ 98, -118, 16, 5 },
 			{ 58, 134, 13, 9 },
 			{ 104, 8, 7, 5 },
-			{ -84, 176, 16, 9 },
-			{ 88, -144, 12, 6 },
-			{ -66, 262, 12, 6 },
-			{ 72, -250, 12, 6 },
+			{ -84, 176, 16, 6 },
+			{ 88, -144, 12, 4 },
 		}
 	do
 		ReefCoral.garden(reef, rng, at(spot[1], 0, spot[2]), spot[3], spot[4], bed)
@@ -195,9 +187,22 @@ local function build(folder: Instance, center: Vector3)
 			{ -146, 82, 25 },
 		}
 	do
-		ReefCoral.place(reef, rng, "Palm", ground(palm[1], palm[2]), palm[3], Color3.fromRGB(196, 200, 168), 8)
+		ReefCoral.place(reef, rng, "Palm", ground(palm[1], palm[2]), palm[3], PALM, 8)
 	end
-	task.wait()
+	-- Windswept trees on the rocks, larger on the far stacks so they still read from the water.
+	for _, rock in cliffs do
+		local middle, spread = (rock.min + rock.max) / 2, (rock.max.X - rock.min.X) * 0.13
+		for index = 1, 2 do
+			local angle = rng:NextNumber(0, 6.28)
+			local x = middle.X + math.cos(angle) * spread * index * 0.7
+			local z = middle.Z + math.sin(angle) * spread * index * 0.7
+			local top = ReefLand.top(rock, x, z)
+			if top and top > 34 then
+				local height = rng:NextNumber(11, 17)
+				ReefCoral.place(reef, rng, "Tree", at(x, top - 0.5, z), height, TREE, 9)
+			end
+		end
+	end
 end
 
 return { build = build }

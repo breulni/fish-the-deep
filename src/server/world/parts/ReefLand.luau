@@ -11,6 +11,43 @@ local TIDE = 3.5 -- rock below this stays dark and wet
 type Rock = { min: Vector3, max: Vector3, density: (number, number, number) -> number }
 
 local noise = math.noise
+local rgb = Color3.fromRGB
+
+-- Tinted copies of terrain materials that only this zone uses: name = { base, colour }.
+local TINTS = {
+	cliff = { M.Rock, rgb(148, 141, 126) },
+	pale = { M.Rock, rgb(178, 168, 146) },
+	stain = { M.Rock, rgb(116, 109, 97) },
+	wet = { M.Slate, rgb(66, 66, 58) },
+	reef = { M.Rock, rgb(96, 92, 74) },
+	weed = { M.Ground, rgb(74, 84, 60) },
+	sand = { M.Sand, rgb(204, 186, 150) },
+	grass = { M.Grass, rgb(92, 104, 56) },
+	bush = { M.LeafyGrass, rgb(74, 92, 48) },
+}
+local FIRST_FREE = 23 -- lower slots are the default materials
+
+local function slots(): { [string]: number }
+	local terrain = workspace.Terrain
+	local found = {}
+	for name, look in TINTS do
+		local free
+		for index = FIRST_FREE, 63 do
+			local base, _, tint = terrain:GetMaterialSlot(index)
+			if base == nil then
+				free = free or index
+			elseif base == look[1] and tint and tint:ToHex() == look[2]:ToHex() then
+				found[name] = index
+				break
+			end
+		end
+		if not found[name] then
+			terrain:SetMaterialSlot(free, look[1], "", look[2])
+			found[name] = free
+		end
+	end
+	return found
+end
 
 local function smooth(from: number, to: number, value: number): number
 	local t = math.clamp((value - from) / (to - from), 0, 1)
@@ -38,8 +75,12 @@ function ReefLand.stack(x: number, z: number, radius: number, height: number, se
 			-- Low frequency along Y gives the tall flutes of limestone cliffs.
 			local flute = noise(px / 15 + seed, py / 70, pz / 15) * radius * 0.55
 			local ledge = noise(px / 26, py / 11 + seed, pz / 26) * 6
+				+ noise(px / 8, py / 13, pz / 8 + seed) * 4.5
 			local side = radius * profile + flute + ledge - distance
-			local crown = height + noise(px / 17, seed, pz / 17) * height * 0.3 - (distance / radius) ^ 2 * 10 - py
+			local crown = height
+				+ noise(px / 17, seed, pz / 17) * height * 0.3
+				- (distance / radius) ^ 2 * 10
+				- py
 			return math.min(side, crown)
 		end,
 	}
@@ -98,14 +139,24 @@ local function bed(x: number, z: number, mounds: { any }): number
 		if distance < radius * 2.4 then
 			distance += noise(x / 19, z / 19, 5.5) * radius * 0.45
 			local rise = smooth(radius * 1.9, radius * 0.35, distance)
-			height = math.max(height, -22 + (top + 22) * rise)
+			height = math.max(height, -15 + (top + 15) * rise)
 		end
 	end
 	return height
 end
 ReefLand.bed = bed
 
-local CHANNELS = { "SolidMaterial", "SolidOccupancy" }
+-- Height of the topmost rock at a spot, for trees that grow on it. nil when there is only air.
+function ReefLand.top(rock: Rock, x: number, z: number): number?
+	for y = rock.max.Y, 8, -1 do
+		if rock.density(x, y, z) > 0 then
+			return y
+		end
+	end
+	return nil
+end
+
+local CHANNELS = { "SolidMaterialIndex", "SolidOccupancy" }
 
 -- Runs fill(x, y, z, oldOccupancy) -> occupancy?, material? for every cell between two corners, in small bites.
 local function sculpt(center: Vector3, low: Vector3, high: Vector3, fill)
@@ -118,7 +169,7 @@ local function sculpt(center: Vector3, low: Vector3, high: Vector3, fill)
 			local to = Vector3.new(math.min(cx + CHUNK, high.X), high.Y, math.min(cz + CHUNK, high.Z))
 			local region = Region3.new(center + from, center + to)
 			local data = terrain:ReadVoxelChannels(region, CELL, CHANNELS)
-			local materials, solids = data.SolidMaterial, data.SolidOccupancy
+			local materials, solids = data.SolidMaterialIndex, data.SolidOccupancy
 			for ix, plane in solids do
 				for iy, row in plane do
 					for iz, old in row do
@@ -138,25 +189,27 @@ local function sculpt(center: Vector3, low: Vector3, high: Vector3, fill)
 			terrain:WriteVoxelChannels(
 				region,
 				CELL,
-				{ SolidMaterial = materials, SolidOccupancy = solids }
+				{ SolidMaterialIndex = materials, SolidOccupancy = solids }
 			)
 		end
 		task.wait()
 	end
 end
 
-local function rockMaterial(rock: Rock, x: number, y: number, z: number): Enum.Material
+local function rockMaterial(rock: Rock, x: number, y: number, z: number): string
 	-- Open air just above means a ledge or the top: that is where the green grows.
 	if y > 9 and rock.density(x, y + 5, z) < 0 then
-		return if noise(x / 9, y / 9, z / 9) > 0.18 then M.Grass else M.LeafyGrass
+		return if noise(x / 9, y / 9, z / 9) > 0.1 then "grass" else "bush"
 	elseif y < TIDE + noise(x / 12, z / 12, 2) * 2 then
-		return M.Slate
+		return "wet"
 	end
-	local grain = noise(x / 22, y / 7, z / 22)
-	return if grain > 0.24 then M.Rock elseif grain < -0.38 then M.Sandstone else M.Limestone
+	-- Rain leaves long vertical streaks on limestone.
+	local grain = noise(x / 11, y / 52, z / 11)
+	return if grain > 0.22 then "pale" elseif grain < -0.26 then "stain" else "cliff"
 end
 
 function ReefLand.build(center: Vector3, mounds: { any }, rocks: { Rock })
+	local slot = slots()
 	local column, bedHeight, patch = nil, 0, 0
 	sculpt(center, Vector3.new(-352, FLOOR - 4, -348), Vector3.new(352, 12, 348), function(x, y, z)
 		local key = x * 4096 + z
@@ -170,15 +223,15 @@ function ReefLand.build(center: Vector3, mounds: { any }, rocks: { Rock })
 		end
 		local solid = math.clamp(depth / CELL + 0.5, 0, 1)
 		if bedHeight > 3.2 and depth < CELL and patch > -0.1 then
-			return solid, M.Grass
+			return solid, slot.grass
 		end
 		-- Dark reef rock and weed between the sand give the lagoon its colours from above.
 		if bedHeight < -4 and patch > 0.2 then
-			return solid, if patch > 0.38 then M.Slate else M.Rock
+			return solid, if patch > 0.38 then slot.wet else slot.reef
 		elseif bedHeight < -7 and patch < -0.36 then
-			return solid, M.Ground
+			return solid, slot.weed
 		end
-		return solid, M.Sand
+		return solid, slot.sand
 	end)
 	for _, rock in rocks do
 		sculpt(center, rock.min, rock.max, function(x, y, z, old)
@@ -186,7 +239,7 @@ function ReefLand.build(center: Vector3, mounds: { any }, rocks: { Rock })
 			if solid <= old or solid < 0.04 then
 				return nil
 			end
-			return solid, rockMaterial(rock, x, y, z)
+			return solid, slot[rockMaterial(rock, x, y, z)]
 		end)
 	end
 end

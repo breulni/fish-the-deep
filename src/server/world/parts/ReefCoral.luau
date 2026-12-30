@@ -37,11 +37,20 @@ function ReefCoral.tint(part: MeshPart, color: Color3)
 end
 
 -- Scenery mesh with a turn, a small lean and a tint.
-function ReefCoral.place(folder, rng: Random, name: string, at: Vector3, height: number, color: Color3?, lean: number?)
+function ReefCoral.place(
+	folder,
+	rng: Random,
+	name: string,
+	at: Vector3,
+	height: number,
+	color: Color3?,
+	lean: number?
+)
 	local tilt = math.rad(lean or 6)
 	local frame = CFrame.new(at)
 		* CFrame.Angles(rng:NextNumber(-tilt, tilt), rng:NextNumber(0, 6.28), rng:NextNumber(-tilt, tilt))
-	local part = WorldKit.mesh("Reef", name, frame, folder, { height = height, decor = true, sink = height * 0.08 })
+	local part =
+		WorldKit.mesh("Reef", name, frame, folder, { height = height, decor = true, sink = height * 0.08 })
 	if color then
 		ReefCoral.tint(part, color)
 	end

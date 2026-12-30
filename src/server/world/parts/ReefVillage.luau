@@ -4,18 +4,26 @@ local WorldKit = require(script.Parent.Parent.WorldKit)
 local ReefVillage = {}
 
 local WOOD = Enum.Material.Wood
-local PLANK = Color3.fromRGB(134, 116, 95)
-local PLANK_DARK = Color3.fromRGB(96, 80, 65)
-local PILE = Color3.fromRGB(84, 70, 58)
+local PLANK = Color3.fromRGB(128, 134, 118)
+local PLANK_DARK = Color3.fromRGB(86, 88, 78)
+local PILE = Color3.fromRGB(76, 73, 63)
 local WET = Color3.fromRGB(48, 50, 42)
 local ROPE = Color3.fromRGB(164, 142, 106)
 local GLOW = Color3.fromRGB(255, 176, 92)
-local BOARD = 2.6
+local BOARD = 3.1
 
 local rng = Random.new(41)
 
 -- A round pole from a to b.
-local function pole(folder, a: Vector3, b: Vector3, thickness: number, color: Color3, material, scenery: boolean?)
+local function pole(
+	folder,
+	a: Vector3,
+	b: Vector3,
+	thickness: number,
+	color: Color3,
+	material,
+	scenery: boolean?
+)
 	local make = if scenery then WorldKit.decor else WorldKit.part
 	return make({
 		Shape = Enum.PartType.Cylinder,
@@ -32,9 +40,15 @@ ReefVillage.pole = pole
 function ReefVillage.pile(folder, x: number, top: number, z: number, thickness: number?)
 	local thick = thickness or rng:NextNumber(1.1, 1.5)
 	local lean = Vector3.new(rng:NextNumber(-0.5, 0.5), 0, rng:NextNumber(-0.5, 0.5))
+	local foot = Vector3.new(x, -15, z) + lean * 2
+	local head = Vector3.new(x, top, z)
+	if top < 3.2 then
+		pole(folder, foot, head, thick, PILE) -- hidden under a deck edge, one piece will do
+		return
+	end
 	local tide = Vector3.new(x, 0.9, z)
-	pole(folder, tide - Vector3.new(0, 17, 0) + lean * 2, tide, thick * 1.16, WET, WOOD)
-	pole(folder, tide - Vector3.new(0, 0.3, 0), Vector3.new(x, top, z) - lean * 0.2, thick, PILE, WOOD)
+	pole(folder, foot, tide, thick * 1.14, WET)
+	pole(folder, tide - Vector3.new(0, 0.3, 0), head, thick, PILE)
 end
 
 -- Loose boards on two beams. `along` is the walking direction; boards lie across it.
@@ -73,8 +87,7 @@ function ReefVillage.deck(folder, center: Vector3, width: number, depth: number,
 		})
 		local piles = math.max(1, math.round(run / 15))
 		for index = 0, piles do
-			local at = frame
-				* Vector3.new(side * (across / 2 + 0.35), 0, (index / piles - 0.5) * (run - 2))
+			local at = frame * Vector3.new(side * (across / 2 + 0.35), 0, (index / piles - 0.5) * (run - 2))
 			local tall = if index % 2 == 0 then rng:NextNumber(0.4, 2.2) else 0.1
 			ReefVillage.pile(folder, at.X, center.Y + tall, at.Z)
 		end
@@ -112,7 +125,8 @@ function ReefVillage.rail(folder, from: Vector3, to: Vector3)
 	local previous
 	for index = 0, count do
 		local foot = from:Lerp(to, index / count)
-		local top = foot + Vector3.new(rng:NextNumber(-0.2, 0.2), rng:NextNumber(3, 3.6), rng:NextNumber(-0.2, 0.2))
+		local top = foot
+			+ Vector3.new(rng:NextNumber(-0.2, 0.2), rng:NextNumber(3, 3.6), rng:NextNumber(-0.2, 0.2))
 		pole(folder, foot - Vector3.new(0, 1, 0), top, 0.6, PILE, WOOD, true)
 		local knot = top - Vector3.new(0, 0.5, 0)
 		if previous then
@@ -139,11 +153,11 @@ function ReefVillage.lantern(folder, foot: Vector3, toward: Vector3, lit: boolea
 		Parent = folder,
 	})
 	local glass = WorldKit.decor({
-		Size = Vector3.new(0.6, 1.1, 0.6),
+		Size = Vector3.new(0.66, 1.1, 0.66),
 		CFrame = hang,
-		Color = GLOW,
-		Material = Enum.Material.Neon,
-		Transparency = 0.15,
+		Color = Color3.fromRGB(214, 176, 120),
+		Material = Enum.Material.Glass,
+		Transparency = 0.55,
 		Parent = folder,
 	})
 	WorldKit.decor({
@@ -153,7 +167,15 @@ function ReefVillage.lantern(folder, foot: Vector3, toward: Vector3, lit: boolea
 		Material = Enum.Material.CorrodedMetal,
 		Parent = folder,
 	})
-	pole(folder, hang * Vector3.new(0, 0.8, 0), hang * Vector3.new(0, 1.5, 0), 0.1, PILE, WOOD, true)
+	pole(
+		folder,
+		hang * Vector3.new(0, -0.35, 0),
+		hang * Vector3.new(0, 0.2, 0),
+		0.24,
+		GLOW,
+		Enum.Material.Neon,
+		true
+	)
 	if lit then
 		WorldKit.light(glass, GLOW, 22, 1.1)
 	end
@@ -212,7 +234,77 @@ function ReefVillage.gate(folder, frame: CFrame, width: number, height: number, 
 			true
 		)
 	end
-	ReefVillage.sign(folder, frame * CFrame.new(0, height - 3.7, 0), Vector3.new(width * 0.78, 2.7, 0.4), text)
+	ReefVillage.sign(
+		folder,
+		frame * CFrame.new(0, height - 3.7, 0),
+		Vector3.new(width * 0.78, 2.7, 0.4),
+		text
+	)
+end
+
+-- An invisible counter in front of a mesh, so prompts float at hand height instead of in the roof.
+local function counter(folder, frame: CFrame): BasePart
+	return WorldKit.decor({
+		Name = "Counter",
+		Size = Vector3.new(7, 2, 2),
+		CFrame = frame * CFrame.new(0, 3.4, -2),
+		Transparency = 1,
+		Parent = folder,
+	})
+end
+
+-- A thatched stall with its name on a plank. Returns the counter that carries the prompt and the tag.
+function ReefVillage.stall(folder, frame: CFrame, mesh: string, text: string): BasePart
+	WorldKit.mesh("Reef", mesh, frame, folder, { height = 14.5 })
+	ReefVillage.sign(folder, frame * CFrame.new(0, 9.6, -5.6), Vector3.new(7.4, 1.7, 0.3), text)
+	return counter(folder, frame)
+end
+
+-- The board with the sea chart.
+function ReefVillage.chart(folder, frame: CFrame): BasePart
+	WorldKit.mesh("Reef", "Chart", frame, folder, { height = 9.5 })
+	return counter(folder, frame)
+end
+
+local FLOORS = { Hut = 0.25, Shack = 0.3 } -- where the porch is, as part of the height of the mesh
+
+-- A house on stilts. `foot` is at sea level; the porch ends up at deck height.
+function ReefVillage.hut(folder, foot: Vector3, turn: number, height: number, mesh: string)
+	local frame = CFrame.new(foot + Vector3.new(0, 3.2 - height * FLOORS[mesh], 0))
+		* CFrame.Angles(0, math.rad(turn), 0)
+	local house = WorldKit.mesh("Reef", mesh, frame, folder, { height = height })
+	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		local at = frame * Vector3.new(corner[1] * house.Size.X * 0.28, 0, corner[2] * house.Size.Z * 0.28)
+		ReefVillage.pile(folder, at.X, 2.4, at.Z, 1.2)
+	end
+end
+
+local PROPS = {
+	-- mesh, x, height above the deck, z, turn, height
+	{ "Cargo", 94, 0, 12, 40, 4.6 },
+	{ "Cargo", 62, 0, 30, 200, 4 },
+	{ "Cargo", 79, 0, -100, 120, 4.4 },
+	{ "Cargo", 152, 0, 10, 300, 4.2 },
+	{ "Cargo", -73, -1, 46, 10, 3.8 },
+	{ "Cargo", 75, 0, 108, 80, 4.2 },
+	{ "Rack", 95, 0, 33, 60, 6.5 },
+	{ "Rack", 76, 0, 96, 100, 6.5 },
+	{ "Rack", 76, 0, -86, 85, 6 },
+}
+
+function ReefVillage.props(folder, at: (number, number, number) -> Vector3, deck: number)
+	for _, item in PROPS do
+		local frame = CFrame.new(at(item[2], deck + item[3], item[4]))
+			* CFrame.Angles(0, math.rad(item[5]), 0)
+		WorldKit.mesh("Reef", item[1], frame, folder, { height = item[6] })
+	end
+	-- Outriggers: three in the water by the decks, one pulled up on the beach.
+	for _, item in
+		{ { 90, -0.9, 48, 8 }, { 84, -0.9, -74, 170 }, { 137, 4.4, 47, 60 }, { -82, -0.9, 38, 12 } }
+	do
+		local frame = CFrame.new(at(item[1], item[2], item[3])) * CFrame.Angles(0, math.rad(item[4]), 0)
+		WorldKit.mesh("Reef", "Canoe", frame, folder, { length = 19 })
+	end
 end
 
 return ReefVillage
