@@ -3,8 +3,8 @@ local rgb = Color3.fromRGB
 
 return {
 	surface = {
-		ambient = rgb(70, 78, 88),
-		outdoor = rgb(94, 106, 118),
+		ambient = rgb(98, 106, 114),
+		outdoor = rgb(122, 132, 140),
 		brightness = 1.3,
 		fogColor = rgb(104, 118, 128),
 		fogDecay = rgb(40, 50, 60),
@@ -14,7 +14,7 @@ return {
 		waterColor = rgb(8, 18, 24),
 		waterTransparency = 0.15,
 		tint = rgb(230, 238, 246),
-		saturation = -0.12,
+		saturation = -0.25,
 		contrast = 0.16,
 		bloom = 0.5,
 		rays = 0,
