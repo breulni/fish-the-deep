@@ -233,7 +233,7 @@ function Kit.lamp(folder, foot: Vector3, color: Color3, lit: boolean?)
 	local soft = color:Lerp(WARM, 0.35)
 	local bulb = disc(folder, at(8.75), 0.55, 0.9, soft, Enum.Material.Neon)
 	if lit then
-		WorldKit.light(bulb, soft, 34, 1.5)
+		WorldKit.light(bulb, soft, 34, 1)
 	end
 end
 
@@ -417,13 +417,16 @@ function Kit.stall(folder, cframe: CFrame, title: string, accent: Color3): BaseP
 		local foot = cframe * CFrame.new(x, 11, -0.6)
 		Kit.pipe(folder, foot.Position, (foot * CFrame.new(0, 2.4, 0)).Position, 0.3)
 	end
+	local hook = cframe * CFrame.new(0, 8.75, -1.4)
+	disc(folder, hook, 1.3, 0.3, DARK)
+	Kit.pipe(folder, hook.Position, (hook * CFrame.new(0, 2, 0)).Position, 0.12, DARK)
 	local lamp = Kit.glow(
 		folder,
 		cframe * CFrame.new(0, 8.4, -1.4),
-		Vector3.new(0.4, 0.5, 0.4),
-		accent:Lerp(WARM, 0.6)
+		Vector3.new(0.45, 0.45, 0.45),
+		accent:Lerp(WARM, 0.75):Lerp(DARK, 0.25)
 	)
-	WorldKit.light(lamp, accent:Lerp(WARM, 0.75), 20, 1.5)
+	WorldKit.light(lamp, accent:Lerp(WARM, 0.75), 20, 0.9)
 	return counter
 end
 
@@ -546,7 +549,7 @@ function Kit.diveBell(folder, cframe: CFrame, zoneId: string, down: boolean, acc
 		Parent = folder,
 	})
 	glass.Transparency = 0.45
-	WorldKit.light(glass, soft, 20, 1.7)
+	WorldKit.light(glass, soft, 20, 1.2)
 	Kit.pipe(folder, at(0, 10.2, 0), at(0, if down then 21 else 60, 0), 0.3, DARK)
 	-- steel landing ring in the deck
 	for index = 0, 7 do
