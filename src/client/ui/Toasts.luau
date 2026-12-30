@@ -1,4 +1,5 @@
 -- Short messages under the top of the screen, and the server's announcements in the chat.
+local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 local Client = script.Parent.Parent
 local Kit = require(script.Parent.Kit)
@@ -101,7 +102,10 @@ function Toasts.start()
 	end)
 	Store.on("announce", function(news)
 		if news then
-			Toasts.show(news.text, news.color, BANNER_SECONDS)
+			-- The angler already looks at the big catch card.
+			if news.userId ~= Players.LocalPlayer.UserId then
+				Toasts.show(news.text, news.color, BANNER_SECONDS)
+			end
 			chat(news.text, news.color)
 		end
 	end)

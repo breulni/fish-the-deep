@@ -289,6 +289,7 @@ end
 function CatchCard.start()
 	root = Kit.screen("CatchCard", 30)
 	Store.on("catch", CatchCard.show)
+	Store.on("arrived", close)
 	Store.on("escaped", function()
 		close()
 		flash("It got away!", Kit.colors.orange)

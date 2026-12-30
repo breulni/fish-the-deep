@@ -16,7 +16,7 @@ end
 function Look.targets(look: any): { { any } }
 	local atmosphere, grade, bloom =
 		effect("Atmosphere"), effect("ColorCorrectionEffect"), effect("BloomEffect")
-	bloom.Threshold, bloom.Size = 1.1, 28
+	bloom.Threshold, bloom.Size = 1.9, 28 -- lower makes white parts in the sun glow
 	local terrain = workspace.Terrain
 	return {
 		{ Lighting, "Ambient", look.ambient },
