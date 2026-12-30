@@ -120,10 +120,14 @@ function builders.GlowTide(folder: Folder, anchor: Vector3)
 		) * CFrame.Angles(0, 0, math.pi / 2)
 		local seconds = random:NextNumber(1.2, 2.8)
 		local info = TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-		TweenService:Create(patch, info, {
+		local tween = TweenService:Create(patch, info, {
 			Transparency = 0.92,
 			Size = Vector3.new(0.05, width * 1.5, width * 1.5),
-		}):Play()
+		})
+		tween:Play()
+		patch.Destroying:Once(function()
+			tween:Cancel()
+		end)
 	end
 	return nil
 end

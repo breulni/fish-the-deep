@@ -91,8 +91,9 @@ function Controls.start()
 			return
 		end
 		local target = Fishing.aimAt(UserInputService:GetMouseLocation())
+		-- Only the button reels in early; a stray click on the water must not lose the cast.
 		if target then
-			Fishing.primary(target)
+			Fishing.cast(target)
 		end
 	end)
 	holdAction.StateChanged:Connect(function(pressed)

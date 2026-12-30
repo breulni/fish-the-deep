@@ -76,7 +76,7 @@ local function small(result)
 		Parent = card,
 	})
 	Kit.title({
-		Text = `{Format.weight(fish.w)}   +{Format.commas(result.value)} coins`
+		Text = `{Format.weight(fish.w)}   Worth {Format.commas(result.value)} coins`
 			.. (if result.record then "   RECORD!" else ""),
 		TextSize = 22,
 		TextXAlignment = Enum.TextXAlignment.Left,
