@@ -30,7 +30,7 @@ Zones ontgrendelen met munten én vissersniveau, nooit alleen met Robux. Elke zo
 - Gewicht en lengte variëren per vangst. Zwaardere vissen verkopen voor meer en kunnen records in het boek breken.
 - Mutaties: Albino (3x waarde), Golden (5x), Crystal (10x) en Abyssal (25x, alleen in de twee diepste zones). Mutatie is zichtbaar aan kleur en gloed en telt apart in het verzamelboek.
 - Weer en tijd veranderen kansen: regen, nacht en volle maan brengen andere soorten naar boven. Een server-event, bijvoorbeeld een migratie of een reusachtige schaduw onder de boot, geeft iedereen in de zone tijdelijk betere kansen.
-- Alle soorten, namen en modellen origineel, lage poly stijl met gloed in de diepte zodat nieuwe soorten goedkoop te maken zijn en screenshots herkenbaar blijven.
+- Alle soorten, namen en modellen origineel, gestileerd realisme met gloed in de diepte (keuze van de eigenaar op 30 december 2026, vervangt lage poly; zie docs/STYLE.md). Nieuwe soorten blijven goedkoop te maken met gegenereerde 3D-modellen.
 
 ## Verzamelboek en aquarium
 - Het boek toont per zone alle soorten als silhouet tot je ze vangt, met zeldzaamheid, beste gewicht, mutaties gevonden en hoeveel er nog ontbreken.
