@@ -1,4 +1,6 @@
 -- The quay with its two shops, the causeway to the village, the boat landing and the bridge to the aquarium hall.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local FishModels = require(Shared.models.FishModels)
 local WorldKit = require(script.Parent.Parent.WorldKit)
 local Props = require(script.Parent.ShallowsProps)
 
@@ -29,11 +31,10 @@ local function supports(from: Vector3, to: Vector3, count: number)
 	end
 end
 
-local function shop(cf: CFrame, mesh: string, keeper: string, title: string, screen: string, action: string)
+local function shop(cf: CFrame, mesh: string, title: string, screen: string, action: string)
 	local stall = Props.mesh(folder, mesh, cf, { height = 11.5 })
 	stall.Name = if screen == "Market" then "Market" else "GearShop"
 	WorldKit.station(stall, screen, action, title)
-	Props.mesh(folder, keeper, cf * CFrame.new(-7.6, 0, -1.4) * CFrame.Angles(0, -0.35, 0), { height = 5.6 })
 	for _, side in { -1, 1 } do
 		Props.decor(folder, cf * CFrame.new(side * 3.4, 10.6, -2.6), Vector3.new(0.4, 4, 0.4), Props.TARRED)
 	end
@@ -42,6 +43,52 @@ local function shop(cf: CFrame, mesh: string, keeper: string, title: string, scr
 	glow.Transparency = 1
 	WorldKit.light(glow, Props.LAMPLIGHT, 13, 0.6)
 	return stall
+end
+
+-- species, length, place along the counter, place in depth, turn in degrees
+local CATCH = {
+	{ "OldCaptainCarp", 3, 0.1, 0, 82 },
+	{ "MintFin", 1.8, -2.1, 0.3, 24 },
+	{ "SunnySprat", 1.4, -2.9, -0.3, 14 },
+	{ "PebbleMinnow", 1.2, 2.1, 0.45, -20 },
+	{ "SunnySprat", 1.3, 2.7, -0.2, -12 },
+	{ "SandSkipper", 1.5, 3.5, 0.2, 30 },
+}
+local COUNTER = Vector3.new(0, 4.4, -2.4) -- top of the counter in the frame of the stall
+
+-- The catch of the day: real fish from the game, laid on their side on crushed ice.
+local function catch(cf: CFrame)
+	local top = cf * CFrame.new(COUNTER)
+	Props.decor(
+		folder,
+		top,
+		Vector3.new(8.8, 0.3, 2.2),
+		Color3.fromRGB(74, 78, 80),
+		{ Material = Enum.Material.Slate }
+	)
+	Props.decor(
+		folder,
+		top * CFrame.new(0, 0.2, 0),
+		Vector3.new(8.4, 0.2, 1.9),
+		Color3.fromRGB(196, 210, 214),
+		{ Material = Enum.Material.Glacier }
+	)
+	for _, item in CATCH do
+		local fish = FishModels.build(item[1])
+		local body = fish.PrimaryPart :: BasePart
+		fish:ScaleTo(item[2] / math.max(body.Size.X, body.Size.Y, body.Size.Z))
+		local size = body.Size
+		-- the thin side goes down, also for species that are flat already
+		local onSide = size.X < size.Y
+		local thick = if onSide then size.X else size.Y
+		fish:PivotTo(
+			top
+				* CFrame.new(item[3], 0.26 + thick / 2, item[4])
+				* CFrame.Angles(0, math.rad(item[5]), 0)
+				* CFrame.Angles(0, 0, if onSide then math.pi / 2 else 0)
+		)
+		fish.Parent = folder
+	end
 end
 
 local function quay()
@@ -64,9 +111,10 @@ local function quay()
 	Props.mesh(folder, "Cargo", turned(-27.6, 69, 80), { height = 3.8 })
 	Props.mesh(folder, "Nets", turned(-19, 69, 0), { height = 6 })
 
-	local market = shop(facing(20, 52, 4, 65), "Market", "Monger", "Fish Market", "Market", "Sell")
+	local market = shop(facing(20, 52, 4, 65), "Market", "Fish Market", "Market", "Sell")
 	WorldKit.tag(market, "Market")
-	shop(facing(-20, 52, -4, 65), "Gear", "Keeper", "Gear Shop", "Shop", "Shop")
+	catch(facing(20, 52, 4, 65))
+	shop(facing(-20, 52, -4, 65), "Gear", "Gear Shop", "Shop", "Shop")
 end
 
 local function landing()

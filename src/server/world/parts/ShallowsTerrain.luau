@@ -181,7 +181,7 @@ end
 function Terrain.build(center: Vector3, x0: number, x1: number, z0: number, z1: number)
 	local SPAN = 64
 	local layers = (TOP_Y - FLOOR_Y) / CELL
-	local air, water = Enum.Material.Air, Enum.Material.Water
+	local air = Enum.Material.Air
 	for startX = x0, x1 - 1, SPAN do
 		for startZ = z0, z1 - 1, SPAN do
 			local endX, endZ = math.min(startX + SPAN, x1), math.min(startZ + SPAN, z1)
@@ -227,7 +227,6 @@ function Terrain.build(center: Vector3, x0: number, x1: number, z0: number, z1: 
 			task.wait()
 		end
 	end
-	return water
 end
 
 -- A point on the finished ground, for everything that has to stand on it.

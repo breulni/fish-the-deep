@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Config = require(Shared.config.Aquarium)
 local World = script.Parent.Parent
 local Props = require(World.parts.ShallowsProps)
+local ReefCoral = require(World.parts.ReefCoral)
 local Terrain = require(World.parts.ShallowsTerrain)
 local WorldKit = require(World.WorldKit)
 
@@ -27,7 +28,7 @@ local PALE = Color3.fromRGB(132, 125, 114)
 local SLATE = Color3.fromRGB(70, 74, 78)
 local INLAY = Color3.fromRGB(46, 66, 72)
 local BRASS = Color3.fromRGB(168, 130, 70)
-local WARM = Color3.fromRGB(255, 200, 130)
+local WARM = Color3.fromRGB(255, 186, 108)
 
 local function frameOf(at: any): CFrame
 	return if typeof(at) == "CFrame" then at else CFrame.new(at)
@@ -150,7 +151,7 @@ local function roof(folder)
 		deco(folder, Vector3.new(1.7, 0.25, 1.7), globe + Vector3.new(0, 0.75, 0), BRASS, M.Metal)
 		deco(folder, Vector3.new(1.3, 0.2, 1.3), globe - Vector3.new(0, 0.7, 0), BRASS, M.Metal)
 		local lamp = deco(folder, Vector3.one * 1.05, globe, WARM, M.Neon, Enum.PartType.Ball)
-		WorldKit.light(lamp, WARM, 24, 0.5)
+		WorldKit.light(lamp, WARM, 28, 0.95)
 	end
 end
 
@@ -206,7 +207,7 @@ local function scenery(tank: Model, base: CFrame, colours: any, random: Random)
 	end
 	for _ = 1, 4 do
 		local where = at(random:NextNumber(-10, 10), 0.12, random:NextNumber(-3.6, -1))
-		local size = Vector3.one * random:NextNumber(0.25, 0.45)
+		local size = Vector3.one * random:NextNumber(0.14, 0.24)
 		role(deco(tank, size, where, colours.glow, M.Neon, Enum.PartType.Ball), "glow")
 	end
 end
@@ -222,8 +223,17 @@ local function backside(tank: Model, base: CFrame, colours: any)
 	end
 	for _, x in { -7.5, 7.5 } do
 		block(tank, Vector3.new(8, 1.5, 2.2), base * CFrame.new(x, 0.75, back + 1.8), SLATE, M.Slate)
-		local green = base * CFrame.new(x, 1.2, back + 1.8) * CFrame.Angles(0, x, 0)
-		WorldKit.mesh("Shallows", "Bush", green, tank, { height = 4.4, decor = true })
+		local green = base * CFrame.new(x, 1.4, back + 1.8)
+		for _, side in { -2.2, 0, 2.2 } do
+			local tuft = green * CFrame.new(side, 0, 0) * CFrame.Angles(0, x + side, 0)
+			WorldKit.mesh(
+				"Shallows",
+				"Grass",
+				tuft,
+				tank,
+				{ height = 3.6 - math.abs(side) * 0.3, decor = true }
+			)
+		end
 	end
 end
 
@@ -289,6 +299,22 @@ local function nameplate(tank: Model, base: CFrame, colours: any)
 	label(gui, "Title", "Oswald", 0.06, 0.54, Color3.fromRGB(240, 230, 208), "Free Tank")
 	label(gui, "Sub", "Montserrat", 0.64, 0.27, Color3.fromRGB(150, 206, 214), "Waiting for a fisher")
 	gui.Parent = face
+
+	-- a brass picture lamp over the plate washes the front of the tank in warm light
+	local hood = plate * CFrame.new(0, 2.1, -1.1)
+	for _, x in { -5, 5 } do
+		deco(tank, Vector3.new(0.14, 0.14, 1.3), hood * CFrame.new(x, 0, 0.6), BRASS, M.Metal)
+	end
+	local lamp = deco(tank, Vector3.new(12, 0.3, 0.5), hood, BRASS, M.Metal)
+	lamp.Name = "PictureLamp"
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Bottom
+	light.Angle = 120
+	light.Range = 20
+	light.Brightness = 1.1
+	light.Color = WARM
+	light.Shadows = false
+	light.Parent = lamp
 end
 
 local function glassBox(tank: Model, base: CFrame, colours: any)
@@ -324,7 +350,7 @@ local function lighting(tank: Model, base: CFrame, colours: any)
 	local size = Vector3.new(LENGTH - 0.8, 0.2, DEPTH - 0.8)
 	local surface =
 		role(deco(tank, size, base * CFrame.new(0, HEIGHT - 0.9, 0), colours.glow, M.SmoothPlastic), "glow")
-	surface.Transparency, surface.CastShadow = 0.8, false
+	surface.Transparency, surface.CastShadow = 0.9, false
 	-- a slate hood hides the lamp, so only its light on the water shows
 	deco(
 		tank,
@@ -334,12 +360,13 @@ local function lighting(tank: Model, base: CFrame, colours: any)
 		M.Slate
 	)
 	local strip = base * CFrame.new(0, HEIGHT - 0.1, -DEPTH / 2 + 1)
-	local lamp = role(deco(tank, Vector3.new(LENGTH - 4, 0.2, 0.3), strip, colours.glow, M.Neon), "glow")
+	local lamp = role(deco(tank, Vector3.new(LENGTH - 4, 0.06, 0.08), strip, colours.glow, M.Neon), "glow")
+	lamp.Transparency = 0.6
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Bottom
 	light.Angle = 160
 	light.Range = 18
-	light.Brightness = 1.1
+	light.Brightness = 0.8
 	light.Color = colours.glow
 	light.Shadows = false
 	light.Parent = lamp
@@ -360,8 +387,6 @@ local function buildTank(folder, index: number, x: number, facing: number)
 	block(tank, Vector3.new(LENGTH + 1.4, 1.6, DEPTH + 1.4), base * CFrame.new(0, 0.8, 0), SLATE, M.Slate)
 	local lip = base * CFrame.new(0, 1.65, 0)
 	role(deco(tank, Vector3.new(LENGTH + 0.9, 0.3, DEPTH + 0.9), lip, colours.trim, M.Metal), "trim")
-	local line = base * CFrame.new(0, 0.3, -halfD - 0.72)
-	role(deco(tank, Vector3.new(LENGTH - 1, 0.1, 0.08), line, colours.glow, M.Neon), "glow")
 	local bed = base * CFrame.new(0, 2, 0)
 	role(block(tank, Vector3.new(LENGTH - 0.2, 0.9, DEPTH - 0.2), bed, colours.sand, M.Sand), "sand")
 	local wall = base * CFrame.new(0, 2.4 + (HEIGHT - 2.4) / 2, halfD - 0.3)
@@ -402,7 +427,13 @@ local function entrance(folder)
 	for _, side in { -1, 1 } do
 		column(folder, x, CENTER_Z + side * 9)
 		local bed = Terrain.ground(Vector3.zero, 137, CENTER_Z + side * 14)
-		WorldKit.mesh("Shallows", "Bush", CFrame.new(bed), folder, { height = 5.5, sink = 0.3, decor = true })
+		WorldKit.mesh(
+			"Shallows",
+			"Grass",
+			CFrame.new(bed),
+			folder,
+			{ height = 4.4, sink = 0.3, decor = true }
+		)
 	end
 	block(folder, Vector3.new(2, 1.4, 22), Vector3.new(x, EAVES + 0.7, CENTER_Z), LIMESTONE, M.Limestone)
 	local board = CFrame.new(x, FLOOR + 16.8, CENTER_Z) * CFrame.Angles(0, math.pi / 2, 0)
@@ -461,10 +492,14 @@ local function garden(folder)
 	do
 		plant("RockA", rock[1], rock[2], rock[3], false)
 	end
+	for _, tree in { { 164, 108, 13 }, { 250, 106, 15 }, { 204, 12, 14 } } do
+		local spot = Terrain.ground(Vector3.zero, tree[1], tree[2])
+		ReefCoral.place(folder, random, "Tree", spot, tree[3], Color3.fromRGB(214, 214, 190), 7)
+	end
 	for index = 1, 26 do
 		local side = if index % 2 == 0 then -1 else 1
 		local x, z = random:NextNumber(136, 292), CENTER_Z + side * random:NextNumber(38, 46)
-		plant(if index % 3 == 0 then "Bush" else "Grass", x, z, random:NextNumber(2.6, 4.4), true)
+		plant("Grass", x, z, random:NextNumber(2.6, 4.4), true)
 	end
 end
 
