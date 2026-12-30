@@ -45,6 +45,9 @@ net.serve(port, function(request)
 	if request.path == "/sync" then
 		return { status = 200, body = fs.readFile("tools/studio/sync.luau") }
 	end
+	if request.path == "/preview" then
+		return { status = 200, body = fs.readFile("tools/studio/preview.luau") }
+	end
 	local out = {}
 	for _, mount in MOUNTS do
 		collect(mount[1], mount[2], request.query.only or "", out)
