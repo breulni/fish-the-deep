@@ -9,7 +9,8 @@ local Zones = require(Shared.config.Zones)
 
 local Weather = {}
 
-local RAIN_HEIGHT = 34
+local RAIN_HEIGHT = 30
+local TEXTURES = "rbxasset://textures/particles/"
 local FLASH_GAP = 8 -- seconds, never more often than this
 local random = Random.new()
 
@@ -44,32 +45,66 @@ local function emitter(parent: Part, props: { [string]: any }): ParticleEmitter
 end
 
 local function build()
-	drops = sheet("RainDrops", Vector3.new(90, 1, 90))
+	drops = sheet("RainDrops", Vector3.new(80, 1, 80))
+	-- Long thin streaks that slant a little with the wind.
 	emitter(drops, {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds",
-		Color = ColorSequence.new(Color3.fromRGB(190, 215, 245)),
-		Size = NumberSequence.new(0.55),
-		Squash = NumberSequence.new(2.4),
-		Transparency = NumberSequence.new(0.35),
-		Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
+		Texture = TEXTURES .. "sparkles_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(196, 210, 222)),
+		Size = NumberSequence.new(0.5),
+		Squash = NumberSequence.new(-3),
+		Transparency = NumberSequence.new(0.55),
+		Orientation = Enum.ParticleOrientation.VelocityParallel,
 		EmissionDirection = Enum.NormalId.Bottom,
-		Speed = NumberRange.new(60, 70),
-		Lifetime = NumberRange.new(0.7),
-		Rate = 260,
-		LightInfluence = 0.3,
+		Speed = NumberRange.new(68, 82),
+		Acceleration = Vector3.new(14, -10, 5),
+		Lifetime = NumberRange.new(0.6),
+		Rate = 750,
+		LightInfluence = 0.7,
+	})
+	-- A veil of rain further off.
+	emitter(drops, {
+		Texture = TEXTURES .. "smoke_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(170, 184, 196)),
+		Size = NumberSequence.new(14, 20),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.4, 0.94),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Rotation = NumberRange.new(0, 360),
+		EmissionDirection = Enum.NormalId.Bottom,
+		Speed = NumberRange.new(9, 14),
+		Acceleration = Vector3.new(3, 0, 1),
+		Lifetime = NumberRange.new(2.4, 3),
+		Rate = 6,
+		LightInfluence = 1,
 	})
 	rings = sheet("RainRings", Vector3.new(70, 0.05, 70))
 	emitter(rings, {
-		Texture = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
-		Color = ColorSequence.new(Color3.fromRGB(220, 240, 255)),
-		Size = NumberSequence.new(0.2, 2.4),
-		Transparency = NumberSequence.new(0.35, 1),
+		Texture = TEXTURES .. "explosion01_shockwave_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(214, 226, 232)),
+		Size = NumberSequence.new(0.1, 1.3),
+		Transparency = NumberSequence.new(0.4, 1),
 		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
 		EmissionDirection = Enum.NormalId.Top,
 		Speed = NumberRange.new(0.01),
-		Lifetime = NumberRange.new(0.7, 1),
-		Rate = 45,
-		LightEmission = 0.3,
+		Lifetime = NumberRange.new(0.5, 0.9),
+		Rate = 130,
+		LightInfluence = 0.9,
+	})
+	-- The little crowns the drops throw up.
+	emitter(rings, {
+		Texture = TEXTURES .. "sparkles_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(226, 236, 240)),
+		Size = NumberSequence.new(0.14, 0.05),
+		Transparency = NumberSequence.new(0.2, 0.8),
+		EmissionDirection = Enum.NormalId.Top,
+		SpreadAngle = Vector2.new(25, 25),
+		Speed = NumberRange.new(4, 8),
+		Acceleration = Vector3.new(0, -40, 0),
+		Lifetime = NumberRange.new(0.2, 0.35),
+		Rate = 120,
+		LightInfluence = 0.8,
 	})
 end
 
@@ -80,7 +115,7 @@ local function follow()
 	drops.CFrame = CFrame.new(position + ahead + Vector3.new(0, RAIN_HEIGHT, 0))
 	local zone = Store.get("zone")
 	local surface = if zone and zone.deep then Zones.DEEP_Y else 0
-	rings.CFrame = CFrame.new(position.X + ahead.X, surface + 0.15, position.Z + ahead.Z)
+	rings.CFrame = CFrame.new(position.X + ahead.X, surface + 0.32, position.Z + ahead.Z)
 end
 
 local follower: RBXScriptConnection?
