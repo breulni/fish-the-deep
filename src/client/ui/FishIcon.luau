@@ -33,6 +33,7 @@ local SPECIES_VIEWS = {
 	TanglePrawn = { -105, -8 },
 	PrismShrimp = { -105, -8 },
 	LampSnail = { -125, -8 },
+	SandSkipper = { -125, -12 },
 }
 
 -- Rotation from the fish to the camera that pictures it.

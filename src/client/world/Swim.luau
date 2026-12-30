@@ -121,6 +121,19 @@ local shrimp =
 local EXCEPTIONS: { [string]: Style } = {
 	PrismShrimp = shrimp,
 	TanglePrawn = shrimp,
+	-- a mudskipper: hops along the sand in short bursts
+	SandSkipper = style({
+		beat = 5,
+		yaw = 6,
+		slide = 0,
+		roll = 2,
+		pitch = 5,
+		lift = 0.05,
+		pace = 0.35,
+		burst = 1,
+		upright = true,
+		ground = true,
+	}),
 	LampSnail = style({ beat = 1, yaw = 1, roll = 1, slide = 0, pace = 0.1, upright = true, ground = true }),
 }
 

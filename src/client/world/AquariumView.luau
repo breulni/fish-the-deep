@@ -50,6 +50,8 @@ local function createFish(entry: any, inside: BasePart, parent: Instance): (Mode
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") then
 			item.CastShadow = false
+		elseif item:IsA("Light") then
+			item:Destroy() -- a hall full of lamps is too much; the skin glows by itself
 		end
 	end
 	-- Models face -Z around the origin; the mesh inside may be turned.
@@ -119,7 +121,7 @@ function AquariumView.stock(inside: BasePart, list: { any }, parent: Instance): 
 		local cz = random:NextNumber(-0.5, 0.5) * room.Z
 		local climb = math.min(0.5, room.Y - math.abs(cy))
 		if style.ground then
-			cy, climb = size.Y / 2 - half.Y, 0
+			cy, climb = size.Y * (0.5 + style.lift) - half.Y, 0
 		end
 		local layers
 		if style.pulse then

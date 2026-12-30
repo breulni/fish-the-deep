@@ -62,18 +62,24 @@ end
 local MUTATIONS = {}
 
 function MUTATIONS.Albino(model: Model, body: MeshPart)
-	veil(model, body, 0.74)
+	veil(model, body, 0.6)
 	strip(body)
 	body.Material = Enum.Material.SmoothPlastic
-	body.Color = rgb(255, 236, 234)
+	body.Color = rgb(238, 212, 208)
 end
 
-function MUTATIONS.Golden(model: Model, body: MeshPart)
+function MUTATIONS.Golden(model: Model, body: MeshPart, _size: number, picture: boolean)
 	veil(model, body, 0.86)
 	strip(body)
-	body.Material = Enum.Material.Metal
-	body.Color = rgb(255, 190, 62)
-	body.Reflectance = 0.32
+	if picture then
+		-- Pictures have no sky to reflect, so metal would look like mustard.
+		body.Material = Enum.Material.SmoothPlastic
+		body.Color = rgb(255, 196, 70)
+	else
+		body.Material = Enum.Material.Metal
+		body.Color = rgb(255, 190, 62)
+		body.Reflectance = 0.32
+	end
 end
 
 function MUTATIONS.Crystal(model: Model, body: MeshPart, size: number, picture: boolean)
@@ -97,12 +103,16 @@ end
 
 function MUTATIONS.Abyssal(model: Model, body: MeshPart, size: number, picture: boolean)
 	if picture then
-		veil(model, body, 0.8)
+		veil(model, body, 0.7)
 		strip(body)
 		body.Material = Enum.Material.SmoothPlastic
 		body.Color = rgb(38, 16, 66)
+		local rim = layer(model, body, "Rim", 1.05)
+		rim.Material = Enum.Material.Neon
+		rim.Color = rgb(150, 60, 255)
+		rim.Transparency = 0.82
 	else
-		glow(body, 2.2, rgb(130, 40, 255), rgb(26, 16, 42))
+		glow(body, 45, rgb(130, 40, 255), rgb(30, 18, 48))
 		light(body, rgb(140, 60, 255), 1.3, size * 1.6 + 3)
 	end
 end
@@ -113,6 +123,7 @@ function Mutate.apply(model: Model, body: MeshPart, look: any, mutation: string?
 		dress(model, body, look.size, picture)
 	elseif look.glow then
 		if not picture then
+			glow(body, 0.7, Color3.new(1, 1, 1))
 			light(body, look.color2, 0.7, look.size * 1.3 + 3)
 		end
 	else
