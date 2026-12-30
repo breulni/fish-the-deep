@@ -112,6 +112,8 @@ return function(port: number, options: any): string
 		require(module)(Shared, Server, Client, folder)
 	end
 	if options.look then
+		-- clock = hour of the day; the light in the game itself also changes with night and rain.
+		game:GetService("Lighting").ClockTime = options.clock or (if options.look == "deep" then 0 else 15.5)
 		local zoneId = options.zone or "SunnyShallows"
 		local ambience = Shared.config:FindFirstChild("ambience")
 		local module = ambience and ambience:FindFirstChild(zoneId)
