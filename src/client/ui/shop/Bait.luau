@@ -2,6 +2,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Format = require(Shared.Format)
 local Gear = require(Shared.config.Gear)
 local Kit = require(script.Parent.Parent.Kit)
+local Store = require(script.Parent.Parent.Parent.Store)
 local Row = require(script.Parent.Row)
 
 local function effect(bait): string
@@ -36,6 +37,7 @@ return function(list: Instance, ctx: any)
 				color = Kit.colors.purple,
 				width = 140,
 				onClick = function()
+					Store.set("bookView", "chances")
 					ctx.open("Book")
 				end,
 			})

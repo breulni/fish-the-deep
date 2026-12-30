@@ -107,4 +107,17 @@ return function(t)
 			expect.equal(data.dailyQuest.progress, expected)
 		end
 	end)
+
+	t.test("a finished quest that was not collected before midnight still pays once", function()
+		local data = PlayerData.template()
+		for _ = 1, 10 do
+			Daily.onCatch(data, fish, noon)
+		end
+		local coins, reward = data.coins, Daily.questReward(data)
+		Daily.roll(data, (day + 1) * DAY)
+		expect.equal(data.coins, coins + reward.coins)
+		Daily.roll(data, (day + 1) * DAY)
+		Daily.roll(data, (day + 2) * DAY)
+		expect.equal(data.coins, coins + reward.coins)
+	end)
 end

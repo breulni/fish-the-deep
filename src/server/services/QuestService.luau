@@ -46,6 +46,17 @@ function QuestService.start()
 		end
 		return ok, result
 	end)
+	Router.on("swapQuest", function(player, payload)
+		local data = Profiles.get(player)
+		if not data then
+			return false, "Still loading, one moment."
+		end
+		local ok, message = Quests.swap(data, payload.slot, os.time(), roll)
+		if ok then
+			Profiles.changed(player)
+		end
+		return ok, message
+	end)
 end
 
 return QuestService

@@ -179,6 +179,8 @@ function QuestsScreen.start()
 		local v = {}
 		local frame = card(content, UDim2.fromOffset((i - 1) * 290, 160), UDim2.fromOffset(280, 220))
 		v.title = text(frame, UDim2.fromOffset(12, 6), UDim2.new(1, -24, 0, 52), 22)
+		v.title.TextScaled = true
+		Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 16, Parent = v.title })
 		local bar, set = Kit.bar({
 			Position = UDim2.fromOffset(12, 62),
 			Size = UDim2.new(1, -24, 0, 28),
@@ -192,6 +194,10 @@ function QuestsScreen.start()
 			Position = UDim2.fromOffset(12, 126),
 			Size = UDim2.new(1, -24, 0, 86),
 		}, function()
+			if v.data and not v.data.done then
+				Api.try("swapQuest", { slot = i })
+				return
+			end
 			claim(v.button, "claimQuest", { slot = i }, v.data and v.data.reward)
 		end)
 		views[i] = v
@@ -262,7 +268,14 @@ function QuestsScreen.start()
 			views.story.title.Text = "Story complete. Great job!"
 		end
 		for i = 1, 3 do
-			fill(views[i], quests and quests.hunts and quests.hunts[i])
+			local hunt = quests and quests.hunts and quests.hunts[i]
+			fill(views[i], hunt)
+			if hunt and hunt.hint then
+				views[i].title.Text ..= "\n" .. hunt.hint
+			end
+			if hunt and not hunt.done then
+				Kit.setButton(views[i].button, "Swap", Kit.colors.purple, true)
+			end
 		end
 		local quest = profile and profile.dailyQuestView
 		fill(daily, quest, quest and quest.claimed)
