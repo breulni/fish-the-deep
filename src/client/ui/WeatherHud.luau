@@ -10,62 +10,12 @@ local Zones = require(Shared.config.Zones)
 
 local WeatherHud = {}
 
-local function shape(
-	parent: Instance,
-	x: number,
-	y: number,
-	w: number,
-	h: number,
-	color: Color3,
-	round: boolean?
-)
-	local frame = Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = color,
-		Parent = parent,
-	})
-	if round then
-		Kit.make("UICorner", { CornerRadius = UDim.new(1, 0), Parent = frame })
-	end
-	return frame
-end
-
--- Symbols are drawn with frames in a 36 x 36 box.
-local symbols = {}
-
-function symbols.sun(box: Frame)
-	for i = 0, 3 do
-		shape(box, 18, 18, 36, 4, Kit.colors.gold, true).Rotation = i * 45
-	end
-	shape(box, 18, 18, 24, 24, Kit.colors.paper, true)
-	shape(box, 18, 18, 18, 18, Kit.colors.gold, true)
-end
-
-function symbols.moon(box: Frame)
-	shape(box, 18, 18, 30, 30, Color3.fromRGB(215, 228, 255), true)
-	shape(box, 26, 12, 24, 24, Kit.colors.paper, true)
-end
-
-function symbols.fullMoon(box: Frame)
-	local pale = Color3.fromRGB(255, 240, 185)
-	shape(box, 18, 18, 30, 30, pale, true)
-	local crater = Color3.fromRGB(230, 208, 140)
-	shape(box, 13, 13, 8, 8, crater, true)
-	shape(box, 23, 22, 10, 10, crater, true)
-end
-
-function symbols.rain(box: Frame)
-	local cloud = Color3.fromRGB(205, 222, 240)
-	shape(box, 12, 14, 16, 16, cloud, true)
-	shape(box, 21, 10, 19, 19, cloud, true)
-	shape(box, 27, 15, 14, 14, cloud, true)
-	shape(box, 19, 18, 24, 9, cloud, true)
-	for i = 0, 2 do
-		shape(box, 10 + i * 8, 29, 4, 11, Kit.colors.glow, true).Rotation = 20
-	end
-end
+local SKY = {
+	sun = Color3.fromRGB(240, 208, 138),
+	moon = Color3.fromRGB(190, 204, 230),
+	fullMoon = Color3.fromRGB(246, 230, 180),
+	rain = Color3.fromRGB(150, 186, 208),
+}
 
 local function effects(def): string
 	local parts = {}
@@ -82,27 +32,84 @@ local function effects(def): string
 	return table.concat(parts, ", ")
 end
 
-local function pill(root: Frame, props): Frame
-	local p = {
-		AnchorPoint = Vector2.new(0.5, 0),
-		BackgroundColor3 = Kit.colors.paper,
-		BackgroundTransparency = 0.1,
+-- The name of a place you just reached, large over the world between two thin lines that open up.
+local function placeTitle(root: Frame): (string, Color3) -> ()
+	local holder = Kit.make("Frame", {
+		Name = "ZoneTitle",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 214),
+		Size = UDim2.fromOffset(640, 92),
+		Visible = false,
 		Parent = root,
-	}
-	for key, value in props do
-		p[key] = value
+	})
+	local label = Kit.title({
+		TextSize = 60,
+		TextWrapped = false,
+		Text = "",
+		Size = UDim2.fromScale(1, 1),
+		Parent = holder,
+	})
+	local shadow = Kit.shade(label)
+	local rules = {}
+	for index = 0, 1 do
+		rules[index + 1] = Kit.line({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, index),
+			Size = UDim2.new(1, 0, 0, 2),
+			Parent = holder,
+		}, Kit.accents.brass, 0)
+		Kit.fade("ends").Parent = rules[index + 1]
 	end
-	return Kit.make("Frame", p, { Kit.corner(18), Kit.stroke() })
+
+	local showing = 0
+	return function(text: string, color: Color3)
+		showing += 1
+		local mine = showing
+		label.Text = string.upper(text)
+		label.TextColor3 = color:Lerp(Kit.colors.white, 0.72)
+		local still = GuiService.ReducedMotionEnabled
+		local function fade(to: number, seconds: number)
+			local info = TweenInfo.new(if still then 0 else seconds, Enum.EasingStyle.Quad)
+			TweenService:Create(label, info, { TextTransparency = to }):Play()
+			TweenService:Create(shadow, info, { Transparency = math.max(to, 0.25) }):Play()
+			for _, rule in rules do
+				TweenService:Create(rule, info, { BackgroundTransparency = to }):Play()
+			end
+		end
+		holder.Visible = true
+		label.TextTransparency, shadow.Transparency = 1, 1
+		for _, rule in rules do
+			rule.BackgroundTransparency = 1
+			rule.Size = UDim2.new(if still then 0.9 else 0.3, 0, 0, 2)
+			local open = TweenInfo.new(if still then 0 else 1.4, Enum.EasingStyle.Quad)
+			TweenService:Create(rule, open, { Size = UDim2.new(0.9, 0, 0, 2) }):Play()
+		end
+		fade(0, 0.7)
+		task.delay(2.8, function()
+			if showing == mine then
+				fade(1, 0.9)
+			end
+		end)
+		task.delay(3.8, function()
+			if showing == mine then
+				holder.Visible = false
+			end
+		end)
+	end
 end
 
 function WeatherHud.start()
 	local root = Kit.screen("WeatherHud", 5)
 
-	local top = pill(root, {
+	local top = Kit.glass({
 		Name = "Where",
-		Position = UDim2.new(0.5, 0, 0, 4),
+		Active = false,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
 		Size = UDim2.fromOffset(0, 46),
 		AutomaticSize = Enum.AutomaticSize.X,
+		Parent = root,
 	})
 	Kit.make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -111,16 +118,16 @@ function WeatherHud.start()
 		Padding = UDim.new(0, 10),
 		Parent = top,
 	})
-	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 18), Parent = top })
+	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 18), Parent = top })
 	local symbol = Kit.make("Frame", {
 		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(36, 36),
+		Size = UDim2.fromOffset(28, 28),
 		LayoutOrder = 1,
 		Parent = top,
 	})
 	local where = Kit.title({
 		Text = "",
-		TextSize = 26,
+		TextSize = 24,
 		TextWrapped = false,
 		Size = UDim2.fromOffset(0, 46),
 		AutomaticSize = Enum.AutomaticSize.X,
@@ -128,72 +135,60 @@ function WeatherHud.start()
 		Parent = top,
 	})
 
-	local banner = pill(root, {
+	local banner = Kit.glass({
 		Name = "Event",
+		Active = false,
+		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 58),
-		Size = UDim2.fromOffset(400, 54),
+		Size = UDim2.fromOffset(400, 62),
 		Visible = false,
+		Parent = root,
 	})
+	local accent = Kit.line({
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.new(1, -20, 0, 2),
+		Parent = banner,
+	}, Kit.accents.brass, 0)
+	Kit.fade("ends").Parent = accent
 	local headline = Kit.title({
 		Text = "",
 		TextSize = 24,
-		TextColor3 = Kit.colors.glow,
-		Size = UDim2.new(1, -16, 0, 27),
-		Position = UDim2.fromOffset(8, 1),
+		TextColor3 = Kit.accents.brass,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Size = UDim2.new(1, -110, 0, 30),
+		Position = UDim2.fromOffset(16, 3),
+		Parent = banner,
+	})
+	local clock = Kit.label({
+		Text = "",
+		FontFace = Kit.fontStrong,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		AnchorPoint = Vector2.new(1, 0),
+		Size = UDim2.fromOffset(80, 30),
+		Position = UDim2.new(1, -16, 0, 3),
 		Parent = banner,
 	})
 	local detail = Kit.label({
 		Text = "",
-		TextSize = 22,
+		TextColor3 = Kit.colors.soft,
+		TextXAlignment = Enum.TextXAlignment.Left,
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		Size = UDim2.new(1, -16, 0, 25),
-		Position = UDim2.fromOffset(8, 27),
+		Size = UDim2.new(1, -32, 0, 25),
+		Position = UDim2.fromOffset(16, 32),
 		Parent = banner,
 	})
+	Kit.fit(detail, 22)
 
-	detail.TextScaled = true
-	Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 8, Parent = detail })
-
-	local big = Kit.title({
-		Name = "ZoneTitle",
-		Text = "",
-		TextSize = 54,
-		TextTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 210),
-		Size = UDim2.fromOffset(640, 70),
-		Parent = root,
-	})
-	local outline = big:FindFirstChildOfClass("UIStroke") :: UIStroke
-	outline.Transparency = 1
-
-	local showing = 0
-	local function showTitle(text: string, color: Color3)
-		showing += 1
-		local mine = showing
-		big.Text = text
-		big.TextColor3 = color:Lerp(Kit.colors.white, 0.45)
-		local function fade(transparency: number, seconds: number)
-			local info = TweenInfo.new(if GuiService.ReducedMotionEnabled then 0 else seconds)
-			TweenService:Create(big, info, { TextTransparency = transparency }):Play()
-			TweenService:Create(outline, info, { Transparency = transparency }):Play()
-		end
-		fade(0, 0.6)
-		task.delay(2.6, function()
-			if showing == mine then
-				fade(1, 0.8)
-			end
-		end)
-	end
-
+	local showTitle = placeTitle(root)
 	local lastZone, lastSymbol
 	local function update()
 		local state = WorldState.read()
 		local zone = Store.get("zone")
 		local zoneId = if zone then zone.id else Zones.ORDER[1]
 		local def = Zones.defs[zoneId]
-		where.Text = def.name
+		where.Text = string.upper(def.name)
 		if zoneId ~= lastZone and zone then
 			lastZone = zoneId
 			showTitle(def.name, def.color)
@@ -207,14 +202,15 @@ function WeatherHud.start()
 		if kind ~= lastSymbol then
 			lastSymbol = kind
 			Kit.clear(symbol)
-			symbols[kind](symbol)
+			Kit.icon(symbol, kind, 28, SKY[kind])
 		end
 
 		local event = state.eventId and Events.defs[state.eventId]
 		local left = math.ceil(state.eventEndsAt - workspace:GetServerTimeNow())
 		banner.Visible = event ~= nil and left > 0
 		if event and left > 0 then
-			headline.Text = string.format("%s  %d:%02d", event.name, left // 60, left % 60)
+			headline.Text = event.name
+			clock.Text = string.format("%d:%02d", left // 60, left % 60)
 			local text = effects(event)
 			local there = state.eventZone and Zones.defs[state.eventZone]
 			if there and state.eventZone ~= zoneId then

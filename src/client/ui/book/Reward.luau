@@ -12,8 +12,8 @@ local function rewards(card: Instance, zoneId: string, top: number)
 	local zone = Zones.defs[zoneId]
 	local lines = {
 		{ `{Format.commas(zone.pageReward)} coins`, Kit.colors.gold },
-		{ `Title "{zone.title}"`, Kit.colors.glow },
-		{ `{BookMath.PAGE_BAIT} Radiant Bait`, Kit.colors.purple },
+		{ `Title "{zone.title}"`, Kit.accents.sea },
+		{ `{BookMath.PAGE_BAIT} Radiant Bait`, Kit.colors.white },
 	}
 	for i, line in lines do
 		Kit.title({
@@ -45,18 +45,19 @@ function Reward.build(content: Instance, data: any, zoneId: string, onBack: () -
 	rewards(card, zoneId, 92)
 	local claim = Kit.button({
 		Name = "Claim",
-		TextSize = 34,
+		TextSize = 26,
+		Accent = Kit.accents.sea,
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -20),
 		Size = UDim2.fromOffset(360, 96),
 		Parent = card,
 	}, if state == "claimable" then onClaim else nil)
 	if state == "claimable" then
-		Kit.setButton(claim, "Claim", Kit.colors.green, true)
+		Kit.setButton(claim, "Claim", "primary", true)
 	elseif state == "claimed" then
-		Kit.setButton(claim, "Claimed", Kit.colors.gray, false)
+		Kit.setButton(claim, "Claimed", nil, false)
 	else
-		Kit.setButton(claim, `{found}/{total} found`, Kit.colors.gray, false)
+		Kit.setButton(claim, `{found} / {total} found`, nil, false)
 	end
 end
 
@@ -66,10 +67,10 @@ function Reward.celebrate(content: Instance, zoneId: string, onDone: () -> ())
 	Kit.rays(holder, Kit.colors.gold, 680)
 	local card = Parts.card(holder, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(600, 400))
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.BackgroundColor3, card.BackgroundTransparency = Kit.colors.paper, 0.1
 	Kit.title({
-		Text = "Page complete!",
+		Text = "PAGE COMPLETE",
 		TextSize = 48,
-		TextColor3 = Kit.colors.gold,
 		Position = UDim2.fromOffset(0, 20),
 		Size = UDim2.new(1, 0, 0, 64),
 		Parent = card,
@@ -77,15 +78,17 @@ function Reward.celebrate(content: Instance, zoneId: string, onDone: () -> ())
 	rewards(card, zoneId, 110)
 	Kit.button({
 		Name = "Done",
-		Text = "Great!",
-		TextSize = 34,
-		Color = Kit.colors.green,
+		Text = "Continue",
+		TextSize = 26,
+		Kind = "primary",
+		Accent = Kit.accents.sea,
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -24),
 		Size = UDim2.fromOffset(300, 96),
 		Parent = card,
 	}, onDone)
 	Kit.popIn(card)
+	Kit.motes(holder, Kit.colors.gold, 30)
 end
 
 return Reward

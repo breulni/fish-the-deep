@@ -73,3 +73,18 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Alle vijf zones en beide diepe gebieden bezocht en er echt gevist. Regen, nacht, Giant Shadow en Glow Tide bekeken.
 - Multiplayertest met 3 echte clients (`tools/studio`, argument "coop"; gedraaid op de samengevoegde versie van fase 4): 32 vervalste verzoeken geweigerd, verzoekenstroom begrensd, twee spelers vissen tegelijk, zelfde event voor iedereen, aankondiging komt aan, boot met 3 man vaart, werpen vanaf de boot, passagier vertrekt met de lijn uit, reizen vanaf de boot, vertrek midden in een gevecht, save opnieuw te openen, nieuwe speler joint. 0 fouten.
 - Balans met de rekenbot (20 gemiddelde spelers): Coral Reef na 14 min, Kelp Forest 43 min, Midnight Trench 124 min, Crystal Abyss 236 min, beste hengel 245 min, 48 van 60 soorten na 10 uur.
+
+### Nieuwe stijl: interface (30 december 2026)
+**Subagent.** Interface en borden, branch `art/ui`.
+
+**Keuzes**
+- Donker glas, haarlijnen, Oswald en Montserrat, een accentkleur per scherm. Alle iconen zijn lijntekeningen in code.
+- Munten, level en rugzak staan in een strook. Van de ervaring blijft alleen de balk over, zonder getallen, zodat de HUD rustig blijft.
+- Geluid en uitnodigen staan in de menustrook en verdwijnen tijdens een gevecht.
+- In het visboek toont een maan of bui wanneer een vis bijt. Het woord viel over de vis; de detailpagina zegt het voluit.
+
+**Geleerd**
+- `UITextSizeConstraint` en lijndiktes tellen in echte pixels en schalen niet mee met `UIScale`. Zie `Kit.fit` en `Kit.line`.
+
+**Getest**
+- Schermen in de bewerkmodus bekeken met een nagemaakt profiel, op pc-formaat en op 667 x 375. Nog geen playtest en niet op een echte telefoon.

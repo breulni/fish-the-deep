@@ -35,10 +35,11 @@ function Titles.build(content: Instance, data: any, onBack: () -> (), onPick: (s
 		local name = if title == "" then "No title" else title
 		Kit.button({
 			Name = name,
-			Text = if title == current then `{name}\n(wearing)` else name,
-			TextSize = 26,
+			Text = if title == current then `{name}\nWearing` else name,
+			TextSize = 24,
 			LayoutOrder = order,
-			Color = if title == current then Kit.colors.green else Kit.colors.blue,
+			Kind = if title == current then "primary" else "plain",
+			Accent = Kit.accents.sea,
 			Parent = list,
 		}, function()
 			if title ~= current then
