@@ -78,18 +78,36 @@ local function crystals(folder, center: Vector3)
 		)
 	end
 	-- the crown of every split island
-	put("Grand", 198, 2, -18, 1, 0, 0.12, { scale = 2.3, tone = "amethyst" })
+	put("Grand", 198, 2, -18, 1, 0, 0.12, { scale = 2.3, tone = "amethyst", glow = 0.16 })
 	put("Spray", 176, 6, 18, 2, 0.3, 0.2, { scale = 1.6, tone = "indigo" })
-	put("Grand", -176, 0, 24, 2.4, 0, -0.1, { scale = 2.5, tone = "indigo" })
+	put("Grand", -176, 0, 24, 2.4, 0, -0.1, { scale = 2.5, tone = "indigo", glow = 0.16 })
 	put("Spray", -150, 6, 44, 0.4, 0.2, -0.3, { scale = 1.5, tone = "amethyst" })
-	put("Grand", -136, 0, 158, 4, 0, -0.1, { scale = 1.5, tone = "amethyst" })
-	put("Grand", 154, 0, 164, 5, 0.1, 0.1, { scale = 1.7, tone = "smoke" })
+	put("Grand", -136, 0, 158, 4, 0, -0.1, { scale = 1.5, tone = "amethyst", glow = 0.16 })
+	put("Grand", 154, 0, 164, 5, 0.1, 0.1, { scale = 1.7, tone = "smoke", glow = 0.16 })
 	-- two giants lean over the boat lane and make a gate to the open sea
-	put("Point", -112, -10, -214, 0, 0.05, -0.62, { scale = 2.9, stretch = 1.05, tone = "amethyst" })
+	put(
+		"Point",
+		-112,
+		-10,
+		-214,
+		0,
+		0.05,
+		-0.62,
+		{ scale = 2.9, stretch = 1.05, tone = "amethyst", glow = 0.16 }
+	)
 	put("Point", -122, -6, -224, 1, -0.12, -0.2, { scale = 2.2, stretch = 1, tone = "quartz" })
 	put("Spray", -104, 8, -200, 1, 0.2, -0.2, { scale = 1.7, tone = "amethyst" })
-	put("Point", 118, -10, -236, 2, 0.05, 0.6, { scale = 3.1, stretch = 1.05, tone = "indigo" })
-	put("Point", 130, -6, -246, 3, -0.1, 0.16, { scale = 2.4, stretch = 1.05, tone = "amethyst" })
+	put("Point", 118, -10, -236, 2, 0.05, 0.6, { scale = 3.1, stretch = 1.05, tone = "indigo", glow = 0.16 })
+	put(
+		"Point",
+		130,
+		-6,
+		-246,
+		3,
+		-0.1,
+		0.16,
+		{ scale = 2.4, stretch = 1.05, tone = "amethyst", glow = 0.16 }
+	)
 	put("Spray", 108, 8, -220, 4, 0.2, 0.2, { scale = 1.8, tone = "indigo" })
 	-- small growths where players pass
 	put("Low", -84, 5, 62, 0, 0, 0, { scale = 0.9, tone = "indigo" })
@@ -104,10 +122,10 @@ end
 local function lights(folder, center: Vector3)
 	for _, spot in
 		{
-			{ 180, 40, -22, rgb(150, 110, 235), 80, 3.4 },
-			{ -156, 40, 22, rgb(110, 130, 235), 80, 3.4 },
-			{ -96, 30, -200, rgb(150, 110, 235), 80, 3.4 },
-			{ 98, 32, -218, rgb(116, 126, 235), 80, 3.4 },
+			{ 150, 62, -30, rgb(176, 140, 240), 80, 2.2 },
+			{ -128, 60, 14, rgb(146, 156, 240), 80, 2.2 },
+			{ -64, 46, -172, rgb(176, 140, 240), 80, 2.4 },
+			{ 66, 48, -190, rgb(146, 156, 240), 80, 2.4 },
 			{ 88, 26, -4, rgb(210, 200, 226), 60, 0.6 },
 		}
 	do

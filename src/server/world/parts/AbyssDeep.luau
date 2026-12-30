@@ -187,8 +187,8 @@ local function lights(folder, origin: Vector3)
 			{ 108, 30, 58, rgb(150, 118, 212), 70, 1.2 },
 			{ 0, 96, -52, rgb(206, 208, 244), 80, 1.4 },
 			{ 0, 34, 104, rgb(214, 204, 214), 70, 0.8 }, -- keeps faces on the dock readable
-			{ -52, -14, 40, rgb(130, 110, 230), 50, 3 }, -- under water, in the drowned clusters
-			{ 58, -16, 16, rgb(110, 126, 230), 50, 3 },
+			{ -52, -14, 40, rgb(130, 110, 230), 50, 1.8 }, -- under water, in the drowned clusters
+			{ 58, -16, 16, rgb(110, 126, 230), 50, 1.8 },
 		}
 	do
 		AbyssKit.lightAt(folder, origin + Vector3.new(spot[1], spot[2], spot[3]), spot[4], spot[5], spot[6])
@@ -231,7 +231,7 @@ local function dock(folder, origin: Vector3, random: Random)
 	Kit.map(folder, CFrame.lookAt(at(-30, 4, 114), at(-6, 4, 104)))
 	Kit.diveBell(folder, CFrame.new(at(28, 4, 118)), "CrystalAbyss", false, rgb(150, 130, 210))
 
-	for index, spot in { { -13, 82.5 }, { 13, 82.5 }, { -41, 82.5 }, { 41, 82.5 }, { -14, 141 }, { 14, 141 } } do
+	for index, spot in { { -13, 82.5 }, { 13, 82.5 }, { -41, 82.5 }, { 41, 82.5 }, { -14, 135 }, { 14, 135 } } do
 		AbyssKit.lantern(folder, at(spot[1], 4, spot[2]), index ~= 3 and index ~= 4)
 	end
 	for _, spot in

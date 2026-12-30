@@ -11,7 +11,7 @@ return {
 		fogDensity = 0.3,
 		haze = 2.4,
 		glare = 0,
-		waterColor = rgb(38, 32, 66),
+		waterColor = rgb(48, 42, 78),
 		waterTransparency = 0.3,
 		tint = rgb(255, 244, 250),
 		saturation = -0.08,

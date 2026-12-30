@@ -54,7 +54,9 @@ function AbyssKit.crystal(folder, name: string, base: CFrame, options: any): any
 		heart.Color = tone.heart
 		if options.glow then
 			heart.Material = Enum.Material.Neon
-			heart.Color = tone.heart:Lerp(tone.light, options.glow)
+			local lit = tone.heart:Lerp(tone.light, options.glow)
+			local grey = (lit.R + lit.G + lit.B) / 3
+			heart.Color = lit:Lerp(Color3.new(grey, grey, grey), 0.4) -- neon exaggerates colour
 		end
 	end
 	return shell
