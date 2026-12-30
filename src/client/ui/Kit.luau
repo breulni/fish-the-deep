@@ -28,6 +28,9 @@ Kit.font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.
 
 export type Props = { [string]: any }
 
+-- Only the Studio preview sets this: there is no local player in Edit mode.
+Kit.screenParent = nil :: Instance?
+
 -- Kit.make("Frame", { Size = ..., Parent = ... }, { child, child })
 function Kit.make(class: string, props: Props?, children: { Instance }?): any
 	local instance = Instance.new(class) :: any
@@ -90,7 +93,7 @@ function Kit.screen(name: string, displayOrder: number?): (Frame, ScreenGui)
 		root.Size = UDim2.fromScale(1 / s, 1 / s)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = Kit.screenParent or Players.LocalPlayer:WaitForChild("PlayerGui")
 	update()
 	return root, gui
 end
@@ -460,6 +463,156 @@ function Kit.popIn(gui: GuiObject)
 	end
 	scale.Scale = 0.8
 	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+end
+
+-- Dark navy glass with a glowing cyan edge, for things that float over the water. props overrides the frame.
+function Kit.glass(props: Props): Frame
+	local p: Props = {
+		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.18,
+		Active = true, -- a click here is not a cast
+	}
+	for k, v in props do
+		p[k] = v
+	end
+	local edge = Kit.stroke(Kit.colors.glow, 2)
+	edge.Transparency = 0.35
+	return Kit.make("Frame", p, {
+		Kit.corner(18),
+		edge,
+		Kit.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(shade(1), shade(0.7)) }),
+	})
+end
+
+-- Icons drawn from rounded boxes on a 40 x 40 grid: { x, y, width, height, corner, colour, rotation }.
+-- x and y are the centre. A colour of nil is the icon's own colour.
+local DARK, GOLD, RED = Color3.fromRGB(7, 17, 42), Color3.fromRGB(255, 200, 60), Color3.fromRGB(238, 78, 98)
+local CYAN, PINK = Color3.fromRGB(72, 236, 228), Color3.fromRGB(255, 122, 144)
+
+local ICONS: { [string]: { any } } = {
+	book = {
+		{ 11, 20, 17, 28, 4 },
+		{ 29, 20, 17, 28, 4 },
+		{ 11, 13, 10, 3, 1, DARK },
+		{ 11, 20, 10, 3, 1, DARK },
+		{ 29, 13, 10, 3, 1, DARK },
+		{ 29, 20, 10, 3, 1, DARK },
+		{ 20, 21, 4, 32, 2, GOLD },
+	},
+	quests = {
+		{ 20, 22, 28, 34, 5 },
+		{ 20, 6, 14, 8, 3, GOLD },
+		{ 13, 17, 5, 5, 2, DARK },
+		{ 24, 17, 12, 4, 2, DARK },
+		{ 13, 25, 5, 5, 2, DARK },
+		{ 24, 25, 12, 4, 2, DARK },
+		{ 13, 33, 5, 5, 2, DARK },
+		{ 24, 33, 12, 4, 2, DARK },
+	},
+	shop = {
+		{ 20, 12, 18, 18, 9, GOLD },
+		{ 20, 13, 10, 12, 5, DARK },
+		{ 20, 26, 32, 26, 6 },
+		{ 13, 19, 5, 5, 3, DARK },
+		{ 27, 19, 5, 5, 3, DARK },
+	},
+	map = {
+		{ 8, 22, 11, 30, 2 },
+		{ 20, 18, 11, 30, 2, CYAN },
+		{ 32, 22, 11, 30, 2 },
+		{ 27, 15, 11, 11, 6, RED },
+		{ 27, 20, 6, 6, 1, RED, 45 },
+		{ 27, 15, 4, 4, 2, DARK },
+	},
+	daily = {
+		{ 20, 29, 30, 20, 3 },
+		{ 20, 18, 36, 9, 3 },
+		{ 20, 25, 7, 28, 1, RED },
+		{ 14, 9, 11, 8, 4, GOLD, 30 },
+		{ 26, 9, 11, 8, 4, GOLD, -30 },
+	},
+	aquarium = {
+		{ 20, 22, 38, 30, 5 },
+		{ 20, 23, 30, 22, 3, DARK },
+		{ 18, 24, 15, 10, 5, PINK },
+		{ 28, 24, 7, 7, 1, PINK, 45 },
+		{ 15, 22, 3, 3, 2, DARK },
+		{ 30, 15, 4, 4, 2, CYAN },
+		{ 20, 7, 40, 5, 2, GOLD },
+	},
+	coin = {
+		{ 20, 20, 36, 36, 18, GOLD },
+		{ 20, 20, 24, 24, 12, Color3.fromRGB(214, 146, 24) },
+		{ 20, 20, 10, 16, 5, Color3.fromRGB(255, 228, 130) },
+	},
+	bag = {
+		{ 20, 10, 18, 14, 7 },
+		{ 20, 11, 10, 8, 4, DARK },
+		{ 20, 25, 30, 28, 9 },
+		{ 20, 29, 18, 12, 4, DARK },
+		{ 20, 29, 6, 5, 2, GOLD },
+	},
+	fish = {
+		{ 17, 20, 28, 19, 10 },
+		{ 33, 20, 12, 12, 2, nil, 45 },
+		{ 10, 17, 5, 5, 3, DARK },
+	},
+}
+
+-- kind: book, quests, shop, map, daily, aquarium, coin, bag or fish.
+function Kit.icon(parent: Instance, kind: string, size: number, color: Color3?): Frame
+	local holder = Kit.make("Frame", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(size, size),
+		Parent = parent,
+	})
+	for index, part in ICONS[kind] do
+		local x, y, width, height, radius, own, rotation = table.unpack(part, 1, 7)
+		Kit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(x / 40, y / 40),
+			Size = UDim2.fromScale(width / 40, height / 40),
+			Rotation = rotation or 0,
+			BackgroundColor3 = own or color or Kit.colors.white,
+			ZIndex = index,
+			Parent = holder,
+		}, { Kit.corner(math.floor(radius * size / 40 + 0.5)) })
+	end
+	return holder
+end
+
+-- A short burst of paper squares from the middle of parent.
+function Kit.confetti(parent: GuiObject, count: number)
+	if GuiService.ReducedMotionEnabled then
+		return
+	end
+	local colors = { Kit.colors.glow, Kit.colors.gold, Kit.colors.red, Kit.colors.purple, Kit.colors.green }
+	local random = Random.new()
+	for i = 1, count do
+		local piece = Kit.make("Frame", {
+			Name = "Confetti",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.4),
+			Size = UDim2.fromOffset(random:NextInteger(8, 14), random:NextInteger(12, 20)),
+			BackgroundColor3 = colors[i % #colors + 1],
+			Rotation = random:NextInteger(0, 180),
+			ZIndex = 20,
+			Parent = parent,
+		})
+		local target = UDim2.fromScale(random:NextNumber(-0.3, 1.3), random:NextNumber(-0.2, 0.9))
+		local seconds = random:NextNumber(0.8, 1.4)
+		local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local tween = TweenService:Create(piece, info, {
+			Position = target,
+			Rotation = piece.Rotation + random:NextInteger(-360, 360),
+			BackgroundTransparency = 1,
+		})
+		tween.Completed:Once(function()
+			piece:Destroy()
+		end)
+		tween:Play()
+	end
 end
 
 return Kit
