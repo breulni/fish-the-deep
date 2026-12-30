@@ -3,22 +3,14 @@
 local Players = game:GetService("Players")
 local SocialService = game:GetService("SocialService")
 local Kit = require(script.Parent.Kit)
+local Rail = require(script.Parent.Rail)
 local Store = require(script.Parent.Parent.Store)
 
 local Invite = {}
 
 function Invite.start()
-	local root = Kit.screen("Invite", 6)
-	local button = Kit.button({
-		Name = "Invite",
-		Text = "Invite",
-		TextSize = 22,
-		Color = Kit.colors.green,
-		Size = UDim2.fromOffset(92, 62),
-		Position = UDim2.fromOffset(252, 78),
-		Visible = false,
-		Parent = root,
-	}, function()
+	local root, gui = Kit.screen("Invite", 6)
+	local button = Rail.button(root, 8, "Invite", "invite", "Invite", function()
 		local ok = pcall(function()
 			SocialService:PromptGameInvite(Players.LocalPlayer)
 		end)
@@ -26,6 +18,8 @@ function Invite.start()
 			Store.toast("Invites are not available right now.", "bad")
 		end
 	end)
+	button.Visible = false
+	Rail.hideInFight(gui)
 	task.spawn(function()
 		local ok, allowed = pcall(function()
 			return SocialService:CanSendGameInviteAsync(Players.LocalPlayer)

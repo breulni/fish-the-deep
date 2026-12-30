@@ -1,9 +1,15 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Format = require(Shared.Format)
 local Gear = require(Shared.config.Gear)
-local Kit = require(script.Parent.Parent.Kit)
 local Store = require(script.Parent.Parent.Parent.Store)
 local Row = require(script.Parent.Row)
+
+local TINTS = {
+	Worm = Color3.fromRGB(206, 150, 134),
+	Shrimp = Color3.fromRGB(124, 204, 198),
+	Lucky = Color3.fromRGB(150, 200, 132),
+	Radiant = Color3.fromRGB(240, 206, 120),
+}
 
 local function effect(bait): string
 	local parts = {}
@@ -33,9 +39,9 @@ return function(list: Instance, ctx: any)
 		local buttons = {}
 		if bait.luck > 0 or bait.mutation > 1 then
 			table.insert(buttons, {
-				text = "See chances",
-				color = Kit.colors.purple,
-				width = 140,
+				text = "Chances",
+				kind = "plain",
+				width = 126,
 				onClick = function()
 					Store.set("bookView", "chances")
 					ctx.open("Book")
@@ -46,21 +52,22 @@ return function(list: Instance, ctx: any)
 			local equip = Row.equip(profile.bait == id, function()
 				ctx.request("equip", { kind = "bait", id = id })
 			end)
-			equip.width = 140
+			equip.width = 126
 			table.insert(buttons, equip)
 		end
 		if bait.price then
-			table.insert(
-				buttons,
-				Row.price(profile.coins, bait.price, `Buy {bait.pack}`, function()
-					ctx.request("buyBait", { id = id })
-				end)
-			)
+			local buy = Row.price(profile.coins, bait.price, `Buy {bait.pack}`, function()
+				ctx.request("buyBait", { id = id })
+			end)
+			buy.width = 176
+			table.insert(buttons, buy)
 		end
 		Row.add(list, {
 			name = bait.name,
 			desc = `{effect(bait)}\n{have}`,
-			height = 146,
+			icon = "hook",
+			tint = TINTS[id],
+			height = if #buttons > 2 then 190 else 146,
 			highlight = profile.bait == id,
 			buttons = buttons,
 		})

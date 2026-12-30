@@ -126,33 +126,58 @@ function WorldKit.station(
 	return prompt
 end
 
--- Big readable sign with a glowing background.
+-- Weathered wooden board with painted Oswald letters and an iron-dark rail along the top and bottom. color is the
+-- paint: it tints the letters a little and draws the thin line around them.
 function WorldKit.sign(text: string, cframe: CFrame, size: Vector3, color: Color3, parent: Instance): BasePart
+	local linen = Color3.fromRGB(232, 222, 200)
 	local board = WorldKit.decor({
 		Name = "Sign",
 		CFrame = cframe,
 		Size = size,
-		Color = color,
+		Color = Color3.fromRGB(68, 53, 41):Lerp(color, 0.08),
+		Material = Enum.Material.WoodPlanks,
 		Parent = parent,
 	})
+	local rail = math.clamp(size.Y * 0.1, 0.15, 0.4)
+	for _, side in { -1, 1 } do
+		WorldKit.decor({
+			Name = "SignRail",
+			CFrame = cframe * CFrame.new(0, side * (size.Y - rail) / 2, 0),
+			Size = Vector3.new(size.X + rail * 1.6, rail, size.Z + rail * 0.8),
+			Color = Color3.fromRGB(50, 38, 30),
+			Material = Enum.Material.Wood,
+			CastShadow = false,
+			Parent = parent,
+		})
+	end
 	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		gui.PixelsPerStud = math.clamp(120 / size.Y, 10, 40) -- scaled text stops at 100 pixels
-		gui.LightInfluence = 0.3
+		gui.LightInfluence = 0.7 -- painted wood goes dark at night, but never unreadable
+		local frame = Instance.new("Frame")
+		frame.BackgroundTransparency = 1
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromScale(0.5, 0.5)
+		frame.Size = UDim2.new(1, -16, 0.7, 0)
+		frame.Parent = gui
+		local line = Instance.new("UIStroke")
+		line.Color = linen:Lerp(color, 0.5)
+		line.Thickness = 2
+		line.Transparency = 0.45
+		line.Parent = frame
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
-		label.Size = UDim2.fromScale(1, 1)
-		label.Font = Enum.Font.FredokaOne
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.5)
+		label.Size = UDim2.new(1, -24, 0.92, 0)
+		label.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.SemiBold)
 		label.TextScaled = true
-		label.TextColor3 = Color3.new(1, 1, 1)
-		label.Text = text
-		label.Parent = gui
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = 4
-		stroke.Color = Color3.fromRGB(12, 30, 60)
-		stroke.Parent = label
+		label.TextColor3 = linen:Lerp(color, 0.12)
+		label.TextTransparency = 0.08 -- the grain shows through old paint
+		label.Text = string.upper(text)
+		label.Parent = frame
 		gui.Parent = board
 	end
 	return board

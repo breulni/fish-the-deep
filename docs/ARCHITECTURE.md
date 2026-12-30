@@ -11,7 +11,7 @@ src/server/services   een bestand per systeem met start(); Main.server start ze 
 src/server/world      WorldKit (bouwhulp), WorldBuilder, zones/<ZoneId>, extras/<Naam>
 src/client            Store, Api, Fishing (een visronde), Controls (invoer)
 src/client/world      3D-weergave, elk bestand met start() start vanzelf
-src/client/ui         Kit (stijl), FishIcon, een bestand per scherm, elk bestand met start() start vanzelf
+src/client/ui         Kit (stijl), Icons, Rail, FishIcon, GearIcon, een bestand per scherm, elk bestand met start() start vanzelf
 tests                 specs: lune run tools/test [filter]
 tools                 testharnas, sync-server; tools/studio staat nooit in de gepubliceerde game
 ```
@@ -74,11 +74,21 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 ## Schermindeling (ontwerp 1100 x 620, Kit.screen schaalt)
 Een telefoon schaalt tot ongeveer 0,5: knoppen die je tijdens het spelen gebruikt zijn minstens 86 hoog, tekst minstens 22.
 Links onder zit de duimstick, rechts onder de springknop (laat 190 x 190 vrij), bovenaan de Roblox-knoppen.
-- Linksboven: munten, level, rugzak (Hud). Linkerrand midden: menuknoppen (Hud).
-- Midden boven: zone, weer en event (WeatherHud). Daaronder toasts (Toasts), vanaf y = 110.
+- Linksboven: een strook met munten, level en rugzak (Hud). Daaronder langs de linkerrand de menustrook (`Rail`): vakken 1 tot 6 menu (Hud), 7 geluid (SoundToggle), 8 uitnodigen (Invite). Op touch twee kolommen van 86 x 86, met de muis een kolom van 78 x 58. Geluid en uitnodigen verdwijnen tijdens een gevecht.
+- Midden boven: zone en weer, daaronder de eventbalk (WeatherHud, tot y = 120). Toasts (Toasts) vanaf y = 128.
 - Rechts, y 90 tot 300: questtracker (QuestTracker). Rechts onder, links van de springknop: grote werpknop (Hud).
 - Midden onder: gekozen aas (Hud). Midden: gevecht (ReelView) en vangstkaart (CatchCard).
 - Schermen openen in het midden via Kit.panel met Kit.backdrop, DisplayOrder 20; HUD is 5; ReelView 10; CatchCard 30.
+
+## Stijl van de interface (docs/STYLE.md, uitgewerkt in Kit)
+- Donker glas (`Kit.glass`, `Kit.card`), haarlijnen, hoeken van 4 tot 8, geen dikke randen. Koppen in Oswald (`Kit.title`), tekst en getallen in Montserrat (`Kit.label`).
+- Een accent per scherm uit `Kit.accents`: brass (Shop, Market, Daily, Tournament, vangstkaart), sea (Book, Aquarium, boot), ember (Quests), moon (Map). Kleuren van zeldzaamheid staan daar los van.
+- `Kit.button` met `Kind`: "primary" (een per scherm, in het accent), "plain", "glass" (op de wereld), "quiet", "tab", "danger". Tekst, soort en aan/uit wijzig je met `Kit.setButton`, het gekozen tabblad met `Kit.selectTab`.
+- Hoogte van knoppen in een paneel: `Kit.tall(muismaat)`; op touch wordt dat 86. Reageren op een ander invoerapparaat: `Kit.onInput`.
+- `UIStroke` en `UITextSizeConstraint` tellen in echte pixels, `UIScale` verkleint ze niet. Gebruik daarom `Kit.line` voor een lijn van een echte pixel en `Kit.fit(label, max)` voor tekst die mag krimpen. `Kit.scale` bevat de schaal van nu.
+- Iconen zijn lijntekeningen op een raster van 24 x 24 in `Icons.luau`, getekend met Path2D: `Kit.icon(parent, "fish", 28, kleur)`. Geen emoji en geen uploads.
+- Tekst direct op de 3D-wereld krijgt `Kit.shade` (zachte schaduw), nooit een omlijning.
+- Borden in de wereld: `WorldKit.sign` (3 parts per bord: plank en twee regels).
 
 ## Wereld
 Alles wordt uit code gebouwd, zodat het in git staat. Zee: y = 0, bodem y = -40, zones liggen langs -Z met 760 studs ertussen (`Zones.center`). De diepe gebieden liggen los op `Zones.deepCenter` met een eigen wateroppervlak op y = -300.
@@ -90,6 +100,16 @@ Alles wordt uit code gebouwd, zodat het in git staat. Zee: y = 0, bodem y = -40,
 - Reserveringen in Sunny Shallows: x 120 tot 320, z -80 tot 200 is voor de aquariumhal (extras/AquariumHall). Part met tag "TournamentBoard" (12 x 8) voor de ranglijst.
 - Licht per zone: `src/shared/config/ambience/<ZoneId>.luau`:
   `{ surface = Look, deep = Look? }`, `Look = { ambient, outdoor, brightness, fogColor, fogDensity (0..1), haze (0..10), waterColor, waterTransparency, tint, saturation, contrast, bloom (0..2), darkness (0..1: hoeveel de zon genegeerd wordt) }`.
+
+## Geluid
+Audio API, alleen op de client. `client/world/Sound` is de enige deur: `play`, `playAt`, `plop`, `fish`, `mode`, `setMode` ("all", "noMusic", "off"). Het werk zit in `client/world/audio/`:
+- `Mixer`: bussen wereld en effecten (via galm), ambience, muziek, interface; daarna compressor, limiter en luidspreker. `setSpace` kiest de ruimte (open, bos, kloof, grot, hal, onder water), `duck` maakt plaats voor een gevecht of grote vangst. 3D-geluid heeft een eigen luisteraar met eigen groep, zodat de luisteraar van de engine het niet dubbel laat horen.
+- `Voices`: speelt af, hooguit 24 tegelijk. `shared/VoicePool` beslist wie moet wijken.
+- `Soundscape`: lagen, losse details, onweer en muziek. `shared/SoundScape` kiest ze per zone, tijd en weer. Regen 's nachts of op de Trench telt als storm.
+- `WorldSources`: steigers, kramen, duikklokken, aquarium en boten, gevonden via hun tag.
+- `FishingSound` en `InterfaceSound`: luisteren naar de Store. Formules voor molen, lijn en plons: `shared/FishingFeel`.
+
+Een geluid toevoegen: bestand in `shared/config/Sounds.files` met titel, uitgever en gemeten `level`, daarna een naam met de gewenste sterkte `loud` in `shots`, `layers` of `sources`. Alleen Roblox, ProSoundEffects en APMOfficial.
 
 ## Testen
 - `lune run tools/test [filter]` draait alle specs buiten Studio.

@@ -10,6 +10,7 @@ local Kit = require(script.Parent.Kit)
 local ShopScreen = {}
 
 local TABS = { "Rods", "Bait", "Bags", "Boats", "Skins", "Premium" }
+local ACCENT = Kit.accents.brass
 
 function ShopScreen.start()
 	local tabs = {}
@@ -22,19 +23,22 @@ function ShopScreen.start()
 	Kit.backdrop({ Parent = root })
 	local content = Kit.panel(root, "Shop", Vector2.new(960, 590), function()
 		Store.set("screen", nil)
-	end)
-	local coins = Kit.title({
+	end, ACCENT)
+	local coins = Kit.label({
 		Text = "",
+		FontFace = Kit.fontStrong,
 		TextSize = 26,
 		TextColor3 = Kit.colors.gold,
 		Size = UDim2.fromOffset(300, 60),
-		Position = UDim2.new(1, -390, 0, -70),
+		Position = UDim2.new(1, -390, 0, -72),
 		TextXAlignment = Enum.TextXAlignment.Right,
 		Parent = content,
 	})
+	local tabHeight = Kit.tall(48)
+	Kit.line({ Position = UDim2.fromOffset(0, tabHeight), Parent = content })
 	local list = Kit.scroll({
-		Position = UDim2.fromOffset(0, 96),
-		Size = UDim2.new(1, 0, 1, -96),
+		Position = UDim2.fromOffset(0, tabHeight + 10),
+		Size = UDim2.new(1, 0, 1, -tabHeight - 10),
 		Parent = content,
 	})
 	Kit.make("UIListLayout", {
@@ -69,7 +73,7 @@ function ShopScreen.start()
 			return
 		end
 		for name, button in tabButtons do
-			button.BackgroundColor3 = if name == current then Kit.colors.orange else Kit.colors.blue
+			Kit.selectTab(button, name == current, ACCENT)
 		end
 		local scrolled = list.CanvasPosition
 		Kit.clear(list)
@@ -105,8 +109,9 @@ function ShopScreen.start()
 		tabButtons[name] = Kit.button({
 			Name = name,
 			Text = name,
-			Size = UDim2.new(1 / #TABS, -8, 0, 86),
-			Position = UDim2.new((index - 1) / #TABS, 4, 0, 2),
+			Kind = "quiet",
+			Size = UDim2.new(1 / #TABS, -8, 0, tabHeight),
+			Position = UDim2.new((index - 1) / #TABS, 4, 0, 0),
 			Parent = content,
 		}, function()
 			Store.set("shopTab", name)
