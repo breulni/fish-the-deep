@@ -129,3 +129,67 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 
 **Getest**
 - Schermen in de bewerkmodus bekeken met een nagemaakt profiel, op pc-formaat en op 667 x 375. Nog geen playtest en niet op een echte telefoon.
+
+### Fase 5: lanceerbaar, met een volledig nieuwe stijl (30 december 2026)
+De eigenaar vroeg tijdens de bouw: serieuze focus op graphics en geluid, geen kindergame. Daarom is de hele game opnieuw aangekleed in gestileerd realisme. De spelregels bleven gelijk.
+
+**Subagents** (allemaal Opus voor de art-ronde, elk op een eigen branch `art/<naam>`)
+
+| Subagent | Opdracht | Resultaat |
+|---|---|---|
+| shallows | haven en aquariumhal, in twee rondes | kalkstenen rotsen en bogen, marktkraam met echte vissen op ijs, zuilenhal |
+| reef, kelp, trench, abyss | de andere vier zones, elk ook het diepe deel | wrak en paalwaterdorp, mistig kelpbos, roestige boorplaats, kristalgrot met fossiel |
+| fish | alle 60 vissen als mesh | plus vier mutaties, zwembeweging en silhouetten |
+| boats | 4 boten, 6 hengels | echt schrijnwerk, stoelen, kielzog |
+| ui | interface en borden | donker glas, messing, eigen lijniconen |
+| sound | al het geluid | 112 opnames, zie de sectie hierboven |
+| publish (Sonnet) | `docs/PUBLISH.md` | stappenplan, teksten, vragenlijst, producten, checklists |
+| review (Opus) | alle nieuwe code nalezen | 1 echte fout en 4 kleine, allemaal opgelost |
+
+Licht, lucht, weer, wateropspatten, eventbeelden, samenvoegen en testen deed ik zelf.
+
+**Keuzes**
+- Realistisch licht staat in `default.project.json` (`LightingStyle` Realistic). Een script mag dat niet zetten. Een vers gebouwd bestand opent er goed mee.
+- Een nieuwe server blijft vijf minuten droog. Eerst de zee in de zon laten zien.
+- De volgende zone laadt pas op 560 studs in plaats van 768. Dat halveerde het aantal driehoeken in de haven.
+- De meshes zijn met de generator van Studio gemaakt en staan prive op het account van de eigenaar. Zie `docs/PUBLISH.md`, deel 8.
+- Vissen zwemmen door het hele model te bewegen, niet met botten. Botten vragen het recht `asset:write`, dat alleen de eigenaar kan geven.
+
+**Wat stuk ging en is opgelost**
+- `.gitignore` hield de meshbibliotheken buiten git. Er is nu een uitzondering voor `src/`.
+- Een draaiende lichtkrans achter elke bijzondere vangst werd nooit opgeruimd.
+- Aftellers in schermen konden zich opstapelen als je een scherm snel sloot en opende.
+- Een bemanningslid kon bij een trage verbinding loskomen bij het overnemen van het stuur. De server probeert het nu opnieuw.
+- De eventbalk stond tijdens een gevecht achter de vangstmeter. Hij verdwijnt nu zolang het gevecht duurt.
+- Mijn testplace lekte tot 21 GB geheugen door alle voorvertoningen. Ik werk nu met een los testbestand dat ik steeds vers bouw.
+- Eerder die dag stopte ik met een te brede opdracht alle lune-processen op de pc, ook die van andere sessies. Sindsdien stop ik alleen wat ik zelf startte.
+
+**Getest**
+- 148 unittests geslaagd, 0 mislukt. `selene` 0 fouten, `stylua` schoon.
+- Multiplayer met 3 clients: 69 controles, 0 mislukt. Hierin 32 vervalste verzoeken geweigerd, co-op boot, vertrek midden in een gevecht, save opnieuw openen, laat joinen.
+- Volle server van 8 met event, volle boot en twee spelers die vertrekken en twee die joinen: iedereen vangt vis, geen client- of serverfouten. Een controle haalde de norm niet: de server draaide op 30 beelden per seconde. Tien Studio-vensters deelden toen een pc zonder vrij geheugen. Met 3 clients haalde de server 55, met 1 client 60. Op een echte Roblox-server moet dit nog blijken.
+- Automatische eerste sessie van 10 minuten als nieuwe speler, zonder fouten: eerste vis 0,1 min, verkoop 0,5, Coral Rod 1,3, Tidecaller 3,3, boot 4,9, Coral Reef 8,7, eindniveau 9, 80 vissen.
+- Met echte klikken: werpen, boek, winkel, quests, kaart, dagbeloning, aquarium met vissen erin. Daarna dezelfde schermen op een nagebootste iPhone 7: alles past.
+- Alle vijf zones en beide diepe gebieden bezocht, boot gevaren met het toetsenbord, vanaf de boot gevist, avond, nacht en regen gezien.
+- Zwaarte per beeld op de hoogste stand: 150.000 tot 375.000 driehoeken, 250 tot 620 tekenopdrachten, ongeveer 58 beelden per seconde op deze pc.
+- Beelden van het eindresultaat staan in `screenshots/`.
+
+**Niet getest**
+- Een echte telefoon of tablet, een controller en R6-avatars.
+- Echte aankopen, PolicyService, analytics en opslaan in de echte DataStore. Dat kan pas na publicatie; de checklist staat in `docs/PUBLISH.md`.
+- Het geluid is gemeten, maar door niemand beluisterd. Luister voor de lancering zelf een kwartier.
+
+**Bekende zwakke plekken**
+- De haven en Coral Reef zijn het zwaarst (rond 350.000 driehoeken). Haperen oude telefoons, haal daar eerst bomen en koralen weg.
+- Texturen van modellen verschijnen soms een paar seconden na aankomst.
+- Party Puffer en Bubble Puff ogen het minst echt. Opgerolde slangen zwemmen als krul.
+- Alle aassoorten hebben hetzelfde haakicoon.
+- Een script kan het haalgevecht winnen, want de client kent het patroon van de vis. De server begrenst wel het tempo en beslist wat je vangt.
+- Een toernooiprijs vervalt als je hem niet in de week erna ophaalt.
+
+**Balans** (rekenbot, 20 gemiddelde spelers): Coral Reef na 14 minuten, Kelp Forest 43, Midnight Trench 124, Crystal Abyss 236, beste hengel na 245 minuten, 48 van de 60 soorten na 10 uur.
+
+**Advies voor de eerste update**
+1. Kijk eerst een week naar de eerste minuut en naar dag 1. Los op waar nieuwe spelers afhaken.
+2. Breng daarna een seizoenssoort per zone uit, die twee weken te vangen is. Dat is weinig werk en geeft een reden om terug te komen.
+3. Een zesde zone pas als genoeg spelers de Crystal Abyss halen. Bij een gemiddeld tempo is dat na vier uur spelen.

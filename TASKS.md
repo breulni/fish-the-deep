@@ -40,7 +40,7 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] [model: sonnet, effort: medium] Volledige zelftest fase 4: eerste minuut begrijpelijk, sessie van 15 minuten met quest en upgrade-doel, shop eerlijk, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 5: lanceerbaar
-- [ ] [model: sonnet, effort: medium] Lobby en samen spelen afwerken: vrienden joinen, private servers werken, lege servers sluiten netjes, nieuwe speler landt altijd in Sunny Shallows met een duidelijke eerste opdracht.
-- [ ] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md in een PUBLISH.md in de repo. Publiceren doet de eigenaar zelf.
-- [ ] [model: opus, effort: high] Laatste multiplayer-stresstest: volle server van 8, co-op boot vol, event actief, spelers die joinen en vertrekken op de slechtste momenten, geen vastlopende staat of errors.
-- [ ] [model: sonnet, effort: medium] Eindzelftest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, balanscijfers uit tests, advies voor de eerste update na launch, bijvoorbeeld een nieuwe zone of seizoenssoort.
+- [x] [model: sonnet, effort: medium] Lobby en samen spelen afwerken: vrienden joinen, private servers werken, lege servers sluiten netjes, nieuwe speler landt altijd in Sunny Shallows met een duidelijke eerste opdracht.
+- [x] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md in een PUBLISH.md in de repo. Publiceren doet de eigenaar zelf.
+- [x] [model: opus, effort: high] Laatste multiplayer-stresstest: volle server van 8, co-op boot vol, event actief, spelers die joinen en vertrekken op de slechtste momenten, geen vastlopende staat of errors.
+- [x] [model: sonnet, effort: medium] Eindzelftest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, balanscijfers uit tests, advies voor de eerste update na launch, bijvoorbeeld een nieuwe zone of seizoenssoort.

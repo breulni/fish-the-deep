@@ -146,7 +146,7 @@ Let op bij variant 2: 1 op 5.000 is de **Abyssal** mutatie (paars, alleen in de 
 
 THUMBNAIL.md wil elke variant een week testen. Roblox kan ook 2 tot 5 thumbnails tegelijk actief houden en zelf verdelen ("thumbnail personalization"), met cijfers per afbeelding. Dat is het makkelijkst.
 
-**Extra afbeeldingen uit de map `screenshots/`** (als ze er staan): vissen/reel-gevecht, verzamelboek, aquarium, diepste zone (Crystal Abyss) en eventueel de eerste minuut in de Sunny Shallows. Gebruik de shop-screenshot liever niet als reclame. Alleen beelden die echt uit de game komen.
+**Extra afbeeldingen uit de map `screenshots/`:** de sterkste zijn `05-aquarium`, `07-diepste-zone`, `09-kelp-forest`, `10-midnight-trench-diep` en `12-varen-bij-nacht`. Ze zijn 1452 pixels breed en tonen de knoppen; maak voor een scherpe thumbnail zelf een beeld op 1920x1080 zonder knoppen. Gebruik `06-winkel` liever niet als reclame. Alleen beelden die echt uit de game komen.
 
 ## 6. Checklists
 

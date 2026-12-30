@@ -84,6 +84,7 @@ Links onder zit de duimstick, rechts onder de springknop (laat 190 x 190 vrij), 
 - Donker glas (`Kit.glass`, `Kit.card`), haarlijnen, hoeken van 4 tot 8, geen dikke randen. Koppen in Oswald (`Kit.title`), tekst en getallen in Montserrat (`Kit.label`).
 - Een accent per scherm uit `Kit.accents`: brass (Shop, Market, Daily, Tournament, vangstkaart), sea (Book, Aquarium, boot), ember (Quests), moon (Map). Kleuren van zeldzaamheid staan daar los van.
 - `Kit.button` met `Kind`: "primary" (een per scherm, in het accent), "plain", "glass" (op de wereld), "quiet", "tab", "danger". Tekst, soort en aan/uit wijzig je met `Kit.setButton`, het gekozen tabblad met `Kit.selectTab`.
+- Aftellen in een open scherm: `Kit.everySecond(gui, fn)`, stopt vanzelf als het scherm sluit.
 - Hoogte van knoppen in een paneel: `Kit.tall(muismaat)`; op touch wordt dat 86. Reageren op een ander invoerapparaat: `Kit.onInput`.
 - `UIStroke` en `UITextSizeConstraint` tellen in echte pixels, `UIScale` verkleint ze niet. Gebruik daarom `Kit.line` voor een lijn van een echte pixel en `Kit.fit(label, max)` voor tekst die mag krimpen. `Kit.scale` bevat de schaal van nu.
 - Iconen zijn lijntekeningen op een raster van 24 x 24 in `Icons.luau`, getekend met Path2D: `Kit.icon(parent, "fish", 28, kleur)`. Geen emoji en geen uploads.
@@ -91,7 +92,7 @@ Links onder zit de duimstick, rechts onder de springknop (laat 190 x 190 vrij), 
 - Borden in de wereld: `WorldKit.sign` (3 parts per bord: plank en twee regels).
 
 ## Wereld
-Alles wordt uit code gebouwd, zodat het in git staat. Zee: y = 0, bodem y = -40, zones liggen langs -Z met 760 studs ertussen (`Zones.center`). De diepe gebieden liggen los op `Zones.deepCenter` met een eigen wateroppervlak op y = -300.
+Alles wordt uit code gebouwd, zodat het in git staat. Modellen staan als meshbibliotheek in `src/server/assets` en `src/shared/assets` (.rbxm). StreamingTargetRadius is 560: korter dan de afstand tussen twee zones, anders tekent een telefoon er twee tegelijk. Zee: y = 0, bodem y = -40, zones liggen langs -Z met 760 studs ertussen (`Zones.center`). De diepe gebieden liggen los op `Zones.deepCenter` met een eigen wateroppervlak op y = -300.
 - `zones/<ZoneId>.luau` geeft `{ build = function(folder, center, deepCenter) }`. Bouw alleen in `folder`.
 - Vaarroute: |x| < 45 blijft vrij van vaste objecten, van zone tot zone (in Sunny Shallows vanaf z = 40 naar -Z).
 - Verplicht per zone: `WorldKit.arrival(...)` (naam "Arrival", voorkant naar het water, water binnen 25 studs), een kraam met tag "Market" en `WorldKit.station(part, "Market", "Sell", "Fish Market")`, een part met tag "BoatDock" en attribuut ZoneId op waterhoogte met de voorkant naar open water en 16 x 30 studs vrij, trapjes of hellingen zodat je uit het water komt.

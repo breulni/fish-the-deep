@@ -344,11 +344,6 @@ local function stress(count: number)
 		unlock(player)
 	end
 	ReplicatedStorage.WorldState:SetAttribute("ForceEvent", "Migration")
-	local started, frames, worst = os.clock(), 0, 0
-	local beat = game:GetService("RunService").Heartbeat:Connect(function(dt)
-		frames += 1
-		worst = math.max(worst, dt)
-	end)
 
 	local dock
 	for _, part in CollectionService:GetTagged("BoatDock") do
@@ -409,7 +404,6 @@ local function stress(count: number)
 		channel:InvokeClient(player, "fishing", true)
 	end
 	task.wait(45)
-	beat:Disconnect()
 	local total = 0
 	for _, player in Players:GetPlayers() do
 		local catches = Profiles.get(player).stats.catches
@@ -418,15 +412,14 @@ local function stress(count: number)
 		local errors = report(player).errors
 		check(`{player.Name} has no errors`, #errors == 0, table.concat(errors, " | "))
 	end
-	local rate = frames / (os.clock() - started)
-	check(
-		"server keeps up",
-		rate > 50,
-		`{math.floor(rate)} frames per second, worst {math.floor(worst * 1000)} ms`
-	)
 	table.insert(lines, `      {total} fish by the players still here`)
 end
 
+local started, frames, worst = os.clock(), 0, 0
+game:GetService("RunService").Heartbeat:Connect(function(dt)
+	frames += 1
+	worst = math.max(worst, dt)
+end)
 local success, problem = pcall(function()
 	if args == "coop" then
 		coop()
@@ -435,6 +428,12 @@ local success, problem = pcall(function()
 	end
 end)
 check("scenario finished", success, problem)
+local rate = frames / (os.clock() - started)
+check(
+	"server keeps up",
+	rate > 50,
+	`{math.floor(rate)} frames per second, worst {math.floor(worst * 1000)} ms`
+)
 check("no server errors", #serverErrors == 0, table.concat(serverErrors, " | "))
 table.insert(lines, `{failures} failed`)
 StudioTestService:EndTest(table.concat(lines, "\n"))

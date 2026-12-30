@@ -207,7 +207,7 @@ function WeatherHud.start()
 
 		local event = state.eventId and Events.defs[state.eventId]
 		local left = math.ceil(state.eventEndsAt - workspace:GetServerTimeNow())
-		banner.Visible = event ~= nil and left > 0
+		banner.Visible = event ~= nil and left > 0 and (Store.get("fishing") or {}).phase ~= "reel"
 		if event and left > 0 then
 			headline.Text = event.name
 			clock.Text = string.format("%d:%02d", left // 60, left % 60)
@@ -221,6 +221,7 @@ function WeatherHud.start()
 	end
 
 	Store.on("zone", update)
+	Store.on("fishing", update) -- the fight needs the room of the event banner
 	task.spawn(function()
 		while true do
 			local ok, err = pcall(update)
