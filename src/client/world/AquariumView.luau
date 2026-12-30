@@ -36,7 +36,7 @@ export type Swimmer = {
 
 -- Small fish stay visible and a whale still fits: about 2 to 6 studs.
 local function displayLength(size: number): number
-	return math.min(1.4 * size ^ 0.55, 6.2)
+	return math.min(2.1 * size ^ 0.5, 7)
 end
 
 local function createFish(entry: any, inside: BasePart, parent: Instance): (Model, CFrame, Vector3)
