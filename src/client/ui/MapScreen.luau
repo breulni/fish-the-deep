@@ -335,12 +335,8 @@ function MapScreen.start()
 		gui.Enabled = open
 		if open then
 			render()
-			task.spawn(function()
-				while gui.Enabled do
-					updateEvents()
-					task.wait(1)
-				end
-			end)
+			updateEvents()
+			Kit.everySecond(gui, updateEvents)
 		end
 	end)
 end

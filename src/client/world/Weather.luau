@@ -132,7 +132,7 @@ local function setRain(on: boolean)
 		follow()
 		drops.Parent = workspace.CurrentCamera
 		rings.Parent = workspace.CurrentCamera
-		follower = RunService.RenderStepped:Connect(follow)
+		follower = follower or RunService.RenderStepped:Connect(follow)
 	else
 		-- Let the last drops fall before the parts go.
 		task.delay(1.2, function()

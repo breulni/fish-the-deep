@@ -169,15 +169,15 @@ local function show(key: string, eventId: string, anchor: Vector3)
 	local folder = Instance.new("Folder")
 	folder.Name = "EventScenery"
 	folder.Parent = workspace.CurrentCamera
+	local scenery = { key = key, folder = folder, anchor = anchor, connection = nil :: RBXScriptConnection? }
+	shown = scenery
 	local animate = builders[eventId](folder, anchor)
-	local connection
 	if animate then
 		animate(os.clock())
-		connection = RunService.RenderStepped:Connect(function()
+		scenery.connection = RunService.RenderStepped:Connect(function()
 			animate(os.clock())
 		end)
 	end
-	shown = { key = key, folder = folder, anchor = anchor, connection = connection }
 end
 
 -- On the water next to the player. The open sea lies along x = 0, clear of fixed scenery.

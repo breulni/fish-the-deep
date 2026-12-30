@@ -654,9 +654,30 @@ function Kit.rays(parent: Instance, color: Color3, size: number): Frame
 	end
 	if not GuiService.ReducedMotionEnabled then
 		local info = TweenInfo.new(60, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1)
-		TweenService:Create(shafts, info, { Rotation = 360 }):Play()
+		local spin = TweenService:Create(shafts, info, { Rotation = 360 })
+		shafts.Destroying:Once(function()
+			spin:Cancel()
+		end)
+		spin:Play()
 	end
 	return holder
+end
+
+-- Calls fn every second until the screen closes.
+function Kit.everySecond(gui: ScreenGui, fn: () -> ())
+	local thread = task.spawn(function()
+		while true do
+			task.wait(1)
+			fn()
+		end
+	end)
+	local connection
+	connection = gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if not gui.Enabled then
+			connection:Disconnect()
+			task.cancel(thread)
+		end
+	end)
 end
 
 -- Dark glass for things that float over the water. props overrides the frame.

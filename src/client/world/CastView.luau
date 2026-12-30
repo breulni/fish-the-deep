@@ -488,7 +488,11 @@ function CastView.start()
 	task.spawn(function()
 		while true do
 			for _, player in Players:GetPlayers() do
-				ensureRod(player, viewOf(player))
+				-- One broken character must not stop the rods of everyone else.
+				local ok, problem = pcall(ensureRod, player, viewOf(player))
+				if not ok then
+					warn(`[CastView] {problem}`)
+				end
 			end
 			task.wait(0.5)
 		end

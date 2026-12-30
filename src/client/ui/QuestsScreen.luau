@@ -289,13 +289,12 @@ function QuestsScreen.start()
 		end
 		refresh()
 		Kit.popIn(panel)
-		while gui.Enabled do
-			task.wait(1)
+		Kit.everySecond(gui, function()
 			local quest = daily.data
 			if quest then
 				daily.time.Text = "New quest in " .. QuestsScreen.timeLeft(quest.endsAt)
 			end
-		end
+		end)
 	end)
 end
 

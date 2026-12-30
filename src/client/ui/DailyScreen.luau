@@ -192,10 +192,7 @@ function DailyScreen.start()
 		end
 		refresh()
 		Kit.popIn(panel)
-		while gui.Enabled do
-			task.wait(1)
-			countdown()
-		end
+		Kit.everySecond(gui, countdown)
 	end)
 	task.spawn(openOnce)
 end
