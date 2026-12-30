@@ -52,6 +52,7 @@ local function updateStats(player: Player)
 	end
 end
 Bus.on("catch", updateStats)
+Bus.on("level", updateStats)
 Bus.on("loaded", updateStats)
 
 Players.PlayerAdded:Connect(join)
