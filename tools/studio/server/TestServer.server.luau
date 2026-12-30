@@ -278,7 +278,9 @@ local function coop()
 			return FishingService.phase(b) == "reel"
 		end)
 	)
-	local ownerId = a.UserId
+	local ownerId, leaverId = a.UserId, b.UserId
+	local kept = Profiles.get(b)
+	local coins, fish, catches = kept.coins, #kept.fish, kept.stats.catches
 	channel:InvokeClient(b, "leaveTest")
 	channel:InvokeClient(a, "leaveTest")
 	check(
@@ -289,6 +291,23 @@ local function coop()
 	)
 	task.wait(2)
 	check("no session left behind", FishingService.phase(b) == nil and Profiles.get(b) == nil)
+	-- The unpublished test place has no data stores, so ProfileStore keeps saves in memory; the path is the same.
+	local ProfileStore = require(Server.lib.ProfileStore)
+	local saves = ProfileStore.New("PlayerData_v1", require(Server.logic.PlayerData).template())
+	local again = saves:StartSessionAsync("User_" .. leaverId)
+	check("the save of a leaver can be opened again", again ~= nil)
+	if again then
+		local data = again.Data
+		check(
+			"coins, fish, catches and zones were saved",
+			data.coins == coins
+				and #data.fish == fish
+				and data.stats.catches == catches
+				and data.zones.CrystalAbyss,
+			`{data.coins} coins, {#data.fish} fish, {data.stats.catches} catches`
+		)
+		again:EndSession()
+	end
 
 	-- Joining a running server
 	StudioTestService:AddPlayers(1)
