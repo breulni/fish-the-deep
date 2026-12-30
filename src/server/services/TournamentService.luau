@@ -105,6 +105,13 @@ local function nameOf(userId: number): string
 	return names[userId]
 end
 
+-- For the screen: { label = "2-3", coins, baits }
+local prizeList = {}
+for _, tier in Tournament.PRIZES do
+	local label = if tier[1] == tier[2] then "#" .. tier[1] else `#{tier[1]}-{tier[2]}`
+	table.insert(prizeList, { label = label, coins = tier[3].coins, baits = tier[3].baits })
+end
+
 local function getTournament(player: Player): (boolean, any)
 	local data = Profiles.get(player)
 	if not data then
@@ -136,7 +143,7 @@ local function getTournament(player: Player): (boolean, any)
 			you.rank = rank
 		end
 	end
-	return true, { entries = entries, endsAt = Tournament.endsAt(week), you = you }
+	return true, { entries = entries, endsAt = Tournament.endsAt(week), you = you, prizes = prizeList }
 end
 
 local function claim(player: Player): (boolean, any)

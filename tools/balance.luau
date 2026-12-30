@@ -13,11 +13,7 @@ local Species = env.require(env.Shared.config.Species)
 local Store = env.require(env.Server.logic.Store)
 local Zones = env.require(env.Shared.config.Zones)
 
--- The quest system may not exist in every checkout.
-local Quests
-pcall(function()
-	Quests = env.require(env.Server.logic.Quests)
-end)
+local Quests = env.require(env.Server.logic.Quests)
 
 local function random(seed)
 	return function()
@@ -59,6 +55,17 @@ local function play(seed, hours)
 		log[name] = log[name] or time
 	end
 	local zoneId = "SunnyShallows"
+	Quests.ensure(data, roll)
+	local function claimAll()
+		while Quests.claim(data, "story", roll) do
+			time += 2
+		end
+		for slot = 1, 3 do
+			if Quests.claim(data, slot, roll) then
+				time += 2
+			end
+		end
+	end
 	local nextSale = 0
 	while time < hours * 3600 do
 		local state = { night = roll() < 0.4, rain = roll() < 0.2, fullMoon = false }
@@ -68,6 +75,8 @@ local function play(seed, hours)
 		time += result.seconds
 		if roll() < result.win then
 			local added = Collection.add(data, rolled)
+			Quests.onCatch(data, added.fish, zoneId)
+			claimAll()
 			mark("first fish")
 			if added.level then
 				for _, level in { 5, 12, 22, 35 } do
@@ -81,15 +90,20 @@ local function play(seed, hours)
 		for _, fish in data.fish do
 			value += FishMath.value(fish)
 		end
-		if Collection.isFull(data) or (#data.fish >= 8 and time >= nextSale) then
+		if
+			Collection.isFull(data)
+			or (#data.fish >= (if data.stats.sold == 0 then 3 else 8) and time >= nextSale)
+		then
 			for _, fish in data.fish do
 				fish.k = nil
 			end
-			Collection.sell(data, "unkept")
+			local sold, paid = Collection.sell(data, "unkept")
+			Quests.onSell(data, sold, paid)
+			claimAll()
 			time += 15
-			nextSale = time + 150
+			nextSale = time + (if data.rods.Coral then 150 else 60)
 			mark("first sale")
-			local boatNeeded = next(data.boats) == nil and data.level >= 4
+			local boatNeeded = next(data.boats) == nil and data.level >= 4 and data.rods.Coral
 			-- What a sensible player does: rod first, boat when the level is near, then the next zone.
 			for index, id in Gear.RODS do
 				local target = Zones.ORDER[math.min(index - 1, 5)]
@@ -149,7 +163,7 @@ end
 table.sort(rows, function(a, b)
 	return a.median < b.median
 end)
-print("without quests, daily gifts, events or bait")
+print("with quests; without daily gifts, events or bait")
 for _, row in rows do
 	print(
 		string.format(
