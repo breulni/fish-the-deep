@@ -32,6 +32,44 @@ function WorldKit.decor(props: { [string]: any }): any
 	return part
 end
 
+-- Places a mesh from server/assets/<library>.rbxm, standing with its foot on the given CFrame, front towards -Z.
+-- options: height or length (studs, keeps proportions) or scale; decor = true for scenery without collision that
+-- never blocks a line; color tints; sink = studs below the ground.
+function WorldKit.mesh(
+	library: string,
+	name: string,
+	cframe: CFrame,
+	parent: Instance,
+	options: any?
+): MeshPart
+	local o = options or {}
+	local source = script.Parent.Parent.assets[library][name] :: MeshPart
+	local part = source:Clone()
+	local size = source.Size
+	local scale = o.scale
+		or (o.height and o.height / size.Y)
+		or (o.length and o.length / math.max(size.X, size.Z))
+		or 1
+	part.Size = size * scale
+	part.Anchored = true
+	part.CFrame = cframe
+		* CFrame.new(0, part.Size.Y / 2 - (o.sink or 0), 0)
+		* source.PivotOffset.Rotation:Inverse()
+	if o.color then
+		part.Color = o.color
+	end
+	if o.decor then
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+	end
+	if part.Size.Magnitude < 3 then
+		part.CastShadow = false
+	end
+	part.Parent = parent
+	return part
+end
+
 function WorldKit.folder(name: string, parent: Instance): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = name

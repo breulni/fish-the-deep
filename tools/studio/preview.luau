@@ -23,7 +23,7 @@ return function(port: number, options: any): string
 		local start = table.find(names, "Shared")
 			or table.find(names, "Server")
 			or table.find(names, "Client")
-		if start and file.class == "ModuleScript" then
+		if start and (file.class == "ModuleScript" or file.class == "Model") then
 			local parent: Instance = root
 			for index = start, #names - 1 do
 				local child = parent:FindFirstChild(names[index])
@@ -33,6 +33,13 @@ return function(port: number, options: any): string
 					child.Parent = parent
 				end
 				parent = child
+			end
+			if file.class == "Model" then
+				local data = game:GetService("EncodingService"):Base64Decode(buffer.fromstring(file.source))
+				local model = game:GetService("SerializationService"):DeserializeInstancesAsync(data)[1]
+				model.Name = names[#names]
+				model.Parent = parent
+				continue
 			end
 			local source = file.source
 			local here = `game:GetService("ServerStorage").{rootName}`

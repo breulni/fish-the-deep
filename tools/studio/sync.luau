@@ -4,7 +4,9 @@
 --   return require(m)(35810, "")           -- everything
 --   return require(m)(35810, "ServerScriptService/Server/world/zones/CoralReef")   -- one part
 -- Everything below the given path is replaced, so removed files disappear and require() never returns old code.
+local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
+local SerializationService = game:GetService("SerializationService")
 
 return function(port: number, only: string): string
 	local url = `http://localhost:{port}/files?only={HttpService:UrlEncode(only)}`
@@ -48,6 +50,13 @@ return function(port: number, only: string): string
 		local old = parent:FindFirstChild(names[#names])
 		if old then
 			old:Destroy()
+		end
+		if file.class == "Model" then
+			local data = EncodingService:Base64Decode(buffer.fromstring(file.source))
+			local model = SerializationService:DeserializeInstancesAsync(data)[1]
+			model.Name = names[#names]
+			model.Parent = parent
+			continue
 		end
 		local script = Instance.new(file.class)
 		script.Name = names[#names]
