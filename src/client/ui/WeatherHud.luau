@@ -130,7 +130,7 @@ function WeatherHud.start()
 
 	local banner = pill(root, {
 		Name = "Event",
-		Position = UDim2.new(0.5, 0, 0, 54),
+		Position = UDim2.new(0.5, 0, 0, 58),
 		Size = UDim2.fromOffset(400, 54),
 		Visible = false,
 	})

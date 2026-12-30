@@ -175,6 +175,7 @@ local function announce(player: Player, result)
 	local rarity = Rarity.defs[def.rarity]
 	if rarity.rank >= 4 or fish.m == "Crystal" or fish.m == "Abyssal" then
 		Net.broadcast("announce", {
+			userId = player.UserId,
 			text = string.format(
 				"%s caught %s! (%s)",
 				player.DisplayName,

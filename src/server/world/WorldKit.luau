@@ -77,6 +77,7 @@ function WorldKit.station(
 	objectText: string
 ): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonY -- X casts the line
 	prompt.ActionText = actionText
 	prompt.ObjectText = objectText
 	prompt.MaxActivationDistance = 14

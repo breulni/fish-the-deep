@@ -274,7 +274,7 @@ function QuestsScreen.start()
 				views[i].title.Text ..= "\n" .. hunt.hint
 			end
 			if hunt and not hunt.done then
-				Kit.setButton(views[i].button, "Swap", Kit.colors.purple, true)
+				Kit.setButton(views[i].button, "Swap", Kit.colors.blue, true)
 			end
 		end
 		local quest = profile and profile.dailyQuestView
