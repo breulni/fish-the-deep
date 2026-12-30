@@ -7,6 +7,7 @@ local Levels = require(Shared.Levels)
 local Net = require(script.Parent.Net)
 local PlayerData = require(script.Parent.logic.PlayerData)
 local ProfileStore = require(script.Parent.lib.ProfileStore)
+local Purchases = require(script.Parent.logic.Purchases)
 
 local Profiles = {}
 
@@ -116,30 +117,25 @@ function Profiles.saveReceipt(player: Player, receiptId: string, apply: (any) ->
 		return false
 	end
 	local profile = session.profile
-	if not table.find(profile.Data.receipts, receiptId) then
-		apply(profile.Data)
-		table.insert(profile.Data.receipts, receiptId)
-		while #profile.Data.receipts > 100 do
-			table.remove(profile.Data.receipts, 1)
-		end
+	if Purchases.recordOnce(profile.Data, receiptId, apply) then
 		Profiles.changed(player)
 	end
-	while profile:IsActive() do
+	local function stored(): boolean
 		local last = profile.LastSavedData
-		if last and last.receipts and table.find(last.receipts, receiptId) then
-			return true
-		end
+		return last ~= nil and last.receipts ~= nil and table.find(last.receipts, receiptId) ~= nil
+	end
+	while not stored() and profile:IsActive() do
+		local last = profile.LastSavedData
 		profile:Save()
 		if profile.LastSavedData == last then
 			profile.OnAfterSave:Wait()
 		end
-		last = profile.LastSavedData
-		if last and last.receipts and table.find(last.receipts, receiptId) then
-			return true
+		if not stored() then
+			task.wait(10)
 		end
-		task.wait(10)
 	end
-	return false
+	-- A player who leaves during the wait is saved by the end of the session, so look once more.
+	return stored()
 end
 
 return Profiles
