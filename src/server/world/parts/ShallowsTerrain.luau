@@ -9,6 +9,8 @@ local FLOOR_Y, TOP_Y = -44, 60
 local SEABED = -40
 local PLATEAU = 2.9 -- just below the decks and floors, which stand at 3
 local RENDER_LIFT = 2 -- the drawn surface lies half a cell above the filled amount
+-- x0, x1, z0, z1 under the floor of the hall: lower there, or the coarse far terrain pokes through the stone
+local CELLAR = { 148, 280, 32, 88 }
 
 -- x, z, radius: circles that melt together into one coast
 local COAST = {
@@ -197,6 +199,9 @@ function Terrain.build(center: Vector3, x0: number, x1: number, z0: number, z1: 
 				for iz = 1, nz do
 					local x, z = startX + (ix - 0.5) * CELL, startZ + (iz - 0.5) * CELL
 					local y, rocky = Terrain.height(x, z)
+					if x > CELLAR[1] and x < CELLAR[2] and z > CELLAR[3] and z < CELLAR[4] then
+						y = -4
+					end
 					local east, south = Terrain.height(x + CELL, z), Terrain.height(x, z + CELL)
 					local slope = math.max(math.abs(east - y), math.abs(south - y)) / CELL
 					local material = groundMaterial(x, z, y, rocky, slope)

@@ -237,10 +237,10 @@ local function bubbles(tank: Model, position: Vector3)
 	emitter.Speed = NumberRange.new(2.6, 3.2)
 	emitter.SpreadAngle = Vector2.new(5, 5)
 	emitter.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.3),
-		NumberSequenceKeypoint.new(1, 0.7),
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(1, 0.28),
 	})
-	emitter.Transparency = NumberSequence.new(0.2, 0.6)
+	emitter.Transparency = NumberSequence.new(0.45, 0.8)
 	emitter.LightInfluence = 0.4
 	emitter.EmissionDirection = Enum.NormalId.Top
 	emitter.Parent = source

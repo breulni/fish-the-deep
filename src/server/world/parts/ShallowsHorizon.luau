@@ -26,13 +26,13 @@ function Horizon.build(folder: Instance, center: Vector3)
 	for _, island in ISLANDS do
 		local height = island[5]
 		-- only the upper part of the stack rises from the sea, so it is broad at the waterline
-		local scale = if island[1] == "Stack" then 1.7 else 1.03
+		local scale = if island[1] == "Stack" then 2 else 1
 		local spot = CFrame.new(center + Vector3.new(island[2], 0, island[3]))
 		Props.mesh(
 			model,
 			island[1],
 			spot * CFrame.Angles(0, math.rad(island[4]), 0),
-			{ height = height * scale, sink = height * (scale - 0.95), decor = true }
+			{ height = height * scale, sink = height * (scale - 1) * 1.15 + 3, decor = true }
 		)
 	end
 end
