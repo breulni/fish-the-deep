@@ -45,47 +45,51 @@ local function shop(cf: CFrame, mesh: string, title: string, screen: string, act
 	return stall
 end
 
--- species, length, place along the counter, place in depth, turn in degrees
+-- species, length, x along the counter, height above it, z in depth, turn in degrees
 local CATCH = {
-	{ "OldCaptainCarp", 3, 0.1, 0, 82 },
-	{ "MintFin", 1.8, -2.1, 0.3, 24 },
-	{ "SunnySprat", 1.4, -2.9, -0.3, 14 },
-	{ "PebbleMinnow", 1.2, 2.1, 0.45, -20 },
-	{ "SunnySprat", 1.3, 2.7, -0.2, -12 },
-	{ "SandSkipper", 1.5, 3.5, 0.2, 30 },
+	{ "MintFin", 1.8, 2.65, 0, -0.1, 72 },
+	{ "SunnySprat", 1.9, 0.95, 0, -0.25, 98 },
+	{ "PebbleMinnow", 1.8, -0.95, 0, -0.3, 78 },
+	{ "SandSkipper", 1.7, -2.7, 0, 0, 100 },
+	{ "OldCaptainCarp", 2.7, 0, 0.48, 2.1, 84 },
 }
-local COUNTER = Vector3.new(0, 4.4, -2.4) -- top of the counter in the frame of the stall
+local ICE = Color3.fromRGB(138, 156, 164)
 
--- The catch of the day: real fish from the game, laid on their side on crushed ice.
+local function ice(cframe: CFrame, size: Vector3)
+	local block = Props.decor(folder, cframe, size, ICE, { Material = Enum.Material.Glacier })
+	block.CastShadow = false
+end
+
+-- The catch of the day: real fish from the game on crushed ice, the big one on a slate step behind the others.
 local function catch(cf: CFrame)
-	local top = cf * CFrame.new(COUNTER)
+	local top = cf * CFrame.new(0, 3.95, -2.2)
+	ice(top * CFrame.new(0, -0.2, 0), Vector3.new(7.2, 0.4, 1.5))
 	Props.decor(
 		folder,
-		top,
-		Vector3.new(8.8, 0.3, 2.2),
+		top * CFrame.new(0, 0.2, 2.1),
+		Vector3.new(4.1, 1.2, 3.1),
 		Color3.fromRGB(74, 78, 80),
 		{ Material = Enum.Material.Slate }
 	)
-	Props.decor(
-		folder,
-		top * CFrame.new(0, 0.2, 0),
-		Vector3.new(8.4, 0.2, 1.9),
-		Color3.fromRGB(196, 210, 214),
-		{ Material = Enum.Material.Glacier }
-	)
+	ice(top * CFrame.new(0, 0.82, 2.1), Vector3.new(3.8, 0.14, 2.8))
+	local random = Random.new(5)
+	for index = 1, 24 do
+		local spot = if index > 15
+			then CFrame.new(random:NextNumber(-1.7, 1.7), 0.88, random:NextNumber(1, 3.2))
+			else CFrame.new(random:NextNumber(-3.4, 3.4), 0, random:NextNumber(-0.65, 0.65))
+		local turn = CFrame.Angles(random:NextNumber(0, 3), random:NextNumber(0, 3), random:NextNumber(0, 3))
+		ice(top * spot * turn, Vector3.new(0.3, 0.16, 0.24) * random:NextNumber(0.6, 1.1))
+	end
 	for _, item in CATCH do
 		local fish = FishModels.build(item[1])
 		local body = fish.PrimaryPart :: BasePart
 		fish:ScaleTo(item[2] / math.max(body.Size.X, body.Size.Y, body.Size.Z))
-		local size = body.Size
-		-- the thin side goes down, also for species that are flat already
-		local onSide = size.X < size.Y
-		local thick = if onSide then size.X else size.Y
+		-- on its side, tipped a little so the flank faces the customer
 		fish:PivotTo(
 			top
-				* CFrame.new(item[3], 0.26 + thick / 2, item[4])
-				* CFrame.Angles(0, math.rad(item[5]), 0)
-				* CFrame.Angles(0, 0, if onSide then math.pi / 2 else 0)
+				* CFrame.new(item[3], item[4] + body.Size.X * 0.36, item[5])
+				* CFrame.Angles(0, math.rad(item[6]), 0)
+				* CFrame.Angles(0, 0, math.rad(-112))
 		)
 		fish.Parent = folder
 	end

@@ -187,7 +187,7 @@ local function scenery(tank: Model, base: CFrame, colours: any, random: Random)
 		local stone = WorldKit.mesh("Shallows", "RockA", at(rock[1], 0, rock[2]), tank, options)
 		stone.CastShadow = false
 	end
-	for index = 1, 6 do
+	for index = 1, 5 do
 		local x = if index % 2 == 0 then right + index - 3 else left + 5 - index * 1.4
 		x = math.clamp(x, -11, 11)
 		living(
@@ -224,7 +224,7 @@ local function backside(tank: Model, base: CFrame, colours: any)
 	for _, x in { -7.5, 7.5 } do
 		block(tank, Vector3.new(8, 1.5, 2.2), base * CFrame.new(x, 0.75, back + 1.8), SLATE, M.Slate)
 		local green = base * CFrame.new(x, 1.4, back + 1.8)
-		for _, side in { -2.2, 0, 2.2 } do
+		for _, side in { -1.7, 1.9 } do
 			local tuft = green * CFrame.new(side, 0, 0) * CFrame.Angles(0, x + side, 0)
 			WorldKit.mesh(
 				"Shallows",
@@ -361,7 +361,7 @@ local function lighting(tank: Model, base: CFrame, colours: any)
 	)
 	local strip = base * CFrame.new(0, HEIGHT - 0.1, -DEPTH / 2 + 1)
 	local lamp = role(deco(tank, Vector3.new(LENGTH - 4, 0.06, 0.08), strip, colours.glow, M.Neon), "glow")
-	lamp.Transparency = 0.6
+	lamp.Transparency = 0.85
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Bottom
 	light.Angle = 160
@@ -492,14 +492,17 @@ local function garden(folder)
 	do
 		plant("RockA", rock[1], rock[2], rock[3], false)
 	end
-	for _, tree in { { 164, 108, 13 }, { 250, 106, 15 }, { 204, 12, 14 } } do
+	for _, tree in { { 240, 18, 12 }, { 244, 103, 15 }, { 206, 19, 14 } } do
 		local spot = Terrain.ground(Vector3.zero, tree[1], tree[2])
 		ReefCoral.place(folder, random, "Tree", spot, tree[3], Color3.fromRGB(214, 214, 190), 7)
 	end
 	for index = 1, 26 do
 		local side = if index % 2 == 0 then -1 else 1
 		local x, z = random:NextNumber(136, 292), CENTER_Z + side * random:NextNumber(38, 46)
-		plant("Grass", x, z, random:NextNumber(2.6, 4.4), true)
+		local height = random:NextNumber(2.6, 4.4)
+		if Terrain.height(x, z) > 1.6 then
+			plant("Grass", x, z, height, true)
+		end
 	end
 end
 
