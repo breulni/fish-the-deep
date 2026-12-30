@@ -10,7 +10,7 @@ local Toasts = {}
 local MAX = 3
 local SECONDS = 3
 local BANNER_SECONDS = 4.5
-local COLORS = { good = Kit.colors.green, bad = Kit.colors.red, info = Kit.colors.glow }
+local COLORS = { good = Kit.colors.good, bad = Kit.colors.red, info = Kit.accents.sea }
 local ESCAPES = { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }
 
 local holder: Frame
@@ -38,7 +38,7 @@ function Toasts.show(text: string, color: Color3, seconds: number)
 	for _, entry in shown do
 		if entry.text == text then
 			entry.expires = os.clock() + seconds
-			Kit.bump(entry.gui, 1.1)
+			Kit.bump(entry.gui, 1.04)
 			return
 		end
 	end
@@ -46,26 +46,35 @@ function Toasts.show(text: string, color: Color3, seconds: number)
 		remove(shown[1])
 	end
 	order += 1
-	local label = Kit.make("TextLabel", {
-		Text = text,
-		FontFace = Kit.fontBold,
-		TextSize = 24,
-		TextColor3 = Kit.colors.white,
-		TextWrapped = true,
-		BackgroundColor3 = Kit.colors.ink,
+	local toast = Kit.glass({
+		Name = "Toast",
+		Active = false,
 		BackgroundTransparency = 0.12,
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Size = UDim2.fromOffset(520, 46),
+		Size = UDim2.fromOffset(520, 48),
 		LayoutOrder = order,
 		Parent = holder,
-	}, {
-		Kit.corner(14),
-		Kit.stroke(color, 3),
-		Kit.padding(9),
-		Kit.make("UIStroke", { Color = Kit.colors.ink, Thickness = 2 }),
 	})
-	Kit.popIn(label)
-	local entry = { gui = label, text = text, expires = os.clock() + seconds }
+	-- The colour of the news is a thin bar at the left; the words stay easy to read.
+	Kit.make("Frame", {
+		BackgroundColor3 = color,
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.new(0, 3, 1, -24),
+		Parent = toast,
+	}, { Kit.corner(2) })
+	Kit.label({
+		Text = text,
+		FontFace = Kit.fontStrong,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Position = UDim2.fromOffset(28, 0),
+		Size = UDim2.new(1, -44, 0, 48),
+		Parent = toast,
+	}).LineHeight =
+		1.1
+	Kit.make("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4), Parent = toast })
+	Kit.popIn(toast)
+	local entry = { gui = toast, text = text, expires = os.clock() + seconds }
 	table.insert(shown, entry)
 	task.delay(seconds, expire, entry)
 end
@@ -85,7 +94,7 @@ function Toasts.start()
 	holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 110),
+		Position = UDim2.new(0.5, 0, 0, 128),
 		Size = UDim2.fromOffset(520, 240),
 		Parent = root,
 	}, {

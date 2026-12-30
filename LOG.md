@@ -115,3 +115,17 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Unittests voor lagen, weer, muziek, limiet en visgeluiden (`tests/Sound_Test.luau`).
 - In Edit, zonder playtest: alle 112 id's laden, met de juiste uitgever en duur. Mix gemeten met AudioAnalyzer: alle zones, dag, nacht en regen; met alles tegelijk blijft de piek op -1 dB.
 - Nog niet getest: een echte speelronde, telefoon, en het oor.
+### Nieuwe stijl: interface (30 december 2026)
+**Subagent.** Interface en borden, branch `art/ui`.
+
+**Keuzes**
+- Donker glas, haarlijnen, Oswald en Montserrat, een accentkleur per scherm. Alle iconen zijn lijntekeningen in code.
+- Munten, level en rugzak staan in een strook. Van de ervaring blijft alleen de balk over, zonder getallen, zodat de HUD rustig blijft.
+- Geluid en uitnodigen staan in de menustrook en verdwijnen tijdens een gevecht.
+- In het visboek toont een maan of bui wanneer een vis bijt. Het woord viel over de vis; de detailpagina zegt het voluit.
+
+**Geleerd**
+- `UITextSizeConstraint` en lijndiktes tellen in echte pixels en schalen niet mee met `UIScale`. Zie `Kit.fit` en `Kit.line`.
+
+**Getest**
+- Schermen in de bewerkmodus bekeken met een nagemaakt profiel, op pc-formaat en op 667 x 375. Nog geen playtest en niet op een echte telefoon.

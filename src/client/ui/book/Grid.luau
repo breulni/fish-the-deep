@@ -7,6 +7,8 @@ local Species = require(Shared.config.Species)
 local FishIcon = require(script.Parent.Parent.FishIcon)
 local Kit = require(script.Parent.Parent.Kit)
 
+local WHEN_ICON = { night = "moon", rain = "rain", fullMoon = "fullMoon" }
+
 local Grid = {}
 
 local COLUMNS = 6
@@ -14,24 +16,19 @@ local CELL = Vector2.new(160, 142)
 local GAP = 8
 
 local function dots(card: Instance, zoneId: string, entry: any)
-	local found = if entry and type(entry.m) == "table" then entry.m else {}
+	local found = if type(entry.m) == "table" then entry.m else {}
 	for i, mutationId in Mutations.ORDER do
 		local possible = BookMath.mutationPossible(zoneId, mutationId)
 		local has = possible and found[mutationId] == true
 		Kit.make("Frame", {
 			Name = mutationId,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, (i - 2.5) * 24, 1, -12),
-			Size = if possible then UDim2.fromOffset(14, 14) else UDim2.fromOffset(10, 3),
+			Position = UDim2.new(0.5, (i - 2.5) * 22, 1, -13),
+			Size = if possible then UDim2.fromOffset(11, 11) else UDim2.fromOffset(9, 2),
 			BackgroundColor3 = if has then Mutations.defs[mutationId].color else Kit.colors.ink,
+			BackgroundTransparency = if has then 0 else 0.4,
 			Parent = card,
-		}, {
-			Kit.corner(7),
-			Kit.make(
-				"UIStroke",
-				{ Color = if has then Kit.colors.white else Kit.colors.gray, Thickness = 1.5 }
-			),
-		})
+		}, { Kit.corner(6), Kit.stroke(nil, if has then 0.4 else 0.7) })
 	end
 end
 
@@ -47,22 +44,36 @@ local function card(
 	local button = Kit.button({
 		Name = speciesId,
 		Text = "",
-		Color = Kit.colors.paperDark,
+		Kind = "glass",
 		Size = UDim2.fromOffset(CELL.X, CELL.Y),
 		Parent = parent,
 	}, onClick)
-	local border = button:FindFirstChild("UIStroke") :: UIStroke
-	border.Color = if entry then rarity.color else Kit.colors.ink
-	border.Thickness = if entry then 4 else 3
+	if entry then
+		-- Rarity: light behind the fish and a line along the top.
+		Kit.glow({
+			Position = UDim2.fromOffset(CELL.X / 2, 42),
+			Size = UDim2.fromOffset(CELL.X, 84),
+			Parent = button,
+		}, rarity.color, 0.3)
+	end
+	local edge = Kit.line({
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.new(1, -16, 0, 2),
+		Parent = button,
+	}, rarity.color, if entry then 0 else 0.6)
+	Kit.fade("ends").Parent = edge
 
 	FishIcon.new({
-		Position = UDim2.fromOffset(6, 4),
+		Position = UDim2.fromOffset(6, 5),
 		Size = UDim2.new(1, -12, 0, 72),
+		ZIndex = 2,
 		Parent = button,
 	}, speciesId, { silhouette = entry == nil })
 
 	Kit.label({
-		Text = if entry then def.name else "???",
+		Text = if entry then def.name else "Unknown",
+		TextColor3 = if entry then Kit.colors.white else Kit.colors.soft,
 		Position = UDim2.fromOffset(4, 76),
 		Size = UDim2.new(1, -8, 0, if entry then 46 else 24),
 		Parent = button,
@@ -71,25 +82,21 @@ local function card(
 		Kit.label({
 			Text = rarity.name,
 			TextColor3 = rarity.color,
-			Position = UDim2.fromOffset(4, 100),
+			Position = UDim2.fromOffset(4, 104),
 			Size = UDim2.new(1, -8, 0, 22),
 			Parent = button,
 		})
 	end
-	local when = BookMath.whenShort(def.when)
-	if when then
-		Kit.label({
-			Text = when,
-			BackgroundTransparency = 0.15,
-			BackgroundColor3 = Kit.colors.ink,
-			TextColor3 = Kit.colors.gold,
-			Position = UDim2.fromOffset(6, 6),
-			Size = UDim2.fromOffset(66, 26),
-			Parent = button,
-		}).ZIndex =
-			2
+	-- When it bites: a moon or a shower. The page of the fish says it in words.
+	local sign = WHEN_ICON[def.when]
+	if sign then
+		local icon = Kit.icon(button, sign, 28, Kit.accents.moon)
+		icon.Position = UDim2.fromOffset(8, 9)
+		icon.ZIndex = 3
 	end
-	dots(button, zoneId, entry)
+	if entry then
+		dots(button, zoneId, entry)
+	end
 	return button
 end
 

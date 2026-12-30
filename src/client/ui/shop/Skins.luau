@@ -1,6 +1,5 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local SkinConfig = require(Shared.config.Skins)
-local Kit = require(script.Parent.Parent.Kit)
 local Row = require(script.Parent.Row)
 
 return function(list: Instance, ctx: any)
@@ -15,7 +14,7 @@ return function(list: Instance, ctx: any)
 			if equipped then
 				button = {
 					text = "Equipped\nTake off",
-					color = Kit.colors.gray,
+					kind = "plain",
 					onClick = function()
 						ctx.request("equipSkin", { kind = kind, id = "" })
 					end,
@@ -32,7 +31,7 @@ return function(list: Instance, ctx: any)
 			Row.add(list, {
 				name = skin.name,
 				desc = if kind == "rod" then "A new look for your rod." else "A new look for your boat.",
-				swatch = skin.colors,
+				picture = { kind, if kind == "rod" then "Tidecaller" else "Skiff", id },
 				highlight = equipped,
 				buttons = { button },
 			})

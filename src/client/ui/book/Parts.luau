@@ -5,18 +5,20 @@ local Parts = {}
 
 -- Back button and heading at the top of a sub page.
 function Parts.header(content: Instance, text: string, onBack: () -> ()): TextLabel
-	Kit.button({
+	local back = Kit.button({
 		Name = "Back",
-		Text = "< Back",
-		TextSize = 28,
-		Color = Kit.colors.blue,
+		Text = "Back",
+		TextSize = 24,
 		Size = UDim2.fromOffset(170, 86),
 		Parent = content,
 	}, onBack)
+	Kit.make("UIPadding", { PaddingLeft = UDim.new(0, 22), Parent = back })
+	local arrow = Kit.icon(back, "left", 26)
+	arrow.AnchorPoint, arrow.Position = Vector2.new(0, 0.5), UDim2.new(0, 2, 0.5, 0)
 	return Kit.title({
 		Name = "Heading",
 		Text = text,
-		TextSize = 34,
+		TextSize = 36,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(192, 4),
 		Size = UDim2.new(1, -192, 0, 46),
@@ -25,12 +27,7 @@ function Parts.header(content: Instance, text: string, onBack: () -> ()): TextLa
 end
 
 function Parts.card(parent: Instance, position: UDim2, size: UDim2): Frame
-	return Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark,
-		Position = position,
-		Size = size,
-		Parent = parent,
-	}, { Kit.corner(16), Kit.stroke() })
+	return Kit.card({ Position = position, Size = size, Parent = parent })
 end
 
 function Parts.text(parent: Instance, text: string, x: number, y: number, w: number, h: number): TextLabel

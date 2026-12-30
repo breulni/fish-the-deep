@@ -20,8 +20,9 @@ local function row(card: Instance, y: number, widths: { number }, cells: { strin
 	local x = 12
 	for i, text in cells do
 		local label = Parts.text(card, text, x, y, widths[i], ROW)
-		label.TextColor3 = if i == 1 and color then color else Kit.colors.white
+		label.TextColor3 = if i == 1 and color then color:Lerp(Kit.colors.white, 0.2) else Kit.colors.white
 		label.TextWrapped = false
+		label.FontFace = if i == 1 then Kit.fontStrong else Kit.font
 		if i > 1 then
 			label.TextXAlignment = Enum.TextXAlignment.Right
 		end
@@ -58,11 +59,15 @@ function Chances.build(content: Instance, zoneId: string, onBack: () -> ())
 		end
 		table.insert(totals, Format.percent(sum))
 	end
-	row(fish, 4 + 7 * ROW, rarityWidths, totals, Kit.colors.glow)
+	row(fish, 4 + 7 * ROW, rarityWidths, totals, Kit.accents.sea)
+	-- The totals and the heads stand apart from the numbers.
+	Kit.line({ Position = UDim2.fromOffset(12, 4 + ROW), Size = UDim2.new(1, -24, 0, 1), Parent = fish })
+	Kit.line({ Position = UDim2.fromOffset(12, 4 + 7 * ROW), Size = UDim2.new(1, -24, 0, 1), Parent = fish })
 
 	local mutationWidths = { 102, 106, 106, 106 }
 	local card = Parts.card(content, UDim2.fromOffset(556, 96), UDim2.fromOffset(444, ROW * 8 + 8))
 	row(card, 4, mutationWidths, { "Mutation", "Normal", "Lucky", "Radiant" })
+	Kit.line({ Position = UDim2.fromOffset(12, 4 + ROW), Size = UDim2.new(1, -24, 0, 1), Parent = card })
 	local chances = {}
 	for i, baitId in BAITS do
 		chances[i] = FishMath.mutationChances(zoneId, Gear.baits[baitId].mutation)

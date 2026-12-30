@@ -20,6 +20,7 @@ return function(list: Instance, ctx: any)
 		Row.add(list, {
 			name = boat.name,
 			desc = `Speed {boat.speed}. Seats {Gear.BOAT_SEATS}, so friends can ride along.`,
+			picture = { "boat", id },
 			highlight = profile.boat == id,
 			buttons = { button },
 		})

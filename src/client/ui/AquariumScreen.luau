@@ -6,12 +6,14 @@ local FishIcon = require(script.Parent.FishIcon)
 local FishMath = require(Shared.FishMath)
 local Format = require(Shared.Format)
 local Kit = require(script.Parent.Kit)
+local Mutations = require(Shared.config.Mutations)
 local Rarity = require(Shared.config.Rarity)
 local Species = require(Shared.config.Species)
 local Store = require(script.Parent.Parent.Store)
 
 local AquariumScreen = {}
 
+local ACCENT = Kit.accents.sea
 local CARD = Vector2.new(180, 196)
 local PAGE = 10 -- every fish picture is a 3D view, so a phone only draws a few at a time
 
@@ -19,15 +21,21 @@ local PAGE = 10 -- every fish picture is a 3D view, so a phone only draws a few 
 local function fishCard(parent: Instance, order: number, onTap: () -> ())
 	local button = Kit.button({
 		Text = "",
-		Color = Kit.colors.paperDark,
+		Kind = "glass",
 		Size = UDim2.fromOffset(CARD.X, CARD.Y),
 		LayoutOrder = order,
 		Parent = parent,
 	}, onTap)
+	-- Every slot is a small lit window into the tank.
+	local glow = Kit.glow({
+		Position = UDim2.new(0.5, 0, 0, 52),
+		Size = UDim2.new(1, 0, 0, 104),
+		Parent = button,
+	}, ACCENT, 0.26)
 	local iconSlot = Kit.make("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(8, 4),
-		Size = UDim2.new(1, -16, 0, 94),
+		Position = UDim2.fromOffset(8, 6),
+		Size = UDim2.new(1, -16, 0, 92),
 		Parent = button,
 	})
 	local function label(y: number, height: number, size: number): TextLabel
@@ -39,18 +47,16 @@ local function fishCard(parent: Instance, order: number, onTap: () -> ())
 			Parent = button,
 		})
 	end
-	local name = label(98, 46, 20)
-	local weight = label(144, 22, 20)
-	local action = label(168, 24, 22)
-	action.FontFace = Kit.fontBold
-	local plus = Kit.title({
-		Text = "+",
-		TextSize = 70,
-		TextColor3 = Kit.colors.glow,
-		Position = UDim2.fromOffset(0, 30),
-		Size = UDim2.new(1, 0, 0, 80),
-		Parent = button,
-	})
+	local name = label(98, 30, 22)
+	name.FontFace = Kit.fontStrong
+	Kit.fit(name, 22)
+	local weight = label(127, 26, 22)
+	weight.TextColor3 = Kit.colors.soft
+	local action = label(161, 28, 22)
+	action.TextColor3 = ACCENT
+	Kit.line({ Position = UDim2.fromOffset(16, 156), Size = UDim2.new(1, -32, 0, 1), Parent = button })
+	local plus = Kit.icon(button, "plus", 44, ACCENT)
+	plus.AnchorPoint, plus.Position = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0, 54)
 	local shown = ""
 
 	local function set(fish: any, actionText: string)
@@ -68,9 +74,16 @@ local function fishCard(parent: Instance, order: number, onTap: () -> ())
 			end
 		end
 		plus.Visible = def == nil
-		name.Text = if def then FishMath.fullName(fish) else "Empty"
+		glow.BackgroundColor3 = if def then Rarity.defs[def.rarity].color else ACCENT
+		name.Text = if def then def.name else "Empty"
 		name.TextColor3 = if def then Rarity.defs[def.rarity].color else Kit.colors.soft
-		weight.Text = if def then Format.weight(fish.w) else ""
+		-- The mutation stands beside the weight: a longer name would shrink too far on a phone.
+		local mutation = fish and fish.m and Mutations.defs[fish.m]
+		weight.Text = if not def
+			then ""
+			elseif mutation then `{mutation.name}, {Format.weight(fish.w)}`
+			else Format.weight(fish.w)
+		weight.TextColor3 = if mutation then mutation.color else Kit.colors.soft
 		action.Text = actionText
 	end
 	return button, set
@@ -94,7 +107,7 @@ function AquariumScreen.start()
 		Store.set("screen", nil)
 	end
 	Kit.backdrop({ Parent = root }).Activated:Connect(close)
-	local content, panel = Kit.panel(root, "Aquarium", Vector2.new(1000, 580), close)
+	local content, panel = Kit.panel(root, "Aquarium", Vector2.new(1000, 580), close, ACCENT)
 
 	local function aquarium(): any
 		local profile = Store.get("profile")
@@ -108,17 +121,18 @@ function AquariumScreen.start()
 
 	local buySlot = Kit.button({
 		Text = "",
-		TextSize = 24,
-		Color = Kit.colors.green,
-		Position = UDim2.new(0, 0, 1, -90),
-		Size = UDim2.fromOffset(240, 88),
+		Kind = "primary",
+		Accent = ACCENT,
+		Position = UDim2.new(0, 0, 1, -92),
+		Size = UDim2.fromOffset(240, 86),
 		Parent = tank,
 	}, function()
 		Api.try("aquariumBuySlot")
 	end)
 	Kit.title({
-		Text = "Theme",
-		TextSize = 22,
+		Text = "THEME",
+		TextSize = 24,
+		TextColor3 = Kit.colors.soft,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.new(0, 258, 1, -126),
 		Size = UDim2.fromOffset(200, 28),
@@ -129,7 +143,7 @@ function AquariumScreen.start()
 		Size = UDim2.new(1, -254, 0, 100),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		ScrollingDirection = Enum.ScrollingDirection.X,
-		ScrollBarThickness = 6,
+		ScrollBarThickness = 3,
 		Parent = tank,
 	})
 	Kit.make("UIListLayout", {
@@ -158,7 +172,7 @@ function AquariumScreen.start()
 
 	Kit.button({
 		Text = "Back",
-		Color = Kit.colors.gray,
+		TextSize = 24,
 		Size = UDim2.fromOffset(180, 86),
 		Parent = picker,
 	}, stopChoosing)
@@ -169,20 +183,24 @@ function AquariumScreen.start()
 		Size = UDim2.new(1, -400, 0, 86),
 		Parent = picker,
 	})
-	local function pageButton(label: string, x: number, step: number): TextButton
-		return Kit.button({
-			Text = label,
-			TextSize = 36,
-			Position = UDim2.new(1, x, 0, 0),
-			Size = UDim2.fromOffset(96, 86),
-			Parent = picker,
-		}, function()
-			page += step
-			refresh()
-		end)
+	local function pageButton(icon: string, x: number, step: number): TextButton
+		return Kit.iconButton(
+			{
+				Kind = "plain",
+				Position = UDim2.new(1, x, 0, 0),
+				Size = UDim2.fromOffset(92, 86),
+				Parent = picker,
+			},
+			icon,
+			28,
+			function()
+				page += step
+				refresh()
+			end
+		)
 	end
-	local previous = pageButton("<", -200, -1)
-	local following = pageButton(">", -96, 1)
+	local previous = pageButton("left", -200, -1)
+	local following = pageButton("right", -96, 1)
 	local choices = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(0, 90),
@@ -229,7 +247,7 @@ function AquariumScreen.start()
 		local def = Aquarium.themes[id]
 		themeButtons[id] = Kit.button({
 			Text = def.name,
-			TextSize = 22,
+			Accent = ACCENT,
 			Size = UDim2.fromOffset(190, 86),
 			LayoutOrder = order,
 			Parent = themes,
@@ -263,26 +281,24 @@ function AquariumScreen.start()
 		end
 
 		if not data then
-			Kit.setButton(buySlot, "Loading...", Kit.colors.gray, false)
+			Kit.setButton(buySlot, "Loading...", nil, false)
 		elseif count >= Aquarium.MAX_SLOTS then
-			Kit.setButton(buySlot, "All slots open", Kit.colors.gray, false)
+			Kit.setButton(buySlot, "All slots open", nil, false)
 		else
 			local price = Format.short(Aquarium.slotPrice(count))
-			Kit.setButton(buySlot, "New slot\n" .. price .. " coins", Kit.colors.green, true)
+			Kit.setButton(buySlot, "New slot\n" .. price .. " coins", nil, true)
 		end
 
 		for id, button in themeButtons do
 			local def = Aquarium.themes[id]
-			if data and data.theme == id then
-				Kit.setButton(button, def.name .. "\nIn use", Kit.colors.green, true)
-			elseif data and data.themes[id] then
-				Kit.setButton(button, def.name .. "\nUse", Kit.colors.blue, true)
-			elseif (def.price or 0) > 0 then
-				local price = Format.short(def.price) .. " coins"
-				Kit.setButton(button, def.name .. "\n" .. price, Kit.colors.purple, true)
-			else
-				Kit.setButton(button, def.name .. "\nIn the shop", Kit.colors.gray, true)
-			end
+			local used = data ~= nil and data.theme == id
+			local state = if used
+				then "In use"
+				elseif data and data.themes[id] then "Use"
+				elseif (def.price or 0) > 0 then Format.short(def.price) .. " coins"
+				else "In the shop"
+			Kit.setButton(button, def.name .. "\n" .. state, "plain", true)
+			Kit.markButton(button, used, ACCENT)
 		end
 
 		if choosing then

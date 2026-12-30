@@ -9,7 +9,6 @@ local Gear = require(Shared.config.Gear)
 local Products = require(Shared.config.Products)
 local Skins = require(Shared.config.Skins)
 local Zones = require(Shared.config.Zones)
-local Kit = require(script.Parent.Parent.Kit)
 local Store = require(script.Parent.Parent.Parent.Store)
 local Row = require(script.Parent.Row)
 
@@ -39,6 +38,16 @@ local function describe(product, zoneId: string): string
 	return PASS_TEXT[product.flag] or ""
 end
 
+local function icon(product): string
+	local grant = product.grant
+	if grant and grant.baits then
+		return "hook"
+	elseif grant and grant.aquariumSlots then
+		return "aquarium"
+	end
+	return if product.flag == "doubleSell" then "coin" else "trophy"
+end
+
 local function owned(profile, key: string, product): boolean
 	local skin = product.grant and product.grant.skin
 	if skin then
@@ -66,9 +75,9 @@ local function robuxButton(ctx, key: string, product): Row.Button
 			ctx.request("devPurchase", { key = key })
 		end
 	else
-		return { text = `Soon\n{price}`, color = Kit.colors.gray, enabled = false, width = 160 }
+		return { text = `Soon\n{price}`, enabled = false, width = 160 }
 	end
-	return { text = price, color = Kit.colors.green, width = 160, onClick = onClick }
+	return { text = price, width = 160, onClick = onClick }
 end
 
 return function(list: Instance, ctx: any)
@@ -82,12 +91,12 @@ return function(list: Instance, ctx: any)
 
 		local buttons = {}
 		if owned(profile, key, product) then
-			table.insert(buttons, { text = "Owned", color = Kit.colors.gray, enabled = false, width = 160 })
+			table.insert(buttons, { text = "Owned", enabled = false, width = 160 })
 		else
 			if product.random then
 				table.insert(buttons, {
-					text = "See chances",
-					color = Kit.colors.purple,
+					text = "Chances",
+					kind = "plain",
 					width = 150,
 					onClick = function()
 						Store.set("bookView", "chances")
@@ -100,11 +109,11 @@ return function(list: Instance, ctx: any)
 			if coins then
 				local short = coins - profile.coins
 				table.insert(buttons, {
-					text = `or {Format.commas(coins)}\ncoins`
-						.. (if short > 0 then `\nNeed {Format.commas(short)}` else ""),
-					color = if short > 0 then Kit.colors.gray else Kit.colors.orange,
+					text = `{Format.commas(coins)} coins`
+						.. (if short > 0 then `\nNeed {Format.commas(short)} more` else ""),
+					kind = "plain",
 					enabled = short <= 0,
-					width = 170,
+					width = 190,
 					onClick = function()
 						ctx.request("buyWithCoins", { key = skin or key })
 					end,
@@ -118,7 +127,14 @@ return function(list: Instance, ctx: any)
 			name = product.name,
 			desc = describe(product, ctx.zoneId),
 			height = if product.random then 190 else 118,
-			swatch = if look then Skins.defs[look].colors else nil,
+			picture = if look
+				then {
+					Skins.defs[look].kind,
+					if Skins.defs[look].kind == "rod" then "Tidecaller" else "Skiff",
+					look,
+				}
+				else nil,
+			icon = icon(product),
 			buttons = buttons,
 		})
 	end
