@@ -6,8 +6,7 @@ local TrenchRock = {}
 
 local VOXEL = 4
 local CHANNELS = { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" }
-local AIR, BASALT, SLATE, ROCK =
-	Enum.Material.Air, Enum.Material.Basalt, Enum.Material.Slate, Enum.Material.Rock
+local AIR, BASALT = Enum.Material.Air, Enum.Material.Basalt
 
 local function snap(value: number, up: boolean): number
 	return (if up then math.ceil(value / VOXEL) else math.floor(value / VOXEL)) * VOXEL
@@ -80,8 +79,7 @@ function TrenchRock.stack(foot: Vector3, radius: number, height: number, seed: n
 			local limit = 1 - 0.55 * up ^ 0.5 - 0.42 * math.max(0, up) ^ 5
 			local ledge = noise(x * 0.05, y * 0.09, z * 0.05 + seed) * 0.16
 			local amount = if up > 1.05 then 0 else (limit + ledge - out) * radius / VOXEL + 0.5
-			local flat = noise(cx * 0.2, y * 0.03, cz * 0.2 + seed)
-			return amount, if flat > 0.34 then SLATE elseif flat < -0.42 then ROCK else BASALT
+			return amount, BASALT
 		end
 	end)
 end
@@ -117,8 +115,7 @@ function TrenchRock.canyon(origin: Vector3, half: number, floor: number, top: nu
 			local lean = math.max(0, y) * 0.16 -- the walls lean in over the water
 			local wall = math.max(side + ledge + lean, back + ledge)
 			local amount = math.max(wall, ground - y, y - roof) / VOXEL + 0.5
-			local vein = noise(cx * 0.09, y * 0.02, cz * 0.09 + 5)
-			return amount, if vein > 0.38 then SLATE elseif vein < -0.5 then ROCK else BASALT
+			return amount, BASALT
 		end
 	end)
 end
@@ -148,7 +145,7 @@ function TrenchRock.arch(from: Vector3, to: Vector3, rise: number, thick: number
 				local ledge = noise(x * 0.05, y * 0.1, seed) * 0.3
 				best = math.max(best, (1 + rough + ledge) * point.radius - gap.Magnitude)
 			end
-			return best / VOXEL + 0.5, if noise(cx * 0.1, y * 0.03, cz * 0.1) > 0.3 then SLATE else BASALT
+			return best / VOXEL + 0.5, BASALT
 		end
 	end)
 end

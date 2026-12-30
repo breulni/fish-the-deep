@@ -6,7 +6,7 @@ local Kit = {}
 
 local rgb = Color3.fromRGB
 local LIBRARY = "Trench"
-local STEEL, DARK, RUST = rgb(72, 74, 76), rgb(38, 41, 44), rgb(108, 68, 46)
+local STEEL, DARK, RUST = rgb(96, 98, 98), rgb(44, 47, 50), rgb(84, 58, 42)
 local BONE, BRASS = rgb(214, 207, 188), rgb(142, 112, 66)
 local WARM = rgb(255, 206, 148)
 local PLANK = rgb(94, 82, 70)
@@ -110,20 +110,24 @@ function Kit.shaft(folder, from: Vector3, to: Vector3, width: number, color: Col
 	local first, last = Instance.new("Attachment"), Instance.new("Attachment")
 	first.Parent, last.Parent = holder, holder
 	last.Position = to - from
-	local beam = Instance.new("Beam")
-	beam.Attachment0, beam.Attachment1 = first, last
-	beam.Width0, beam.Width1 = width * 0.12, width
-	beam.Color = ColorSequence.new(color)
-	beam.LightEmission = 1
-	beam.LightInfluence = 0
-	beam.FaceCamera = true
-	beam.Segments = 1
-	beam.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1 - strength),
-		NumberSequenceKeypoint.new(0.35, 1 - strength * 0.45),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	beam.Parent = holder
+	-- a beam has hard sides; a few of them inside each other look like one soft cone
+	for _, part in { 0.3, 0.5, 0.75, 1 } do
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1 = first, last
+		beam.Width0, beam.Width1 = 1.4 * part, width * part
+		beam.Color = ColorSequence.new(color)
+		beam.LightEmission = 1
+		beam.LightInfluence = 0
+		beam.FaceCamera = true
+		beam.Segments = 14 -- transparency only changes from segment to segment
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1 - strength * 0.5),
+			NumberSequenceKeypoint.new(0.3, 1 - strength * 0.22),
+			NumberSequenceKeypoint.new(0.8, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Parent = holder
+	end
 	return holder
 end
 
@@ -192,26 +196,68 @@ function Kit.plate(folder, text: string, cframe: CFrame, size: Vector3): BasePar
 	return board
 end
 
+-- A round piece standing upright on its middle point, like a lamp hood or a foot plate.
+local function disc(
+	folder,
+	cframe: CFrame,
+	wide: number,
+	high: number,
+	color: Color3,
+	material: Enum.Material?
+)
+	return WorldKit.decor({
+		Shape = Enum.PartType.Cylinder,
+		CFrame = cframe * CFrame.Angles(0, 0, math.pi / 2),
+		Size = Vector3.new(high, wide, wide),
+		Color = color,
+		Material = material or Enum.Material.CorrodedMetal,
+		CastShadow = false,
+		Parent = folder,
+	})
+end
+
 -- Deck lamp with a caged bulb. Accent colours are softened, so skin and clothes keep their own colour.
 function Kit.lamp(folder, foot: Vector3, color: Color3, lit: boolean?)
-	Kit.mesh(folder, "Lamp", CFrame.new(foot), { height = 9.4, decor = true })
+	local function at(y: number): CFrame
+		return CFrame.new(foot + Vector3.new(0, y, 0))
+	end
+	Kit.pipe(folder, foot, at(8).Position, 0.36, RUST)
+	disc(folder, at(0.12), 1.3, 0.24, DARK)
+	disc(folder, at(8.1), 1, 0.3, BRASS, Enum.Material.Metal)
+	disc(folder, at(9.45), 1.7, 0.16, DARK)
+	disc(folder, at(9.6), 0.8, 0.24, DARK)
+	for index = 0, 3 do
+		local turn = CFrame.Angles(0, index * math.pi / 2, 0) * CFrame.new(0.48, 0, 0)
+		Kit.decor(folder, at(8.8) * turn, Vector3.new(0.08, 1.2, 0.08), BRASS, Enum.Material.Metal)
+	end
 	local soft = color:Lerp(WARM, 0.35)
-	local bulb =
-		Kit.glow(folder, CFrame.new(foot + Vector3.new(0, 8.1, 0)), Vector3.new(0.45, 0.8, 0.45), soft)
+	local bulb = disc(folder, at(8.75), 0.55, 0.9, soft, Enum.Material.Neon)
 	if lit then
-		WorldKit.light(bulb, soft, 32, 0.9)
+		WorldKit.light(bulb, soft, 34, 1.7)
 	end
 end
 
 -- Mast with two floodlights that look at `target`; never aim it at the deck.
 function Kit.floodlight(folder, foot: Vector3, target: Vector3, color: Color3?)
 	local tint = color or rgb(226, 236, 244)
-	local flat = Vector3.new(target.X, foot.Y, target.Z)
-	local stand = CFrame.lookAt(foot, flat)
-	Kit.mesh(folder, "Flood", stand, { height = 17, decor = true })
-	local head = (stand * CFrame.new(0, 15.6, -1.4)).Position
+	local stand = CFrame.lookAt(foot, Vector3.new(target.X, foot.Y, target.Z))
+	local head = (stand * CFrame.new(0, 15, 0)).Position
+	Kit.pipe(folder, foot, head + Vector3.new(0, 0.8, 0), 0.7, RUST)
+	disc(folder, CFrame.new(foot + Vector3.new(0, 0.2, 0)), 2.6, 0.4, DARK)
+	for _, side in { -1, 1 } do
+		Kit.pipe(folder, foot, (stand * CFrame.new(side * 0.9, 6, 0.9)).Position, 0.2, STEEL)
+	end
+	Kit.bar(
+		folder,
+		(stand * CFrame.new(-2.4, 14.6, 0)).Position,
+		(stand * CFrame.new(2.4, 14.6, 0)).Position,
+		0.45,
+		DARK,
+		Enum.Material.CorrodedMetal
+	)
+	local aim = CFrame.lookAt(head, target)
 	local holder = Kit.anchor(folder, head)
-	holder.CFrame = CFrame.lookAt(head, target)
+	holder.CFrame = aim
 	local spot = Instance.new("SpotLight")
 	spot.Face = Enum.NormalId.Front
 	spot.Angle = 52
@@ -220,11 +266,13 @@ function Kit.floodlight(folder, foot: Vector3, target: Vector3, color: Color3?)
 	spot.Color = tint
 	spot.Shadows = false
 	spot.Parent = holder
-	local aim = (target - head).Unit
-	for _, side in { -1.1, 1.1 } do
-		local lens = (stand * CFrame.new(side, 15.6, -1.5)).Position
-		Kit.glow(folder, CFrame.lookAt(lens, lens + aim), Vector3.new(0.9, 0.9, 0.12), tint)
-		Kit.shaft(folder, lens, lens + aim * 62 + stand.RightVector * side * 5, 22, tint, 0.2)
+	for _, side in { -1.5, 1.5 } do
+		local lamp = aim * CFrame.new(side, 0, -0.5) * CFrame.Angles(math.pi / 2, 0, 0)
+		disc(folder, lamp * CFrame.new(0, 0.35, 0), 1.3, 1.1, DARK)
+		disc(folder, lamp * CFrame.new(0, -0.45, 0), 2, 0.7, STEEL)
+		disc(folder, lamp * CFrame.new(0, -0.82, 0), 1.6, 0.08, tint, Enum.Material.Neon)
+		local lens = (aim * CFrame.new(side, 0, -1.4)).Position
+		Kit.shaft(folder, lens, lens + aim.LookVector * 62 + aim.RightVector * side * 4, 22, tint, 0.2)
 	end
 end
 
@@ -371,7 +419,7 @@ function Kit.stall(folder, cframe: CFrame, title: string, accent: Color3): BaseP
 		Vector3.new(0.5, 0.35, 0.5),
 		accent:Lerp(WARM, 0.6)
 	)
-	WorldKit.light(lamp, accent:Lerp(WARM, 0.75), 18, 0.8)
+	WorldKit.light(lamp, accent:Lerp(WARM, 0.75), 20, 1.5)
 	return counter
 end
 
@@ -473,8 +521,7 @@ function Kit.map(folder, cframe: CFrame)
 		DARK,
 		Enum.Material.Metal
 	)
-	local lamp = Kit.glow(folder, cframe * CFrame.new(0, 7.9, -1.35), Vector3.new(2.4, 0.12, 0.35), WARM, 0.1)
-	WorldKit.light(lamp, WARM, 11, 0.7)
+	Kit.glow(folder, cframe * CFrame.new(0, 7.9, -1.35), Vector3.new(2.4, 0.12, 0.35), WARM, 0.1)
 end
 
 -- Steel pressure sphere on a winch cable. cframe is on the floor, down says where it brings the player.
@@ -495,7 +542,7 @@ function Kit.diveBell(folder, cframe: CFrame, zoneId: string, down: boolean, acc
 		Parent = folder,
 	})
 	glass.Transparency = 0.35
-	WorldKit.light(glass, soft, 20, 0.9)
+	WorldKit.light(glass, soft, 20, 1.7)
 	Kit.pipe(folder, at(0, 10.2, 0), at(0, if down then 21 else 60, 0), 0.3, DARK)
 	-- steel landing ring in the deck
 	for index = 0, 7 do

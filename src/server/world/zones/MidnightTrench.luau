@@ -16,7 +16,7 @@ local STACKS = {
 	{ -98, -142, 26, 142, 5, -6 },
 	{ -124, -118, 20, 92, -10, 0 },
 	{ 84, -176, 20, 118, 9, 0 },
-	{ 108, -196, 27, 166, 6, -8 },
+	{ 108, -196, 27, 156, 6, -8 },
 	{ 138, -172, 21, 100, 12, 4 },
 	{ -112, -26, 17, 84, -6, 0 },
 	{ -138, -44, 24, 124, -8, 6 },
@@ -49,7 +49,7 @@ local function rocks(center: Vector3, random: Random)
 			TrenchRock.stack(
 				center + BED + Vector3.new(x, 0, z),
 				random:NextNumber(27, 40),
-				random:NextNumber(95, 175),
+				random:NextNumber(90, 154),
 				index * 5.3 + side * 40,
 				lean
 			)

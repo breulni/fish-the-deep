@@ -5,9 +5,9 @@ local Kit = require(script.Parent.TrenchKit)
 local TrenchRock = require(script.Parent.TrenchRock)
 
 local rgb = Kit.rgb
-local WARM, EMBER = rgb(255, 196, 132), rgb(255, 112, 52)
+local WARM, EMBER = rgb(255, 196, 132), rgb(255, 132, 72)
 local LIVING, PALE = rgb(92, 196, 190), rgb(150, 190, 214) -- light of animals and bacteria
-local SMOKE = rgb(58, 62, 70)
+local SMOKE = rgb(104, 112, 120)
 local RUST = rgb(96, 66, 48)
 
 local HALF = 140 -- from the middle to the side walls at the water
@@ -76,7 +76,7 @@ local function vents(folder, origin: Vector3)
 			light = 0.75,
 		})
 		if index <= 2 then
-			lightAt(folder, foot + Vector3.new(-6, 14, 7), EMBER, 34, 1.5)
+			lightAt(folder, foot + Vector3.new(-6, 14, 7), EMBER, 34, 2.6)
 		end
 	end
 	for index, spot in { { 66, -8 }, { 86, -4 }, { 72, -34 }, { 52, -44 } } do
@@ -84,23 +84,33 @@ local function vents(folder, origin: Vector3)
 		Kit.mesh(folder, "Columns", at * CFrame.new(0, -7, 0), { height = 9 })
 		Kit.mesh(folder, "Worms", at * CFrame.new(0, 1, 0), { height = 7, decor = true })
 	end
-	lightAt(folder, origin + Vector3.new(66, 7, -14), LIVING, 26, 1.1)
+	lightAt(folder, origin + Vector3.new(66, 7, -14), LIVING, 28, 2.2)
 end
 
 -- The wreck lies on its side against the rocks. One battery lamp inside never went out.
 local function wreck(folder, origin: Vector3)
-	local base = CFrame.new(origin + Vector3.new(-78, -11, -6))
+	local base = CFrame.new(origin + Vector3.new(-94, -8, 2))
 		* CFrame.Angles(0, math.rad(-32), 0)
 		* CFrame.Angles(math.rad(5), 0, math.rad(-17))
-	Kit.mesh(folder, "Sub", base, { length = 104 })
-	lightAt(folder, origin + Vector3.new(-62, 13, 8), WARM, 30, 1.1)
-	lightAt(folder, origin + Vector3.new(-54, 26, -34), PALE, 52, 1)
+	Kit.mesh(folder, "Sub", base, { length = 74 })
+	lightAt(folder, origin + Vector3.new(-70, 9, 6), WARM, 30, 2.4)
+	lightAt(folder, origin + Vector3.new(-62, 30, -26), PALE, 56, 2.2)
+end
+
+-- One rib: the head sits on the spine, the tip bends back in towards the water.
+local function rib(folder, along: CFrame, side: number, length: number)
+	local out, up = along.RightVector * side, along.UpVector
+	local angle = math.rad(55)
+	local down = out * math.sin(angle) - up * math.cos(angle)
+	local back = out * math.cos(angle) + up * math.sin(angle)
+	local frame = CFrame.fromMatrix(along.Position, down:Cross(back), down, back)
+	Kit.mesh(folder, "Rib", frame, { height = length, decor = true })
 end
 
 -- Colossal bones: the spine runs along the far side of the lake, the ribs come down into the water like arches.
 local function bones(folder, origin: Vector3)
 	local function spine(t: number): Vector3
-		return origin + Vector3.new(-34 + 132 * t, 45 - 30 * t * t, -98 - 34 * math.sin(t * 2.4))
+		return origin + Vector3.new(-10 + 122 * t, 45 - 30 * t * t, -98 - 34 * math.sin(t * 2.4))
 	end
 	for index = 0, 15 do
 		local t = index / 15
@@ -111,22 +121,22 @@ local function bones(folder, origin: Vector3)
 		if index >= 1 and index <= 10 then
 			local tall = (at.Y - origin.Y + 8) * 1.04
 			for _, side in { -1, 1 } do
-				Kit.rib(folder, along, side, tall, 24 - 11 * t)
+				rib(folder, along, side, tall)
 			end
 		end
 	end
 	Kit.mesh(
 		folder,
 		"Skull",
-		CFrame.new(origin + Vector3.new(-50, -5, -80))
-			* CFrame.Angles(math.rad(7), math.rad(160), math.rad(9)),
-		{ length = 62 }
+		CFrame.new(origin + Vector3.new(-32, -7, -68))
+			* CFrame.Angles(0, math.rad(164), 0)
+			* CFrame.Angles(math.rad(20), 0, math.rad(8)),
+		{ length = 50 }
 	)
 	-- cold light from behind, so the bones stand out as a silhouette
-	lightAt(folder, origin + Vector3.new(-24, 14, -124), LIVING, 60, 2.2)
-	lightAt(folder, origin + Vector3.new(26, 10, -120), LIVING, 60, 2.4)
-	lightAt(folder, origin + Vector3.new(70, 12, -118), PALE, 56, 1.6)
-	lightAt(folder, origin + Vector3.new(-38, 16, -52), PALE, 46, 1.1)
+	lightAt(folder, origin + Vector3.new(-6, 14, -124), LIVING, 60, 4.6)
+	lightAt(folder, origin + Vector3.new(38, 10, -122), LIVING, 60, 5)
+	lightAt(folder, origin + Vector3.new(80, 12, -116), PALE, 60, 3.6)
 end
 
 -- Sparse living light: jellyfish, plankton and, far away, the lures of things that stay out of sight.
