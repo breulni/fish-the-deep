@@ -248,8 +248,8 @@ local function watchers(folder, origin: Vector3)
 		local size, color = spot[4], spot[5]
 		for _, side in { -1, 1 } do
 			local place = look * CFrame.new(side * size * 1.1, 0, 0) * CFrame.Angles(0, 0, side * 0.3)
-			local eye = Kit.orb(folder, place, Vector3.new(size, size * 0.45, 1), color, Enum.Material.Neon)
-			WorldKit.tag(eye, "GlowPulse")
+			Kit.orb(folder, place, Vector3.new(size, size * 0.45, 1), color, Enum.Material.Neon)
+
 			Kit.orb(folder, place * CFrame.new(0, 0, -0.5), Vector3.new(size * 0.14, size * 0.42, 0.4), ROCK)
 		end
 		Kit.orb(
