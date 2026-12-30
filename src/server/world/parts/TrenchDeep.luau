@@ -59,7 +59,7 @@ end
 
 -- Black smokers. The heat only shows as a dull glow low between the chimneys.
 local function vents(folder, origin: Vector3)
-	for index, spot in { { 78, -18, 40 }, { 98, -40, 52 }, { 62, -56, 34 }, { 88, -78, 44 } } do
+	for index, spot in { { 80, -20, 34 }, { 100, -46, 62 }, { 60, -58, 25 }, { 84, -84, 46 } } do
 		local foot = origin + Vector3.new(spot[1], -9, spot[2])
 		local tall = spot[3]
 		Kit.mesh(folder, "Vent", CFrame.new(foot) * CFrame.Angles(0, index * 1.7, 0), { height = tall })

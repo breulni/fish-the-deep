@@ -111,7 +111,7 @@ function Kit.shaft(folder, from: Vector3, to: Vector3, width: number, color: Col
 	first.Parent, last.Parent = holder, holder
 	last.Position = to - from
 	-- a beam has hard sides; a few of them inside each other look like one soft cone
-	for _, part in { 0.3, 0.5, 0.75, 1 } do
+	for _, part in { 0.2, 0.35, 0.5, 0.65, 0.8, 1 } do
 		local beam = Instance.new("Beam")
 		beam.Attachment0, beam.Attachment1 = first, last
 		beam.Width0, beam.Width1 = 1.4 * part, width * part
@@ -121,8 +121,8 @@ function Kit.shaft(folder, from: Vector3, to: Vector3, width: number, color: Col
 		beam.FaceCamera = true
 		beam.Segments = 14 -- transparency only changes from segment to segment
 		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1 - strength * 0.5),
-			NumberSequenceKeypoint.new(0.3, 1 - strength * 0.22),
+			NumberSequenceKeypoint.new(0, 1 - strength * 0.3),
+			NumberSequenceKeypoint.new(0.3, 1 - strength * 0.14),
 			NumberSequenceKeypoint.new(0.8, 1),
 			NumberSequenceKeypoint.new(1, 1),
 		})
@@ -233,7 +233,7 @@ function Kit.lamp(folder, foot: Vector3, color: Color3, lit: boolean?)
 	local soft = color:Lerp(WARM, 0.35)
 	local bulb = disc(folder, at(8.75), 0.55, 0.9, soft, Enum.Material.Neon)
 	if lit then
-		WorldKit.light(bulb, soft, 34, 1.7)
+		WorldKit.light(bulb, soft, 34, 1.5)
 	end
 end
 
@@ -407,16 +407,20 @@ end
 
 -- A trading booth. cframe is on the floor, its front (-Z) faces the customer. Returns the counter.
 function Kit.stall(folder, cframe: CFrame, title: string, accent: Color3): BasePart
-	Kit.mesh(folder, "Stall", cframe, { length = 13, decor = true })
+	Kit.mesh(folder, "Stall", cframe, { length = 12, decor = true })
 	-- the part people bump into and the prompt hangs on
-	local counter = Kit.solid(folder, cframe * CFrame.new(0, 1.9, -1), Vector3.new(11, 3.8, 3), DARK)
+	local counter = Kit.solid(folder, cframe * CFrame.new(0, 2, 0), Vector3.new(10.4, 4, 7.6), DARK)
 	counter.Transparency = 1
 	counter.CastShadow = false
-	Kit.plate(folder, title, cframe * CFrame.new(0, 11.2, -3), Vector3.new(9, 1.9, 0.3))
+	Kit.plate(folder, title, cframe * CFrame.new(0, 12.9, -0.8), Vector3.new(8.6, 1.9, 0.3))
+	for _, x in { -3.6, 3.6 } do
+		local foot = cframe * CFrame.new(x, 11, -0.6)
+		Kit.pipe(folder, foot.Position, (foot * CFrame.new(0, 2.4, 0)).Position, 0.3)
+	end
 	local lamp = Kit.glow(
 		folder,
-		cframe * CFrame.new(0, 8.1, -2.2),
-		Vector3.new(0.5, 0.35, 0.5),
+		cframe * CFrame.new(0, 8.4, -1.4),
+		Vector3.new(0.4, 0.5, 0.4),
 		accent:Lerp(WARM, 0.6)
 	)
 	WorldKit.light(lamp, accent:Lerp(WARM, 0.75), 20, 1.5)
@@ -529,7 +533,7 @@ function Kit.diveBell(folder, cframe: CFrame, zoneId: string, down: boolean, acc
 	local function at(x, y, z)
 		return (cframe * CFrame.new(x, y, z)).Position
 	end
-	local sphere = Kit.mesh(folder, "Bell", cframe, { height = 10.5, collision = "Hull" })
+	local sphere = Kit.mesh(folder, "Bell", cframe, { height = 10.5 })
 	sphere.CanQuery = false
 	-- light behind the glass of the hatch
 	local soft = accent:Lerp(WARM, 0.55)
@@ -537,11 +541,11 @@ function Kit.diveBell(folder, cframe: CFrame, zoneId: string, down: boolean, acc
 		Shape = Enum.PartType.Cylinder,
 		CFrame = cframe * CFrame.new(0, 5, -3.9) * CFrame.Angles(0, math.pi / 2, 0),
 		Size = Vector3.new(0.12, 2.5, 2.5),
-		Color = soft:Lerp(DARK, 0.25),
+		Color = soft:Lerp(DARK, 0.6),
 		Material = Enum.Material.Neon,
 		Parent = folder,
 	})
-	glass.Transparency = 0.35
+	glass.Transparency = 0.45
 	WorldKit.light(glass, soft, 20, 1.7)
 	Kit.pipe(folder, at(0, 10.2, 0), at(0, if down then 21 else 60, 0), 0.3, DARK)
 	-- steel landing ring in the deck
@@ -630,7 +634,7 @@ function Kit.platform(folder, center: Vector3, zoneId: string, wood: Color3, acc
 	Kit.boatDock(folder, CFrame.lookAt(at(52, 0.5, 6), at(0, 0.5, 6)), zoneId)
 
 	Kit.mesh(folder, "Cabin", CFrame.new(at(68, 4, 24)), { length = 17 })
-	Kit.mesh(folder, "Crane", CFrame.lookAt(at(114, 4, 19), at(96, 4, 20)), { height = 28 })
+	Kit.mesh(folder, "Crane", CFrame.lookAt(at(103.6, 4, 23.4), at(114, 4, 28)), { height = 32 })
 	Kit.mesh(folder, "Winch", CFrame.lookAt(at(83, 4, 27), at(96, 4, 24)), { length = 7 })
 	Kit.mesh(folder, "Drums", CFrame.new(at(116, 4, 8)) * CFrame.Angles(0, 1.2, 0), { length = 7 })
 	Kit.mesh(folder, "Drums", CFrame.new(at(59, 4, -22)) * CFrame.Angles(0, -0.6, 0), { length = 6 })
@@ -638,7 +642,7 @@ function Kit.platform(folder, center: Vector3, zoneId: string, wood: Color3, acc
 
 	Kit.lamp(folder, at(74, 4, -32), accent, true)
 	Kit.lamp(folder, at(95, 4, -32), second, true)
-	Kit.lamp(folder, at(57, 4, 13), second, true)
+	Kit.lamp(folder, at(57, 4, 13), second)
 	Kit.lamp(folder, at(105, 4, 30), accent, true)
 	Kit.floodlight(folder, at(56, 4, -32), at(38, 0, -84))
 	Kit.floodlight(folder, at(120, 4, -32), at(132, 0, -88))

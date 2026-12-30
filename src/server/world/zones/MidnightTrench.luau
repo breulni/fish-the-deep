@@ -68,18 +68,12 @@ end
 -- Loose rock at the foot of the stacks.
 local function rubble(folder, center: Vector3, random: Random)
 	for _, spot in STACKS do
-		for _ = 1, 2 do
-			local angle = random:NextNumber(0, 6.28)
-			local out = spot[3] * 1.15 + 5
-			local x, z = spot[1] + math.cos(angle) * out, spot[2] + math.sin(angle) * out
-			if math.abs(x) > 56 then
-				Kit.mesh(
-					folder,
-					"Columns",
-					CFrame.new(center + Vector3.new(x, -5, z)) * CFrame.Angles(0, angle, 0.12),
-					{ height = random:NextNumber(11, 20), collision = "Hull" }
-				)
-			end
+		local angle = random:NextNumber(0, 6.28)
+		local out = spot[3] * 1.15 + 5
+		local x, z = spot[1] + math.cos(angle) * out, spot[2] + math.sin(angle) * out
+		if math.abs(x) > 56 then
+			local at = CFrame.new(center + Vector3.new(x, -5, z)) * CFrame.Angles(0, angle, 0.12)
+			Kit.mesh(folder, "Columns", at, { height = random:NextNumber(11, 20) })
 		end
 	end
 end

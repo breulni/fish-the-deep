@@ -99,6 +99,9 @@ function TrenchRock.canyon(origin: Vector3, half: number, floor: number, top: nu
 		local width = half - far * 62
 		local side = math.abs(cx + far * far * 46) + rough - width
 		local back = math.max(cz + rough * 0.4 - 152, -cz + rough - 176)
+		-- never a hole to the outside, however deep the noise bites
+		local shell = math.max(math.abs(x) - half - 34, z - 162, -z - 182)
+		local dock = math.abs(x) < 54 and z > 54 and z < 149
 		local rocky = noise(cx * 0.035, 21.7, cz * 0.035)
 		local near = math.clamp((z - 40) / 30, 0, 1) -- deep and clear water around the dock
 		local ground = -floor + 5 + noise(x * 0.04, 1.9, z * 0.04) * 9
@@ -111,9 +114,12 @@ function TrenchRock.canyon(origin: Vector3, half: number, floor: number, top: nu
 			- math.max(0, noise(cx * 0.16, 9.4, cz * 0.16) - 0.25) * 90
 		return function(wy)
 			local y = wy - origin.Y
+			if dock and y > -14 and y < 46 then
+				return 0 -- room for the dock and the first casts
+			end
 			local ledge = noise(cx * 0.05, y * 0.045, cz * 0.05) * 15
 			local lean = math.max(0, y) * 0.16 -- the walls lean in over the water
-			local wall = math.max(side + ledge + lean, back + ledge)
+			local wall = math.max(side + ledge + lean, back + ledge, shell, y - top - 12)
 			local amount = math.max(wall, ground - y, y - roof) / VOXEL + 0.5
 			return amount, BASALT
 		end
