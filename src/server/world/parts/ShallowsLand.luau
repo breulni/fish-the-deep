@@ -1,9 +1,12 @@
 -- The village on the island, the lighthouse on its headland, and the plants, rocks and boats around them.
 local WorldKit = require(script.Parent.Parent.WorldKit)
+local ReefCoral = require(script.Parent.ReefCoral)
 local Props = require(script.Parent.ShallowsProps)
 local Terrain = require(script.Parent.ShallowsTerrain)
 
 local Land = {}
+
+local TREE = Color3.fromRGB(214, 214, 190)
 
 local folder: Instance
 local center: Vector3
@@ -184,7 +187,25 @@ local function growth()
 		plant("PalmA", palm[1], palm[2], palm[3], 0.4)
 	end
 	scatter("Grass", 46, 2.4, 4.4, 2.3, 9)
-	scatter("Bush", 26, 3, 6, 2.6, 26)
+	scatter("Grass", 24, 3, 5, 5, 26)
+	-- x, z, height: windswept trees on the hills, the same kind that grows on the rocks at sea
+	for _, tree in
+		{
+			{ -10, 246, 17 },
+			{ 8, 240, 13 },
+			{ -22, 226, 14 },
+			{ 42, 224, 15 },
+			{ -44, 208, 14 },
+			{ -98, 156, 12 },
+			{ -128, 112, 14 },
+			{ -147, 62, 12 },
+			{ -154, 10, 15 },
+			{ -148, -36, 12 },
+			{ -98, -90, 11 },
+		}
+	do
+		ReefCoral.place(folder, random, "Tree", ground(tree[1], tree[2]), tree[3], TREE, 7)
+	end
 end
 
 local function water()
