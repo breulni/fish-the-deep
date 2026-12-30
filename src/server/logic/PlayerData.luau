@@ -28,7 +28,7 @@ function PlayerData.template()
 		title = "",
 		zones = { SunnyShallows = true },
 		aquarium = { slots = 4, fish = {}, decor = {}, theme = "Lagoon", themes = { Lagoon = true } }, -- fish: ["1"] = fish
-		quests = { story = 1, progress = 0, hunts = {}, huntCount = 0 },
+		quests = { story = 1, progress = 0, hunts = {}, huntCount = 0, swapAt = 0 },
 		daily = { lastDay = 0, streak = 0 },
 		dailyQuest = { day = 0, progress = 0, claimed = false },
 		tournament = { week = 0, best = 0, species = "", claimedWeek = 0, lastWeek = 0, lastBest = 0 },

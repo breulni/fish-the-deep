@@ -82,6 +82,11 @@ function Daily.roll(data, now: number): boolean
 	if day == data.dailyQuest.day then
 		return false
 	end
+	-- A finished quest that was not collected before midnight still pays.
+	local old = data.dailyQuest
+	if old.day > 0 and not old.claimed and old.progress >= Daily.quest(old.day).goal then
+		Quests.grant(data, Daily.questReward(data))
+	end
 	data.dailyQuest.day = day
 	data.dailyQuest.progress = 0
 	data.dailyQuest.claimed = false

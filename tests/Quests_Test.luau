@@ -251,4 +251,20 @@ return function(t)
 			expect.truthy(view.hunts[slot].text)
 		end
 	end)
+
+	t.test("a hunt can be swapped, but not again right away and never when done", function()
+		local data = fresh(5)
+		local first, coins = data.quests.hunts[2], data.coins
+		expect.truthy(Quests.swap(data, 2, 1e9, rng(9)))
+		expect.truthy(data.quests.hunts[2] ~= first and data.quests.hunts[2].id ~= first.id)
+		expect.equal(data.quests.hunts[2].progress, 0)
+		expect.falsy(Quests.swap(data, 1, 1e9 + 10, rng(9)))
+		expect.truthy(Quests.swap(data, 1, 1e9 + Config.SWAP_SECONDS, rng(9)))
+		solve(data, data.quests.hunts[3])
+		expect.falsy(Quests.swap(data, 3, 2e9, rng(9)))
+		expect.equal(data.coins, coins)
+		for _, slot in { 0 / 0, "story", 4, -1, {} } do
+			expect.falsy(Quests.swap(data, slot, 3e9, rng(9)))
+		end
+	end)
 end

@@ -164,7 +164,7 @@ function TournamentScreen.start()
 			table.insert(lines, entry.label .. ": " .. QuestsScreen.rewardText(entry))
 		end
 		prizes.Text = if prize
-			then "You won last week!\n" .. QuestsScreen.rewardText(prize)
+			then "Your prize for last week:\n" .. QuestsScreen.rewardText(prize)
 			elseif #lines > 0 then table.concat(lines, "\n")
 			else "When the week ends, the best anglers win coins and bait."
 	end

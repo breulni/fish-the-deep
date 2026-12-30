@@ -269,7 +269,7 @@ local function huntText(hunt): (string, string?)
 			elseif def.when == "rain" then ", only in the rain"
 			elseif def.when == "fullMoon" then ", only at full moon"
 			else ""
-		return `Catch a {def.name}`, `{zone.name}{when}`
+		return `Catch {Format.article(def.name)}`, `{zone.name}{when}`
 	elseif hunt.kind == "mutation" then
 		return "Catch a mutated fish", "Lucky Bait doubles the chance."
 	elseif hunt.kind == "sell" then
@@ -497,6 +497,26 @@ function Quests.claim(data, slot: any, random: Random): (boolean, any)
 	local level = Quests.grant(data, reward)
 	data.quests.hunts[slot] = newHunt(data, slot, hunt, random)
 	return true, { reward = reward, level = level }
+end
+
+-- Replaces a hunt the player does not like, so a rare species or full moon can never block a slot for days.
+function Quests.swap(data, slot: any, now: number, random: Random): (boolean, any)
+	if slot ~= 1 and slot ~= 2 and slot ~= 3 then
+		return false, "Unknown quest."
+	end
+	local hunt = data.quests.hunts[slot]
+	if not hunt or not validHunt(data, hunt) then
+		return false, "Unknown quest."
+	elseif hunt.progress >= hunt.goal then
+		return false, "This quest is done. Claim it!"
+	end
+	local wait = data.quests.swapAt + Config.SWAP_SECONDS - now
+	if wait > 0 then
+		return false, `You can swap again in {Format.time(math.min(wait, Config.SWAP_SECONDS))}.`
+	end
+	data.quests.swapAt = now
+	data.quests.hunts[slot] = newHunt(data, slot, hunt, random)
+	return true
 end
 
 return Quests

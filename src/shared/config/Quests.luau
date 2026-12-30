@@ -139,6 +139,7 @@ Quests.story = {
 }
 
 Quests.HUNT_SLOTS = 3
+Quests.SWAP_SECONDS = 300 -- pause between two swapped hunts
 -- A hunt pays this share of what the fish caught along the way are worth.
 Quests.HUNT_SHARE = 0.3
 Quests.HUNT_MAX_EFFORT = 60 -- expected casts that still count towards the reward

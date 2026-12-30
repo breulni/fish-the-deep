@@ -115,7 +115,8 @@ local function hint(data: any): string
 	end
 	local def = Species.defs[missing]
 	local when = if def.when then ` ({string.lower(BookMath.whenText(def.when))})` else ""
-	return `Next to find: a {string.lower(Rarity.defs[def.rarity].name)} fish{when}.`
+	local rarity = Format.article(string.lower(Rarity.defs[def.rarity].name))
+	return `Next to find: {rarity} fish{when}.`
 end
 
 local function infoBar(data: any)
@@ -247,7 +248,8 @@ local function open()
 	if window then
 		return
 	end
-	view, speciesId = "grid", nil
+	view, speciesId = Store.get("bookView") or "grid", nil
+	Store.set("bookView", nil)
 	local here = Store.get("zone")
 	zoneId = if type(here) == "table" and Zones.defs[here.id] then here.id else Zones.ORDER[1]
 
