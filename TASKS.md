@@ -22,13 +22,13 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] [model: sonnet, effort: medium] Zelftest fase 2: boek vult zichtbaar, mutatie en record werken, opslag blijft na herstart, vervalste vangst en aankoop worden geweigerd. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 3: diepere zones, boten en samen spelen
-- [ ] [model: sonnet, effort: medium] [parallel] Bouw Coral Reef en Kelp Forest in Studio: eigen kleuren, licht, vangplekken en herkenbare silhouetten op screenshots.
-- [ ] [model: sonnet, effort: medium] [parallel] Bouw Midnight Trench en Crystal Abyss: donkere kloof en kristalgrot met lichtgevende wezens, duikplatforms en grote roofvissen als decor en vangst.
-- [ ] [model: opusplan, effort: medium] Zone-ontgrendeling met munten en niveau uit GAME.md, reizen tussen zones, kansen en waardevermenigvuldigers per zone op de server.
-- [ ] [model: opus, effort: high] Co-op boot tot 4 spelers: samen varen naar zones en events, groepsbonus op ervaring, joinen en vertrekken tijdens het varen en vissen zonder vastlopende staat. Solo blijft volledig speelbaar.
-- [ ] [model: opusplan, effort: medium] Weer, dag en nacht en server-events: regen, volle maan en migratie veranderen actieve soorten en kansen, zichtbaar aangekondigd in de game.
-- [ ] [model: opus, effort: high] Multiplayer-test fase 3: meerdere spelers vissen tegelijk, gedeeld event, speler vertrekt midden in een vangst, speler joint op een varende boot, aankondiging bij epic of beter klopt.
-- [ ] [model: sonnet, effort: medium] Zelftest fase 3: alle vijf zones solo bereikbaar en speelbaar, dieper voelt beter en vreemder, muis en touch, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
+- [x] [model: sonnet, effort: medium] [parallel] Bouw Coral Reef en Kelp Forest in Studio: eigen kleuren, licht, vangplekken en herkenbare silhouetten op screenshots.
+- [x] [model: sonnet, effort: medium] [parallel] Bouw Midnight Trench en Crystal Abyss: donkere kloof en kristalgrot met lichtgevende wezens, duikplatforms en grote roofvissen als decor en vangst.
+- [x] [model: opusplan, effort: medium] Zone-ontgrendeling met munten en niveau uit GAME.md, reizen tussen zones, kansen en waardevermenigvuldigers per zone op de server.
+- [x] [model: opus, effort: high] Co-op boot tot 4 spelers: samen varen naar zones en events, groepsbonus op ervaring, joinen en vertrekken tijdens het varen en vissen zonder vastlopende staat. Solo blijft volledig speelbaar.
+- [x] [model: opusplan, effort: medium] Weer, dag en nacht en server-events: regen, volle maan en migratie veranderen actieve soorten en kansen, zichtbaar aangekondigd in de game.
+- [x] [model: opus, effort: high] Multiplayer-test fase 3: meerdere spelers vissen tegelijk, gedeeld event, speler vertrekt midden in een vangst, speler joint op een varende boot, aankondiging bij epic of beter klopt.
+- [x] [model: sonnet, effort: medium] Zelftest fase 3: alle vijf zones solo bereikbaar en speelbaar, dieper voelt beter en vreemder, muis en touch, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 4: aquarium, dagelijkse terugkeer en afwerking
 - [ ] [model: sonnet, effort: medium] [parallel] Aquarium: mooiste vissen plaatsen, andere spelers kunnen kijken, extra ruimte met munten en Robux, server valideert bezit en plaatsing.

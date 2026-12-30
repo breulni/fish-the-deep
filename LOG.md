@@ -51,3 +51,25 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - 86 unittests geslaagd.
 - Playtest: quests ophalen, verkopen, hengel kopen, dagbeloning (tweede keer geweigerd), quest ruilen (tweede keer geweigerd), boek met mutaties en records. Geen fouten.
 - Opslag na vertrek en opnieuw openen: zie de multiplayertest bij fase 3. Een niet-gepubliceerde place heeft geen DataStore; ProfileStore bewaart daar in het geheugen via dezelfde code. Echt opslaan over herstarts heen moet de eigenaar controleren na publicatie.
+
+### Fase 3: diepere zones, boten en samen spelen (30 december 2026)
+**Subagents.** Coral Reef en Kelp Forest (Sonnet), Midnight Trench en Crystal Abyss (Sonnet), co-op boten (Opus, effort high). De multiplayertests schreef en draaide ik zelf.
+
+**Keuzes**
+- De zones liggen achter elkaar in zee, met een vrije vaarroute. Trench en Abyss hebben ook een diep gebied, bereikbaar met een duikklok.
+- Reizen kan met de kaart (direct) of met de boot. Een boot is wel nodig om Coral Reef te ontgrendelen. Bootprijzen: 500 / 5.000 / 40.000 / 200.000.
+- De boot heeft 4 stoelen. Elke extra bemanningslid geeft iedereen 5% extra ervaring; solo geeft geen nadeel.
+- Boten varen door elkaar heen, zodat niemand een steiger kan blokkeren. Een lege boot verdwijnt na 60 seconden.
+- Vertrekt de schipper, dan neemt een passagier het stuur over.
+- Een server begint op een willekeurige nacht van de maancyclus, zodat ook korte sessies soms volle maan zien.
+
+**Wat stuk ging en is opgelost**
+- Witte onderdelen in de zon gloeiden te fel. De drempel voor gloed is verhoogd.
+- De aankondiging van je eigen zeldzame vis viel over je vangstkaart. Anderen zien hem, jij niet.
+- Knoppen in de wereld en werpen zaten op een controller op dezelfde toets. De wereldknoppen zitten nu op Y.
+
+**Getest**
+- 109 unittests geslaagd.
+- Alle vijf zones en beide diepe gebieden bezocht en er echt gevist. Regen, nacht, Giant Shadow en Glow Tide bekeken.
+- Multiplayertest met 3 echte clients (`tools/studio`, argument "coop"; gedraaid op de samengevoegde versie van fase 4): 32 vervalste verzoeken geweigerd, verzoekenstroom begrensd, twee spelers vissen tegelijk, zelfde event voor iedereen, aankondiging komt aan, boot met 3 man vaart, werpen vanaf de boot, passagier vertrekt met de lijn uit, reizen vanaf de boot, vertrek midden in een gevecht, save opnieuw te openen, nieuwe speler joint. 0 fouten.
+- Balans met de rekenbot (20 gemiddelde spelers): Coral Reef na 14 min, Kelp Forest 43 min, Midnight Trench 124 min, Crystal Abyss 236 min, beste hengel 245 min, 48 van 60 soorten na 10 uur.
