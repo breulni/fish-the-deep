@@ -20,8 +20,8 @@ function SoundToggle.start()
 		Text = LOOKS.all.text,
 		TextSize = 22,
 		Color = LOOKS.all.color,
-		Size = UDim2.fromOffset(88, 86),
-		Position = UDim2.fromOffset(292, 8),
+		Size = UDim2.fromOffset(92, 64),
+		Position = UDim2.fromOffset(252, 8),
 		Parent = root,
 	}, function()
 		local after = LOOKS[Sound.mode()].after
