@@ -91,6 +91,16 @@ Alles wordt uit code gebouwd, zodat het in git staat. Zee: y = 0, bodem y = -40,
 - Licht per zone: `src/shared/config/ambience/<ZoneId>.luau`:
   `{ surface = Look, deep = Look? }`, `Look = { ambient, outdoor, brightness, fogColor, fogDensity (0..1), haze (0..10), waterColor, waterTransparency, tint, saturation, contrast, bloom (0..2), darkness (0..1: hoeveel de zon genegeerd wordt) }`.
 
+## Geluid
+Audio API, alleen op de client. `client/world/Sound` is de enige deur: `play`, `playAt`, `plop`, `fish`, `mode`, `setMode` ("all", "noMusic", "off"). Het werk zit in `client/world/audio/`:
+- `Mixer`: bussen wereld en effecten (via galm), ambience, muziek, interface; daarna compressor, limiter en luidspreker. `setSpace` kiest de ruimte (open, bos, kloof, grot, hal, onder water), `duck` maakt plaats voor een gevecht of grote vangst. 3D-geluid heeft een eigen luisteraar met eigen groep, zodat de luisteraar van de engine het niet dubbel laat horen.
+- `Voices`: speelt af, hooguit 24 tegelijk. `shared/VoicePool` beslist wie moet wijken.
+- `Soundscape`: lagen, losse details, onweer en muziek. `shared/SoundScape` kiest ze per zone, tijd en weer. Regen 's nachts of op de Trench telt als storm.
+- `WorldSources`: steigers, kramen, duikklokken, aquarium en boten, gevonden via hun tag.
+- `FishingSound` en `InterfaceSound`: luisteren naar de Store. Formules voor molen, lijn en plons: `shared/FishingFeel`.
+
+Een geluid toevoegen: bestand in `shared/config/Sounds.files` met titel, uitgever en gemeten `level`, daarna een naam met de gewenste sterkte `loud` in `shots`, `layers` of `sources`. Alleen Roblox, ProSoundEffects en APMOfficial.
+
 ## Testen
 - `lune run tools/test [filter]` draait alle specs buiten Studio.
 - Studio: `lune run tools/serve <poort>` en dan de puller uit `tools/studio/sync.luau`.
