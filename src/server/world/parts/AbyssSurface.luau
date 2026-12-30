@@ -17,9 +17,9 @@ local ISLANDS = {
 	{ x = -132, z = 158, r = 38, h = 34, crack = 110, gape = 10 },
 	{ x = 152, z = 162, r = 42, h = 40, crack = 40, gape = 12 },
 	{ x = 214, z = -140, r = 34, h = 30 },
-	{ x = -84, z = 62, r = 13, h = 5 },
-	{ x = 88, z = -112, r = 15, h = 6 },
-	{ x = -76, z = -104, r = 11, h = 4 },
+	{ x = -84, z = 62, r = 15, h = 11 },
+	{ x = 88, z = -112, r = 17, h = 12 },
+	{ x = -76, z = -104, r = 13, h = 9 },
 }
 
 local AbyssSurface = {}
@@ -92,9 +92,9 @@ local function crystals(folder, center: Vector3)
 	put("Point", 130, -6, -246, 3, -0.1, 0.16, { scale = 2.4, stretch = 1.05, tone = "amethyst" })
 	put("Spray", 108, 8, -220, 4, 0.2, 0.2, { scale = 1.8, tone = "indigo" })
 	-- small growths where players pass
-	put("Low", -84, 1, 62, 0, 0, 0, { scale = 0.9, tone = "indigo" })
-	put("Spray", 88, 1, -112, 2, 0, 0.1, { scale = 0.9, tone = "amethyst" })
-	put("Low", -76, 0, -104, 3, 0, 0, { scale = 0.8, tone = "quartz" })
+	put("Low", -84, 5, 62, 0, 0, 0, { scale = 0.9, tone = "indigo" })
+	put("Spray", 88, 5, -112, 2, 0, 0.1, { scale = 0.9, tone = "amethyst" })
+	put("Low", -76, 4, -104, 3, 0, 0, { scale = 0.8, tone = "quartz" })
 	put("Druse", 136, 6, -44, 1, 0.1, 0.3, { scale = 1.1, tone = "amethyst" })
 	put("Low", 134, 3, 42, 4, 0, 0.3, { scale = 0.9, tone = "amethyst" })
 	put("Low", -188, 18, -108, 1, 0, 0, { scale = 1.4, tone = "amethyst" })
@@ -104,10 +104,10 @@ end
 local function lights(folder, center: Vector3)
 	for _, spot in
 		{
-			{ 180, 40, -22, rgb(150, 110, 235), 60, 2.4 },
-			{ -156, 40, 22, rgb(110, 130, 235), 60, 2.4 },
-			{ -96, 30, -200, rgb(150, 110, 235), 60, 2.4 },
-			{ 98, 32, -218, rgb(116, 126, 235), 60, 2.4 },
+			{ 180, 40, -22, rgb(150, 110, 235), 80, 3.4 },
+			{ -156, 40, 22, rgb(110, 130, 235), 80, 3.4 },
+			{ -96, 30, -200, rgb(150, 110, 235), 80, 3.4 },
+			{ 98, 32, -218, rgb(116, 126, 235), 80, 3.4 },
 			{ 88, 26, -4, rgb(210, 200, 226), 60, 0.6 },
 		}
 	do
@@ -117,14 +117,14 @@ end
 
 -- Curtains of upright rays along a winding line; neighbours differ in height and strength.
 local function aurora(folder, center: Vector3)
-	local green, violet = rgb(96, 214, 178), rgb(138, 92, 230)
+	local green, violet = rgb(70, 255, 130), rgb(176, 96, 230)
 	for index, curtain in
 		{
 			{
 				from = Vector3.new(-360, 150, -330),
 				to = Vector3.new(330, 190, -420),
 				tall = 170,
-				strength = 0.42,
+				strength = 1.25,
 			},
 			{
 				from = Vector3.new(-420, 170, 180),
@@ -160,8 +160,8 @@ local function aurora(folder, center: Vector3)
 				}),
 				fade = NumberSequence.new({
 					NumberSequenceKeypoint.new(0, 1),
-					NumberSequenceKeypoint.new(0.14, 1 - math.min(glow, 0.8)),
-					NumberSequenceKeypoint.new(0.45, 1 - math.min(glow, 0.8) * 0.45),
+					NumberSequenceKeypoint.new(0.14, 1 - math.min(glow, 0.92)),
+					NumberSequenceKeypoint.new(0.45, 1 - math.min(glow, 0.92) * 0.45),
 					NumberSequenceKeypoint.new(1, 1),
 				}),
 			})

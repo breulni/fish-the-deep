@@ -8,7 +8,7 @@ local rgb = Color3.fromRGB
 local SOFT = "rbxasset://textures/particles/smoke_main.dds" -- soft edges for light
 
 AbyssKit.GRANITE = rgb(82, 82, 94)
-AbyssKit.BRASS = rgb(142, 108, 62)
+AbyssKit.BRASS = rgb(164, 142, 102)
 AbyssKit.FLAME = rgb(255, 206, 150)
 
 -- glass is the clear outside, heart the coloured mineral that shows through it.
@@ -168,7 +168,7 @@ AbyssKit.stone = stone
 
 function AbyssKit.brass(folder, cframe: CFrame, size: Vector3, solid: boolean?): any
 	local part = stone(folder, cframe, size, AbyssKit.BRASS, Enum.Material.Metal)
-	part.Reflectance = 0.08
+	part.Reflectance = 0
 	part.CanCollide = solid == true
 	part.CanQuery = solid == true
 	return part

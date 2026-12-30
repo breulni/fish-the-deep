@@ -25,7 +25,8 @@ end
 
 local function shell(origin: Vector3)
 	local basalt = AbyssTerrain.slot(Enum.Material.Basalt, rgb(64, 58, 78))
-	local slate = AbyssTerrain.slot(Enum.Material.Slate, rgb(78, 70, 96))
+	local slate = AbyssTerrain.slot(Enum.Material.Slate, rgb(80, 72, 98))
+	local shade = AbyssTerrain.slot(Enum.Material.Slate, rgb(62, 56, 78))
 	local pale = AbyssTerrain.slot(Enum.Material.Limestone, rgb(94, 85, 110))
 	AbyssTerrain.write(origin, Vector3.new(-184, -92, -188), Vector3.new(184, 152, 180), function(x, y, z)
 		local edge = reach(x, z)
@@ -49,7 +50,8 @@ local function shell(origin: Vector3)
 			rock += 5 * math.max(math.cos((z - 20) / 58 * 2 * math.pi), 0) ^ 5 * smooth(0.5, 0.95, edge)
 		end
 		local band = math.sin((y + noise(x, 0, z, 60) * 14) / 6.5)
-		return rock, if band > 0.86 then pale elseif band > -0.2 then slate else basalt
+		return rock,
+			if y < 2 then basalt elseif band > 0.92 then pale elseif band > -0.2 then slate else shade
 	end)
 end
 
@@ -134,7 +136,7 @@ local function crown(folder, origin: Vector3)
 		AbyssKit.crystal(
 			folder,
 			if index % 2 == 1 then "Spray" else "Low",
-			CFrame.new(origin + Vector3.new(spot[1], 122, spot[2])) * CFrame.Angles(math.pi, index * 2, 0.1),
+			CFrame.new(origin + Vector3.new(spot[1], 111, spot[2])) * CFrame.Angles(math.pi, index * 2, 0.1),
 			{ scale = spot[3], tone = "moon", decor = true, glow = 0.3, clear = 0.4 }
 		)
 	end
@@ -150,7 +152,7 @@ local function crown(folder, origin: Vector3)
 	do
 		AbyssKit.shaft(
 			folder,
-			origin + Vector3.new(ray[1], 116, ray[2]),
+			origin + Vector3.new(ray[1], 106, ray[2]),
 			origin + Vector3.new(ray[3], 0, ray[4]),
 			ray[5],
 			moon,

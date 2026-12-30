@@ -74,7 +74,7 @@ function AbyssLeviathan.build(folder, origin: Vector3)
 			local image = AbyssKit.bone(folder, name, AbyssKit.reflect(frame, origin.Y), scale)
 			image.CastShadow = false
 			image.Material = Enum.Material.Neon -- no light reaches it down there
-			image.Color = Color3.fromRGB(104, 94, 100)
+			image.Color = Color3.fromRGB(84, 76, 84)
 		end
 	end)
 	-- the great crystal around the ribs
