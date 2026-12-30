@@ -2,6 +2,7 @@
 -- Never part of the game: tools/studio is only pushed into Studio for a test session.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local StudioTestService = game:GetService("StudioTestService")
 local channel = ReplicatedStorage:WaitForChild("TestChannel", 10)
 if not channel then
@@ -29,6 +30,7 @@ game:GetService("LogService").MessageOut:Connect(function(message, kind)
 end)
 
 local fishing = false
+local steering
 task.spawn(function()
 	bridge:Invoke("auto", true)
 	while true do
@@ -52,11 +54,32 @@ channel.OnClientInvoke = function(command, a, b)
 	elseif command == "steer" then
 		local humanoid = Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 		local seat = humanoid and humanoid.SeatPart
-		if seat and seat:IsA("VehicleSeat") then
-			seat.ThrottleFloat = a
-			seat.Throttle = a
+		-- The engine fills these from real keys every frame, so hold them the same way.
+		if steering then
+			steering:Disconnect()
+			steering = nil
+		end
+		if a ~= 0 and seat and seat:IsA("VehicleSeat") then
+			steering = RunService.PreSimulation:Connect(function()
+				seat.ThrottleFloat = a
+			end)
 		end
 		return seat ~= nil
+	elseif command == "flood" then
+		local limited, answered = 0, 0
+		for _ = 1, 80 do
+			task.spawn(function()
+				local _, message = Api.request("keep", { id = -1, keep = true })
+				answered += 1
+				if message == "Slow down a little." then
+					limited += 1
+				end
+			end)
+		end
+		repeat
+			task.wait(0.1)
+		until answered == 80
+		return limited
 	elseif command == "report" then
 		local state = ReplicatedStorage:FindFirstChild("WorldState")
 		return {

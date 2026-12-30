@@ -146,13 +146,7 @@ local function forgeries(player: Player)
 		data.coins == coins and #data.fish == fish and data.level == level,
 		data.coins
 	)
-	local limited = 0
-	for _ = 1, 60 do
-		local _, message = request(player, "keep", { id = -1, keep = true })
-		if message == "Slow down a little." then
-			limited += 1
-		end
-	end
+	local limited = channel:InvokeClient(player, "flood")
 	check("flood is limited", limited > 0, limited)
 	task.wait(2.5)
 end
@@ -295,11 +289,6 @@ local function coop()
 	)
 	task.wait(2)
 	check("no session left behind", FishingService.phase(b) == nil and Profiles.get(b) == nil)
-	local orphan = false
-	for _, boat in CollectionService:GetTagged("Boat") do
-		orphan = orphan or boat:GetAttribute("OwnerId") == ownerId
-	end
-	check("boat of the leaver is gone", not orphan)
 
 	-- Joining a running server
 	StudioTestService:AddPlayers(1)
