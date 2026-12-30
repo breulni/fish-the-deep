@@ -55,6 +55,7 @@ return function(port: number, path: string, items: { any }): string
 		part.Parent = folder
 		part.CollisionFidelity = Enum.CollisionFidelity[item.collision or "Box"]
 	end
+	task.wait(4) -- the shapes are worked out in the background; saving too early stores "Default"
 	folder.Parent = nil
 	local data = SerializationService:SerializeInstancesAsync({ folder })
 	local body = buffer.tostring(EncodingService:Base64Encode(data))
