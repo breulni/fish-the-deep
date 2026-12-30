@@ -8,6 +8,7 @@ local Server = script.Parent.Parent
 local Shared = game:GetService("ReplicatedStorage").Shared
 local BoatModels = require(Shared.models.BoatModels)
 local Boats = require(Server.logic.Boats)
+local Bus = require(Server.Bus)
 local Net = require(Server.Net)
 local Profiles = require(Server.Profiles)
 local Router = require(Server.Router)
@@ -215,6 +216,39 @@ local function build(player: Player, boatId: string, skin: string?, at: CFrame)
 	live[entry.boat] = entry
 	model.Parent = folder
 	return entry
+end
+
+local function painted(model: Model): { any }
+	local parts = {}
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") or part:IsA("Light") then
+			table.insert(parts, part)
+		end
+	end
+	return parts
+end
+
+-- A new skin shows at once on a boat that is already sailing. The same boat is always built in the same order, so
+-- the parts of a freshly painted one match the parts in the water.
+local function repaint(player: Player)
+	local boat = fleet.boats[player.UserId]
+	local entry, data = boat and live[boat], Profiles.get(player)
+	if not entry or not data then
+		return
+	end
+	local _, skin = Boats.choose(data)
+	local fresh = BoatModels.build(entry.boat.id, skin)
+	local paint = painted(fresh)
+	for index, part in painted(entry.model) do
+		local from = paint[index]
+		if from and from.ClassName == part.ClassName then
+			part.Color = from.Color
+			if part:IsA("BasePart") then
+				part.Material = from.Material
+			end
+		end
+	end
+	fresh:Destroy()
 end
 
 -- The payload is ignored on purpose: which boat, which paint and where all follow from the save and the world.
@@ -426,6 +460,11 @@ function BoatService.start()
 	PhysicsService:CollisionGroupSetCollidable(GROUP, GROUP, false)
 	Router.on("spawnBoat", BoatService.call)
 	Router.on("leaveBoat", BoatService.leave)
+	Bus.on("skin", function(player, info)
+		if info.kind == "boat" then
+			repaint(player)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		Boats.forget(fleet, player.UserId)
 	end)
