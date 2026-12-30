@@ -100,7 +100,7 @@ function WorldKit.sign(text: string, cframe: CFrame, size: Vector3, color: Color
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = 40
+		gui.PixelsPerStud = math.clamp(120 / size.Y, 10, 40) -- scaled text stops at 100 pixels
 		gui.LightInfluence = 0.3
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1

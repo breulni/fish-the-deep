@@ -78,7 +78,7 @@ function Controls.start()
 		Enum.KeyCode.ButtonR2,
 	}, reelContext)
 	castAction.Pressed:Connect(function()
-		if not UserInputService:GetFocusedTextBox() then
+		if not UserInputService:GetFocusedTextBox() and not Store.get("screen") then
 			Fishing.primary()
 		end
 	end)
