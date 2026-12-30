@@ -14,7 +14,7 @@ local Species = require(Shared.config.Species)
 
 local AquariumView = {}
 
-local RANGE = 120
+local RANGE = 70 -- a full tank is about 650 parts
 local MAX_FISH = 24
 local MOVES_PER_FRAME = 72
 local REFRESH = 0.25
