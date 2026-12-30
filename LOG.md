@@ -73,3 +73,31 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Alle vijf zones en beide diepe gebieden bezocht en er echt gevist. Regen, nacht, Giant Shadow en Glow Tide bekeken.
 - Multiplayertest met 3 echte clients (`tools/studio`, argument "coop"; gedraaid op de samengevoegde versie van fase 4): 32 vervalste verzoeken geweigerd, verzoekenstroom begrensd, twee spelers vissen tegelijk, zelfde event voor iedereen, aankondiging komt aan, boot met 3 man vaart, werpen vanaf de boot, passagier vertrekt met de lijn uit, reizen vanaf de boot, vertrek midden in een gevecht, save opnieuw te openen, nieuwe speler joint. 0 fouten.
 - Balans met de rekenbot (20 gemiddelde spelers): Coral Reef na 14 min, Kelp Forest 43 min, Midnight Trench 124 min, Crystal Abyss 236 min, beste hengel 245 min, 48 van 60 soorten na 10 uur.
+
+### Fase 4: aquarium, dagelijkse terugkeer en afwerking (30 december 2026)
+**Subagents.** Aquarium (Sonnet, gestart in fase 2), Robux-winkel (Opus, effort high), quests, dagbeloning en toernooi (Opus) met de schermen (Sonnet). Twee reviewagents (Opus) lazen server en client na op fouten en vervalsing. De multiplayertest, de cheattest en de automatische eerste sessie schreef en draaide ik zelf.
+
+**Keuzes**
+- Het aquarium is een aparte zaal met een tank per speler. Anderen kunnen binnenlopen en zien de eigenaar en de zeldzaamste vis. Een geplaatste vis kun je niet verkopen.
+- Alles uit de Robux-winkel is ook met munten te krijgen, alleen trager: 2x verkoop 750.000, VIP 500.000, Grand Aquarium 250.000, skins vanaf 15.000.
+- Lucky Bait verbetert kansen en telt daarom als betaald willekeurig item. De winkel toont de kansen en het item verdwijnt voor spelers bij wie Roblox dat niet toestaat.
+- Alle product-ID's staan op 0. Zolang dat zo is, kan niemand ze met Robux kopen.
+- Een tweede aankoop van iets eenmaligs wordt omgezet in aas, zodat niemand voor niets betaalt.
+
+**Wat stuk ging en is opgelost**
+- Een nieuwe bootkleur was pas te zien na opnieuw uitvaren. De boot wordt nu meteen overgeschilderd.
+- Na reizen keek de camera soms naar een muur. Hij draait nu naar het water.
+- Quests werden op een klein scherm afgekapt. De tekst wordt nu kleiner tot hij past.
+- De gloed in de diepe zones was te fel.
+
+**Getest**
+- 131 unittests geslaagd, 0 mislukt.
+- Testaankopen in Studio (via dezelfde verwerking als een echte aankoop): 2x verkoop, VIP, Grand Aquarium, hengel- en bootskin. Lucky Bait geweigerd bij een speler met beperking.
+- Automatische eerste sessie van 14 minuten: eerste vis na 0,1 min, verkoop 0,6, Coral Rod 1,1, boot 1,5, Tidecaller 3,7, Coral Reef 7,3, eindniveau 12, 116 vissen. Geen fouten.
+- Cheattest met 3 clients: 32 vervalste verzoeken geweigerd (vangst, zeldzaamheid, mutatie, gewicht, verkoop, quests, toernooi, aankopen).
+- iPhone 7-simulator: winkel, premium, aquarium, boek, quests, kaart, dagbeloning, toernooi, markt en HUD passen op het scherm.
+- 60 beelden per seconde op de test-pc in alle zones. Niet gemeten op een echte telefoon.
+
+**Open**
+- De eigenaar vroeg om graphics en geluid die serieus ogen, niet als een kindergame. De graphics-ronde van deze fase is daarmee een eerste versie. De volledige vernieuwing gebeurt in fase 5 volgens `docs/STYLE.md`.
+- Echte aankopen, PolicyService en DataStore zijn pas te testen na publicatie.
