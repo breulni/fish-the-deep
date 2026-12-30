@@ -1,0 +1,4 @@
+# Logboek
+
+## 30 december 2026
+Project opgezet door Muse op basis van het grondige marktonderzoek van 29 december 2026, waar Fish the Deep nummer 4 was: verzamel-simulator met diepere wateren, bestiary en zeldzame zeemonsters. Vierde game naast Grow a Moon Farm, dat af is en op publicatie wacht tot het account op 1 januari 2027 twee dagen oud is, Last Train Through the Fog, dat bijna klaar is, en Tiny Heroes, Big Waves, dat als derde game start. De eigenaar wil in verschillende genres iets uitbrengen en gaat hard tijdens de dubbele-usage-periode tot 4 januari 2027. Onderscheid tegenover bestaande visgames: lichtgevende diepzee, duikplatforms, co-op boot en aquarium, geen kopie van Fisch. Eigen repo en eigen Studio-place, sprintmodus met subagents, fase-branches, alles zelf getest omdat de eigenaar niet voor zijn pc zit. Publiceren doet de eigenaar zelf.
