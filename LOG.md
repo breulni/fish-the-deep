@@ -73,3 +73,18 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Alle vijf zones en beide diepe gebieden bezocht en er echt gevist. Regen, nacht, Giant Shadow en Glow Tide bekeken.
 - Multiplayertest met 3 echte clients (`tools/studio`, argument "coop"; gedraaid op de samengevoegde versie van fase 4): 32 vervalste verzoeken geweigerd, verzoekenstroom begrensd, twee spelers vissen tegelijk, zelfde event voor iedereen, aankondiging komt aan, boot met 3 man vaart, werpen vanaf de boot, passagier vertrekt met de lijn uit, reizen vanaf de boot, vertrek midden in een gevecht, save opnieuw te openen, nieuwe speler joint. 0 fouten.
 - Balans met de rekenbot (20 gemiddelde spelers): Coral Reef na 14 min, Kelp Forest 43 min, Midnight Trench 124 min, Crystal Abyss 236 min, beste hengel 245 min, 48 van 60 soorten na 10 uur.
+
+
+### Geluid opnieuw ontworpen (30 december 2026, branch art/sound)
+**Keuzes**
+- 112 opnames, alleen van ProSoundEffects, APMOfficial en Roblox. Gekozen op titel, beschrijving, duur en gemeten golfvorm: niemand heeft ze beluisterd.
+- De sterkte van elke opname is gemeten met GetWaveformAsync. De config zegt hoe hard een geluid moet klinken, de versterking volgt daaruit.
+- Het spel kent geen storm. Regen 's nachts, of regen op de Trench, klinkt als storm met onweer.
+- Muziek speelt een stuk en zwijgt dan 50 tot 120 seconden. Bij het vallen van de nacht loopt het stuk uit; reizen breekt het af.
+- De vangstmotieven komen allemaal uit een catalogus (Juice Music van APM): strijkers, harp en piano.
+- Rimpels rond de dobber komen steeds sneller. Dat is sfeer: de client weet niet wanneer de beet komt.
+
+**Getest**
+- Unittests voor lagen, weer, muziek, limiet en visgeluiden (`tests/Sound_Test.luau`).
+- In Edit, zonder playtest: alle 112 id's laden, met de juiste uitgever en duur. Mix gemeten met AudioAnalyzer: alle zones, dag, nacht en regen; met alles tegelijk blijft de piek op -1 dB.
+- Nog niet getest: een echte speelronde, telefoon, en het oor.
