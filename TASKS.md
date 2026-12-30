@@ -13,13 +13,13 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] [model: sonnet, effort: medium] Zelftest fase 1: nieuwe speler vangt binnen 30 seconden een eerste vis, verkoopt binnen 2 minuten en koopt binnen 5 minuten een upgrade. Muis en touch, geen errors. Commit, push fase-branch, merge naar main na geslaagde tests, LOG.md.
 
 ## Fase 2: verzamelen, zeldzaamheid en mutaties
-- [ ] [model: sonnet, effort: medium] [parallel] Datatabel met 60 originele soorten, 12 per zone, met zeldzaamheid, gewichtbereik, waarde en lage poly modelrichting. Namen in het Engels, geen bestaande franchise of kopie van een andere visgame.
-- [ ] [model: opus, effort: high] Zeldzaamheid, mutaties en records op de server: kansentabellen per zone, Albino, Golden, Crystal en Abyssal mutaties, beste gewicht per soort, zichtbare kansen voor de speler.
-- [ ] [model: opusplan, effort: medium] Verzamelboek: per zone silhouetten en gevonden soorten, mutaties, records, voortgang en beloning voor een volledige zone-pagina.
-- [ ] [model: sonnet, effort: medium] [parallel] Hengels, aas en rugzakken als shop met munten: vijf hengels uit GAME.md, geluksaas met zichtbaar effect en gratis verkrijgbaarheid, server valideert aankopen.
-- [ ] [model: opus, effort: high] Opslag met DataStore en sessie-locking: munten, niveau, uitrusting, inventaris, verzamelboek, quests en statistieken. Nooit opslaan zonder lock.
-- [ ] [model: opusplan, effort: medium] Quests die de eerste sessies sturen en daarna de jacht op ontbrekende soorten, met beloningen en server-side voortgang.
-- [ ] [model: sonnet, effort: medium] Zelftest fase 2: boek vult zichtbaar, mutatie en record werken, opslag blijft na herstart, vervalste vangst en aankoop worden geweigerd. Commit, push, merge na geslaagde tests, LOG.md.
+- [x] [model: sonnet, effort: medium] [parallel] Datatabel met 60 originele soorten, 12 per zone, met zeldzaamheid, gewichtbereik, waarde en lage poly modelrichting. Namen in het Engels, geen bestaande franchise of kopie van een andere visgame.
+- [x] [model: opus, effort: high] Zeldzaamheid, mutaties en records op de server: kansentabellen per zone, Albino, Golden, Crystal en Abyssal mutaties, beste gewicht per soort, zichtbare kansen voor de speler.
+- [x] [model: opusplan, effort: medium] Verzamelboek: per zone silhouetten en gevonden soorten, mutaties, records, voortgang en beloning voor een volledige zone-pagina.
+- [x] [model: sonnet, effort: medium] [parallel] Hengels, aas en rugzakken als shop met munten: vijf hengels uit GAME.md, geluksaas met zichtbaar effect en gratis verkrijgbaarheid, server valideert aankopen.
+- [x] [model: opus, effort: high] Opslag met DataStore en sessie-locking: munten, niveau, uitrusting, inventaris, verzamelboek, quests en statistieken. Nooit opslaan zonder lock.
+- [x] [model: opusplan, effort: medium] Quests die de eerste sessies sturen en daarna de jacht op ontbrekende soorten, met beloningen en server-side voortgang.
+- [x] [model: sonnet, effort: medium] Zelftest fase 2: boek vult zichtbaar, mutatie en record werken, opslag blijft na herstart, vervalste vangst en aankoop worden geweigerd. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 3: diepere zones, boten en samen spelen
 - [ ] [model: sonnet, effort: medium] [parallel] Bouw Coral Reef en Kelp Forest in Studio: eigen kleuren, licht, vangplekken en herkenbare silhouetten op screenshots.

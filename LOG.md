@@ -30,3 +30,24 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 - Playtest als nieuwe speler (automatisch gespeeld door dezelfde clientcode): eerste vis na 5 s, eerste verkoop na 17 s, Coral Rod na 66 s. Een mens is trager; de rekenbot met een gemiddelde speler komt op 0,4, 1,4 en 1,5 minuten.
 - Muis: werpen, verkopen en sluiten met echte klikken. Touch: hetzelfde plus ingedrukt houden in de simulator van een iPhone 7 (667 x 375).
 - Output schoon, op de verwachte ProfileStore-melding na: in een niet-gepubliceerde place bestaat geen DataStore.
+
+### Fase 2: verzamelen, zeldzaamheid en mutaties (30 december 2026)
+**Subagents.** Verzamelboek (Sonnet), winkel en kaart (Sonnet), quests/dagelijks/toernooi op de server (Opus), de schermen daarvoor (Sonnet), aquarium (Sonnet). Het aquarium zit al in deze fase, omdat het scherm ervan in dezelfde branch zat en anders een fout gaf.
+
+**Keuzes**
+- 60 soorten, 12 per zone: 3 common, 3 uncommon, 2 rare, 2 epic, 1 legendary, 1 secret. Sommige bijten alleen 's nachts, in de regen of bij volle maan.
+- GAME.md geeft Albino en Golden samen 1 op 200. Verdeeld als 60/40.
+- Zelf gekozen prijzen: rugzakken 150 / 900 / 5.000 / 25.000, Shrimp 120 voor 10, Lucky Bait 1.500 voor 5. Radiant Bait is sterker dan Lucky Bait en alleen gratis te verdienen.
+- Hengels veranderen de kansen nooit, alleen beetsnelheid, balk en maximaal gewicht. Dat staat ook zo in de winkel.
+- 26 verhaalquests en 3 jachtquests. Een jachtquest kun je om de 5 minuten ruilen, zodat een zeldzame soort of volle maan nooit een plek dagen blokkeert.
+- Een nieuwe soort geeft 3x ervaring. Een volle pagina geeft de beloning uit GAME.md plus 5 Radiant Bait en een titel.
+
+**Wat stuk ging en is opgelost**
+- Een afgeronde dagquest die je niet voor middernacht (UTC) ophaalde was verloren. Die wordt nu alsnog uitbetaald.
+- Een mislukte toernooiscore werd na de weekwissel nooit meer verstuurd. Nu wel, bij de volgende keer inloggen.
+- Verkopen met een NaN als vis-id gaf een fout op de server. Gevonden door een unittest.
+
+**Getest**
+- 86 unittests geslaagd.
+- Playtest: quests ophalen, verkopen, hengel kopen, dagbeloning (tweede keer geweigerd), quest ruilen (tweede keer geweigerd), boek met mutaties en records. Geen fouten.
+- Opslag na vertrek en opnieuw openen: zie de multiplayertest bij fase 3. Een niet-gepubliceerde place heeft geen DataStore; ProfileStore bewaart daar in het geheugen via dezelfde code. Echt opslaan over herstarts heen moet de eigenaar controleren na publicatie.
