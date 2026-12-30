@@ -120,7 +120,12 @@ function Props.villager(parent: Instance, cframe: CFrame, shirt: Color3, hat: Co
 	end
 	add(0, 3.1, 0, Vector3.new(2.2, 2.3, 1.3), shirt)
 	add(0, 5.15, 0, Vector3.new(2.2, 2.2, 2.2), skin, { Shape = Enum.PartType.Ball })
-	add(0, 4.75, -1.05, Vector3.new(0.9, 0.18, 0.12), Color3.fromRGB(150, 70, 60))
+	local lip = Color3.fromRGB(150, 70, 60)
+	add(0, 4.62, -1.03, Vector3.new(0.6, 0.16, 0.12), lip)
+	for _, side in { -1, 1 } do
+		local corner = add(side * 0.4, 4.72, -0.99, Vector3.new(0.34, 0.16, 0.12), lip)
+		corner.CFrame *= CFrame.Angles(0, 0, side * math.rad(38))
+	end
 	Props.pole(parent, cframe * CFrame.new(0, 6.15, 0), 0.25, 3.2, hat)
 	Props.pole(parent, cframe * CFrame.new(0, 6.65, 0), 0.9, 1.9, hat)
 end

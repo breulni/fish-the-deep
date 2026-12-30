@@ -41,6 +41,11 @@ function Format.percent(value: number): string
 	return (string.gsub(text, "%.$", "")) .. "%"
 end
 
+-- "Opal Titan" -> "an Opal Titan"
+function Format.article(name: string): string
+	return (if string.find(name, "^[AEIOUaeiou]") then "an " else "a ") .. name
+end
+
 -- 95 -> "1:35"
 function Format.time(seconds: number): string
 	seconds = math.max(0, math.ceil(seconds))

@@ -35,7 +35,7 @@ local function roll(): number
 	return random:NextNumber()
 end
 
-local sky = Sky.new(workspace:GetServerTimeNow())
+local sky = Sky.new(workspace:GetServerTimeNow(), random:NextInteger(0, Events.FULL_MOON_EVERY - 1))
 
 -- Only players who may fish in their zone count, so an event never lands where nobody can use it.
 local function zoneCounts(): { [string]: number }

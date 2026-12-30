@@ -11,9 +11,10 @@ local HOME_ZONE = "SunnyShallows"
 
 export type Overrides = { night: boolean?, rain: boolean?, event: string? }
 
-function Sky.new(now: number)
+-- firstCycle: which night of the full moon cycle a server starts on, so short sessions also see one.
+function Sky.new(now: number, firstCycle: number?)
 	return {
-		origin = now - START_PHASE,
+		origin = now - START_PHASE - (firstCycle or 0) * Events.DAY_SECONDS,
 		rainBlock = 0,
 		raining = false,
 		event = nil :: { id: string, zone: string, endsAt: number }?,
