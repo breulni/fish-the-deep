@@ -34,6 +34,9 @@ local SPECIES_VIEWS = {
 	PrismShrimp = { -105, -8 },
 	LampSnail = { -125, -8 },
 	SandSkipper = { -125, -12 },
+	-- curled up, so seen from above
+	RainRibbon = { -125, -48 },
+	GlassEel = { -125, -48 },
 }
 
 -- Rotation from the fish to the camera that pictures it.

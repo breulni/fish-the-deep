@@ -4,7 +4,7 @@ De server beslist alles. De client stuurt intenties en tekent wat de server vert
 
 ```
 src/shared/config     cijfers: Rarity, Zones, Species, Mutations, Gear, Events, Skins, Products, ambience/<Zone>
-src/shared/models     FishModels, RodModels, BoatModels: low poly modellen uit parts, gebouwd in code
+src/shared/models     FishModels (meshes uit src/shared/assets/Fish.rbxm, mutaties in fish/Mutate), RodModels, BoatModels
 src/shared            FishMath (kansen, waarde), ReelSim (gevecht), Levels, Format, WorldState
 src/server/logic      pure spelregels op gewone tabellen, zonder Roblox-services; hier horen de unittests bij
 src/server/services   een bestand per systeem met start(); Main.server start ze allemaal vanzelf

@@ -110,7 +110,7 @@ function MUTATIONS.Abyssal(model: Model, body: MeshPart, size: number, picture: 
 		local rim = layer(model, body, "Rim", 1.05)
 		rim.Material = Enum.Material.Neon
 		rim.Color = rgb(150, 60, 255)
-		rim.Transparency = 0.82
+		rim.Transparency = 0.94
 	else
 		glow(body, 45, rgb(130, 40, 255), rgb(30, 18, 48))
 		light(body, rgb(140, 60, 255), 1.3, size * 1.6 + 3)
