@@ -197,6 +197,7 @@ local function retract(view: any)
 	local line = view.line
 	if line and line.phase ~= "retract" then
 		line.from = (line.bobber.PrimaryPart :: BasePart).Position
+		Sound.playAt("reelIn", line.from)
 		setPhase(line, "retract")
 	end
 end
@@ -253,11 +254,12 @@ local function land(player: Player, view: any, info: any)
 		from = from,
 		t = 0,
 		lift = 4.5 + longest * 0.35,
+		size = longest / MAX_FISH,
 		special = rarity.rank >= 4,
 		color = rarity.color,
 	}
 	Effects.splash(from, 1.4)
-	Sound.playAt("splashBig", from)
+	Sound.fish("burst", from, longest / MAX_FISH)
 end
 
 -- Yaw and pitch of the rod in the world, whatever the arm is doing.
@@ -300,7 +302,8 @@ local function updateLine(view: any, dt: number, visible: boolean)
 		else
 			if not line.from then
 				line.from = tip.WorldPosition
-				Sound.playAt("cast", tip.WorldPosition)
+				Sound.playAt("swish", tip.WorldPosition)
+				Sound.playAt("whirr", tip.WorldPosition)
 			end
 			local p = math.min((t - BACKSWING - SWING) / FLIGHT, 1)
 			local height = 4 + (target - line.from).Magnitude * 0.12
@@ -309,7 +312,7 @@ local function updateLine(view: any, dt: number, visible: boolean)
 			if p >= 1 then
 				setPhase(line, "waiting")
 				Effects.splash(target, 0.8)
-				Sound.playAt("splash", target)
+				Sound.plop(target, line.from)
 			end
 		end
 	elseif line.phase == "waiting" then
@@ -330,7 +333,7 @@ local function updateLine(view: any, dt: number, visible: boolean)
 			line.splashIn = 0.45 + math.random() * 0.35
 			if visible then
 				Effects.splash(Vector3.new(position.X, target.Y, position.Z), 0.55)
-				Sound.playAt("splash", position, 1.3)
+				Sound.playAt(if math.random() < 0.3 then "bodyRoll" else "fightSplash", position)
 			end
 		end
 	else -- retract
@@ -374,6 +377,10 @@ local function updateFish(player: Player, view: any, dt: number)
 		fish.rested = true
 		rest(view)
 	end
+	if p >= 1 and not fish.slapped then
+		fish.slapped = true
+		Sound.fish("tail", position, fish.size)
+	end
 	if p >= 1 and fish.special and not fish.shone then
 		fish.shone = true
 		Effects.beam(root.Position - Vector3.new(0, 3, 0), fish.color, hold)
@@ -405,6 +412,7 @@ local function onCast(message: any)
 			if line.phase == "casting" then
 				Effects.splash(line.target, 0.8)
 			end
+			Sound.playAt("gulp", line.target)
 			setPhase(line, "reel")
 		end
 	elseif phase == "caught" then

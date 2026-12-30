@@ -9,6 +9,7 @@ local Store = require(script.Parent.Parent.Store)
 
 local DailyScreen = {}
 
+local ACCENT = Kit.accents.brass
 local CATCHES_FIRST = 3
 local CALM_SECONDS = 3 -- lets the catch card have its moment
 
@@ -48,61 +49,66 @@ function DailyScreen.start()
 		Store.set("screen", nil)
 	end
 	Kit.backdrop({ Parent = root }).Activated:Connect(close)
-	local content, panel = Kit.panel(root, "Daily", Vector2.new(1000, 490), close)
+	local content, panel = Kit.panel(root, "Daily gift", Vector2.new(1000, 490), close, ACCENT)
 
 	local cards = {}
 	for day = 1, 7 do
-		local frame = Kit.make("Frame", {
-			BackgroundColor3 = Kit.colors.paperDark,
+		local frame = Kit.card({
 			Position = UDim2.fromOffset((day - 1) * 137 + 2, 12),
 			Size = UDim2.fromOffset(130, 270),
 			Parent = content,
-		}, { Kit.corner(16) })
-		local stroke = Kit.stroke()
-		stroke.Parent = frame
+		})
+		local glow = Kit.glow({
+			Position = UDim2.new(0.5, 0, 0, 86),
+			Size = UDim2.new(1, 0, 0, 150),
+			Parent = frame,
+		}, ACCENT, 0.4)
 		Kit.title({
-			Text = "Day " .. day,
+			Text = "DAY " .. day,
 			TextSize = 26,
 			Position = UDim2.fromOffset(0, 8),
 			Size = UDim2.new(1, 0, 0, 32),
 			Parent = frame,
 		})
-		local coinSize = if day == 7 then 72 else 58
-		Kit.make("Frame", {
-			BackgroundColor3 = Kit.colors.gold,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, 86),
-			Size = UDim2.fromOffset(coinSize, coinSize),
-			Parent = frame,
-		}, { Kit.corner(36), Kit.stroke(Color3.fromRGB(150, 95, 10), 5) })
-		local coins = Kit.title({
+		-- The last day is the chest, the other days are coins.
+		local picture = Kit.icon(frame, if day == 7 then "daily" else "coin", 58, Kit.colors.gold)
+		picture.AnchorPoint, picture.Position = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0, 86)
+		local coins = Kit.label({
 			Text = "",
+			FontFace = Kit.fontStrong,
 			TextSize = 26,
 			TextColor3 = Kit.colors.gold,
-			Position = UDim2.fromOffset(0, 128),
+			Position = UDim2.fromOffset(0, 126),
 			Size = UDim2.new(1, 0, 0, 32),
 			Parent = frame,
 		})
 		local bait = Kit.label({
 			Text = "",
-			TextSize = 20,
-			Position = UDim2.fromOffset(6, 164),
-			Size = UDim2.new(1, -12, 0, 68),
+			Position = UDim2.fromOffset(4, 160),
+			Size = UDim2.new(1, -8, 0, 72),
 			Parent = frame,
 		})
-		local status = Kit.title({
+		Kit.fit(bait, 20)
+		local status = Kit.label({
 			Text = "",
-			TextSize = 22,
+			FontFace = Kit.fontStrong,
 			Position = UDim2.fromOffset(0, 234),
 			Size = UDim2.new(1, 0, 0, 30),
 			Parent = frame,
 		})
-		cards[day] = { frame = frame, stroke = stroke, coins = coins, bait = bait, status = status }
+		cards[day] = {
+			frame = frame,
+			stroke = frame:FindFirstChildOfClass("UIStroke"),
+			glow = glow,
+			picture = picture,
+			coins = coins,
+			bait = bait,
+			status = status,
+		}
 	end
 
 	local note = Kit.label({
 		Text = "",
-		TextSize = 24,
 		TextColor3 = Kit.colors.soft,
 		Position = UDim2.fromOffset(0, 292),
 		Size = UDim2.new(1, 0, 0, 30),
@@ -111,11 +117,12 @@ function DailyScreen.start()
 	local claim
 	claim = Kit.button({
 		Text = "Claim",
-		TextSize = 34,
-		Color = Kit.colors.green,
+		TextSize = 26,
+		Kind = "primary",
+		Accent = ACCENT,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 312 + 10),
-		Size = UDim2.fromOffset(360, 88),
+		Position = UDim2.new(0.5, 0, 0, 324),
+		Size = UDim2.fromOffset(360, Kit.tall(66)),
 		Parent = content,
 	}, function()
 		local profile = Store.get("profile")
@@ -154,21 +161,18 @@ function DailyScreen.start()
 			end
 			card.bait.Text = table.concat(lines, "\n")
 			card.status.Text = if taken then "Claimed" elseif today then "Today" else ""
-			card.status.TextColor3 = if taken then Kit.colors.green else Kit.colors.gold
-			card.frame.BackgroundColor3 = if today
-				then Color3.fromRGB(46, 108, 180)
-				elseif day == 7 then Color3.fromRGB(92, 62, 150)
-				else Kit.colors.paperDark
-			card.frame.BackgroundTransparency = if taken and not today then 0.45 else 0
-			card.stroke.Color = if today then Kit.colors.gold else Kit.colors.ink
-			card.stroke.Thickness = if today then 6 else 3
+			card.status.TextColor3 = if taken then Kit.colors.soft else ACCENT
+			-- Days behind you sink into the glass, today stands in the light.
+			local gone = taken and not today
+			card.frame.BackgroundTransparency = if gone then 0.8 elseif today then 0.2 else 0.45
+			card.glow.Visible = today
+			card.stroke.Color = if today then ACCENT else Kit.colors.white
+			card.stroke.Transparency = if today then 0.1 else 0.88
+			card.coins.TextColor3 = if gone then Kit.colors.faint else Kit.colors.gold
+			card.bait.TextColor3 = if gone then Kit.colors.faint else Kit.colors.white
+			Kit.tintIcon(card.picture, card.coins.TextColor3)
 		end
-		Kit.setButton(
-			claim,
-			if canClaim then "Claim" else "Claimed",
-			if canClaim then Kit.colors.green else Kit.colors.gray,
-			canClaim
-		)
+		Kit.setButton(claim, if canClaim then "Claim" else "Claimed", nil, canClaim)
 		countdown()
 	end
 

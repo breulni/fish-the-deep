@@ -24,14 +24,19 @@ function Detail.build(content: Instance, data: any, speciesId: string, onBack: (
 		rarity.color
 
 	local picture = Parts.card(content, UDim2.fromOffset(0, 96), UDim2.fromOffset(400, 380))
-	local stroke = picture:FindFirstChild("UIStroke") :: UIStroke
-	stroke.Color = if entry then rarity.color else Kit.colors.ink
-	stroke.Thickness = 4
-	FishIcon.new(
-		{ Position = UDim2.fromOffset(10, 10), Size = UDim2.new(1, -20, 1, -20), Parent = picture },
-		speciesId,
-		{ silhouette = entry == nil, spin = entry ~= nil }
-	)
+	picture.BackgroundColor3, picture.BackgroundTransparency = Kit.colors.ink, 0.25
+	picture.ClipsDescendants = true
+	if entry then
+		local stroke = picture:FindFirstChildOfClass("UIStroke") :: UIStroke
+		stroke.Color, stroke.Transparency = rarity.color, 0.5
+		Kit.glow({ Size = UDim2.fromScale(1.2, 1.1), Parent = picture }, rarity.color, 0.34)
+	end
+	FishIcon.new({
+		Position = UDim2.fromOffset(10, 10),
+		Size = UDim2.new(1, -20, 1, -20),
+		ZIndex = 2,
+		Parent = picture,
+	}, speciesId, { silhouette = entry == nil, spin = entry ~= nil })
 
 	local description = if entry then def.text else "Catch this fish to learn more about it."
 	local y = 96
@@ -57,7 +62,7 @@ function Detail.build(content: Instance, data: any, speciesId: string, onBack: (
 	line(`Sells for {Format.commas(low)} to {Format.commas(high)} coins`, 30)
 
 	y += 6
-	line("Mutations", 30, Kit.colors.glow)
+	line("Mutations", 30, Kit.accents.sea)
 	local found = if entry and type(entry.m) == "table" then entry.m else {}
 	for _, mutationId in Mutations.ORDER do
 		local mutation = Mutations.defs[mutationId]
@@ -70,10 +75,10 @@ function Detail.build(content: Instance, data: any, speciesId: string, onBack: (
 			Size = UDim2.fromOffset(16, 16),
 			BackgroundColor3 = if found[mutationId] then mutation.color else Kit.colors.ink,
 			Parent = content,
-		}, { Kit.corner(8), Kit.stroke(Kit.colors.gray, 2) })
+		}, { Kit.corner(8), Kit.stroke(nil, 0.6) })
 		Parts.text(content, `{mutation.name}  {mutation.multiplier}x value`, X + 28, y, 320, 32)
 		Parts.text(content, state, X + 360, y, 220, 32).TextColor3 = if found[mutationId]
-			then Kit.colors.green
+			then Kit.colors.good
 			else Kit.colors.soft
 		y += 32
 	end

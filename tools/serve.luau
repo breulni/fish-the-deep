@@ -96,6 +96,11 @@ net.serve(port, function(request)
 		fs.writeFile(path, unbase64(request.body))
 		return { status = 200, body = "saved " .. path }
 	end
+	-- the workshop of the boats and rods, see tools/studio/gear/save.luau
+	local gear = string.match(request.path, "^/gear/(%w+)$")
+	if gear and fs.isFile(`tools/studio/gear/{gear}.luau`) then
+		return { status = 200, body = fs.readFile(`tools/studio/gear/{gear}.luau`) }
+	end
 	if request.path == "/preview" then
 		return { status = 200, body = fs.readFile("tools/studio/preview.luau") }
 	end

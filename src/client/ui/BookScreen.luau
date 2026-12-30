@@ -19,6 +19,8 @@ local Titles = require(book.Titles)
 
 local BookScreen = {}
 
+local ACCENT = Kit.accents.sea
+
 local root: Frame, gui: ScreenGui
 local window: Frame? -- backdrop and panel while the book is open
 local content: Frame, totalLabel: TextLabel
@@ -85,12 +87,8 @@ local function tabs(data: any)
 		local selected = id == zoneId
 		local button = Kit.button({
 			Name = id,
-			Text = `{Zones.defs[id].name}\n{found}/{total}{if open then "" else " 🔒"}`,
-			TextSize = 20,
-			Color = if selected
-				then Kit.colors.blue
-				elseif open then Kit.colors.paperDark
-				else Kit.colors.gray,
+			Text = "",
+			Kind = "quiet",
 			Size = UDim2.fromOffset(193, 86),
 			Position = UDim2.fromOffset((i - 1) * 201.75, 0),
 			Parent = content,
@@ -100,12 +98,28 @@ local function tabs(data: any)
 				render()
 			end
 		end)
-		if selected then
-			local border = button:FindFirstChild("UIStroke") :: UIStroke
-			border.Color = Kit.colors.glow
-			border.Thickness = 5
+		Kit.selectTab(button, selected, ACCENT)
+		Kit.title({
+			Text = Zones.defs[id].name,
+			TextSize = 26,
+			TextColor3 = if selected then Kit.colors.white else Kit.colors.soft,
+			Position = UDim2.fromOffset(4, 10),
+			Size = UDim2.new(1, -8, 0, 34),
+			Parent = button,
+		})
+		Kit.label({
+			Text = `{found} / {total}`,
+			TextColor3 = if found == total then Kit.colors.good else Kit.colors.soft,
+			Position = UDim2.fromOffset(4, 45),
+			Size = UDim2.new(1, -8, 0, 28),
+			Parent = button,
+		})
+		if not open then
+			local lock = Kit.icon(button, "lock", 22, Kit.colors.soft)
+			lock.AnchorPoint, lock.Position = Vector2.new(1, 0), UDim2.new(1, -24, 0, 47)
 		end
 	end
+	Kit.line({ Position = UDim2.fromOffset(0, 86), Parent = content })
 end
 
 local function hint(data: any): string
@@ -124,7 +138,7 @@ local function infoBar(data: any)
 	Kit.label({
 		Name = "Blurb",
 		Text = requirement or Zones.defs[zoneId].blurb,
-		TextColor3 = if requirement then Kit.colors.orange else Kit.colors.white,
+		TextColor3 = if requirement then Kit.accents.ember else Kit.colors.white,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(4, 94),
 		Size = UDim2.fromOffset(500, 46),
@@ -140,28 +154,30 @@ local function infoBar(data: any)
 		Parent = content,
 	})
 
-	local function action(name: string, text: string, x: number, width: number, color: Color3, to: string)
+	local function action(name: string, text: string, x: number, width: number, to: string, kind: Kit.Kind?)
+		local height = Kit.tall(62)
 		return Kit.button({
 			Name = name,
 			Text = text,
-			Color = color,
-			Position = UDim2.fromOffset(x, 94),
-			Size = UDim2.fromOffset(width, 86),
+			Kind = kind,
+			Accent = ACCENT,
+			Position = UDim2.fromOffset(x, 95 + (86 - height) / 2),
+			Size = UDim2.fromOffset(width, height),
 			Parent = content,
 		}, function()
 			go(to)
 		end)
 	end
-	action("Chances", "Chances", 516, 150, Kit.colors.purple, "chances")
-	action("Titles", "Titles", 674, 130, Kit.colors.blue, "titles")
+	action("Chances", "Chances", 516, 150, "chances")
+	action("Titles", "Titles", 674, 130, "titles")
 	local state = BookMath.pageState(data, zoneId)
 	local reward = action(
 		"Reward",
-		if state == "claimable" then "Claim reward!" elseif state == "claimed" then "Claimed" else "Reward",
+		if state == "claimable" then "Claim reward" elseif state == "claimed" then "Claimed" else "Reward",
 		812,
 		188,
-		if state == "claimable" then Kit.colors.green else Kit.colors.orange,
-		"reward"
+		"reward",
+		if state == "claimable" then "primary" else "plain"
 	)
 	if state == "claimable" then
 		Kit.bump(reward)
@@ -205,7 +221,7 @@ function render()
 	end
 	local found, total = BookMath.total(data.index)
 	local mutations, possible = BookMath.mutationTotal(data.index)
-	totalLabel.Text = `{found}/{total} fish   {mutations}/{possible} mutations`
+	totalLabel.Text = `{found} / {total} fish      {mutations} / {possible} mutations`
 
 	-- The party stays until the player taps it away, whatever the server pushes meanwhile.
 	if view == "party" then
@@ -259,16 +275,16 @@ local function open()
 	Kit.backdrop({ Parent = holder })
 	local inner, panel = Kit.panel(holder, "Fishing Book", Vector2.new(1040, 560), function()
 		Store.set("screen", nil)
-	end)
+	end, ACCENT)
 	content = inner
-	totalLabel = Kit.title({
+	totalLabel = Kit.label({
 		Name = "Totals",
 		Text = "",
-		TextSize = 24,
-		TextColor3 = Kit.colors.gold,
+		FontFace = Kit.fontStrong,
+		TextColor3 = ACCENT,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -100, 0, 6),
+		Position = UDim2.new(1, -100, 0, 2),
 		Size = UDim2.fromOffset(520, 60),
 		Parent = panel,
 	})
