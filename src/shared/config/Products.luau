@@ -1,6 +1,7 @@
 -- Everything sold for Robux. id = 0 means: not created yet. The owner fills in real ids before publishing
 -- (see docs/PUBLISH.md). kind "product" can be bought again and again, kind "pass" is a game pass.
 -- coins: the same thing for coins, so nothing is only for paying players.
+-- once: a second purchase is turned into bait (see logic/Purchases).
 -- random = true: it changes odds, so it is hidden where PolicyService restricts paid random items.
 local Products = {}
 
