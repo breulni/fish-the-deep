@@ -1,352 +1,260 @@
--- The crystal cathedral at the bottom of the world: a lake, crystal columns and a sleeping crystal whale.
-local WorldKit = require(script.Parent.Parent.WorldKit)
-local Kit = require(script.Parent.TrenchKit)
+-- A geode as large as a cathedral at the bottom of the world: black lake, vaulted rock, crystals and one great fossil.
 local AbyssKit = require(script.Parent.AbyssKit)
+local AbyssLeviathan = require(script.Parent.AbyssLeviathan)
+local AbyssTerrain = require(script.Parent.AbyssTerrain)
+local Kit = require(script.Parent.TrenchKit)
+local WorldKit = require(script.Parent.Parent.WorldKit)
 
-local rgb = Kit.rgb
-local VIOLET, CYAN, PINK = AbyssKit.VIOLET, AbyssKit.CYAN, AbyssKit.PINK
-local COLORS = AbyssKit.COLORS
-local ROCK, ROCK_LIGHT = rgb(36, 24, 68), rgb(58, 40, 100)
-local BONE = rgb(112, 188, 232)
+local rgb = Color3.fromRGB
+local noise, smooth = AbyssTerrain.noise, AbyssTerrain.smooth
 
-local HALF = 146
-local TOP = 124
-local FLOOR = 40
+local HALF_X, HALF_Z, MIDDLE_Z = 148, 156, -4
+local TOP, FLOOR = 126, -38
+local SHELL = 20 -- studs of rock kept around the cave
 
 local AbyssDeep = {}
 
-local function lightAt(folder, at: Vector3, color: Color3, range: number, brightness: number)
-	local holder = Kit.decor(folder, CFrame.new(at), Vector3.one * 0.5, color)
-	holder.Transparency = 1
-	WorldKit.light(holder, color, range, brightness)
+-- 0 in the middle of the lake, 1 at the wall; a rounded rectangle seen from above.
+local function reach(x: number, z: number): number
+	return ((math.abs(x) / HALF_X) ^ 2.6 + (math.abs(z - MIDDLE_Z) / HALF_Z) ^ 2.6) ^ (1 / 2.6)
 end
 
-local function shell(folder, origin: Vector3, random: Random)
-	WorldKit.fill(
-		CFrame.new(origin - Vector3.new(0, FLOOR + 6, 0)),
-		Vector3.new(HALF * 2, 12, HALF * 2),
-		Enum.Material.Basalt
-	)
-	WorldKit.fill(
-		CFrame.new(origin - Vector3.new(0, FLOOR / 2, 0)),
-		Vector3.new(HALF * 2, FLOOR, HALF * 2),
-		Enum.Material.Water
-	)
-	local height = TOP + FLOOR + 16
-	local middle = (TOP - FLOOR - 16) / 2
-	for turn = 0, 3 do
-		local wall = CFrame.new(origin) * CFrame.Angles(0, turn * math.pi / 2, 0)
-		Kit.solid(
-			folder,
-			wall * CFrame.new(0, middle, -HALF - 8),
-			Vector3.new(HALF * 2 + 32, height, 16),
-			ROCK,
-			Enum.Material.Slate
-		)
-		for index = -3, 3 do
-			local x = index * 42 + random:NextNumber(-6, 6)
-			if turn == 2 and math.abs(x) < 70 then
-				continue -- the dive deck stands against this wall
-			end
-			local tall = random:NextNumber(60, TOP + FLOOR)
-			Kit.solid(
-				folder,
-				wall
-					* CFrame.new(x, tall / 2 - FLOOR, -HALF + 2)
-					* CFrame.Angles(0, math.pi / 4 + random:NextNumber(-0.3, 0.3), 0),
-				Vector3.new(19, tall, 19),
-				if index % 2 == 0 then ROCK_LIGHT else ROCK,
-				Enum.Material.Slate
-			)
+local function vault(edge: number): number
+	return TOP * math.sqrt(math.max(1 - edge ^ 3.6, 0))
+end
+
+local function shell(origin: Vector3)
+	local basalt = AbyssTerrain.slot(Enum.Material.Basalt, rgb(64, 58, 78))
+	local slate = AbyssTerrain.slot(Enum.Material.Slate, rgb(80, 72, 98))
+	local shade = AbyssTerrain.slot(Enum.Material.Slate, rgb(62, 56, 78))
+	local pale = AbyssTerrain.slot(Enum.Material.Limestone, rgb(94, 85, 110))
+	AbyssTerrain.write(origin, Vector3.new(-184, -92, -188), Vector3.new(184, 152, 180), function(x, y, z)
+		local edge = reach(x, z)
+		local rock = (edge - 1) * 140
+		if y > -20 then
+			local roof = y - vault(math.min(edge, 1))
+			rock = math.max(rock, roof * 0.7)
 		end
-		-- crystals growing out of the walls
-		for index = -2, 2, 2 do
-			local at = wall * CFrame.new(index * 52 + 20, random:NextNumber(34, 96), -HALF + 6)
-			local lean = CFrame.Angles(math.rad(random:NextNumber(45, 80)), 0, random:NextNumber(-0.5, 0.5))
-			if not (turn == 2 and math.abs(index) < 2) then
-				AbyssKit.shard(
-					folder,
-					at * lean,
-					random:NextNumber(5, 9),
-					random:NextNumber(20, 36),
-					COLORS[(index + turn) % 3 + 1]
-				)
-			end
+		-- a shore of fallen rock runs around the lake
+		local bed = FLOOR - 38 * smooth(30, -40, z) -- deeper under the fossil, whose reflection needs room
+		rock = math.max(rock, bed + (7 - bed) * smooth(0.8, 1, edge) - y)
+		if rock < -14 then
+			return rock, basalt
 		end
-	end
-	Kit.solid(
-		folder,
-		CFrame.new(origin + Vector3.new(0, TOP + 8, 0)),
-		Vector3.new(HALF * 2 + 32, 16, HALF * 2 + 32),
-		ROCK,
-		Enum.Material.Slate
-	)
-	for index = 1, 10 do
-		local at = origin + Vector3.new(random:NextNumber(-100, 100), TOP, random:NextNumber(-125, 70))
-		local hang = CFrame.new(at)
-			* CFrame.Angles(math.pi, random:NextNumber(0, 1.5), random:NextNumber(-0.25, 0.25))
-		AbyssKit.shard(
-			folder,
-			hang,
-			random:NextNumber(3, 6),
-			random:NextNumber(14, 34),
-			COLORS[index % 3 + 1]
-		)
-	end
-end
-
--- Two rows of columns and the pointed arches between them make the cave a cathedral.
-local function nave(folder, origin: Vector3)
-	for row, z in { -96, -38, 20 } do
-		for _, side in { -1, 1 } do
-			local color = COLORS[(row + (side + 1) / 2) % 3 + 1]
-			local foot = origin + Vector3.new(side * 92, -18, z)
-			AbyssKit.crystal(folder, CFrame.new(foot), 13, 104, color)
-			Kit.solid(
-				folder,
-				CFrame.new(foot) * CFrame.Angles(0, 0.8, 0.1),
-				Vector3.new(24, 36, 24),
-				ROCK_LIGHT,
-				Enum.Material.Slate
-			)
-			lightAt(folder, foot + Vector3.new(-side * 14, 40, 0), color, 60, 1.5)
-			local points = {}
-			for step = 0, 4 do
-				local t = step / 4
-				table.insert(
-					points,
-					origin + Vector3.new(side * 92 * (1 - t), 74 + 46 * math.sin(t * math.pi / 2), z)
-				)
-			end
-			Kit.path(folder, points, 3.2, ROCK_LIGHT, Enum.Material.Slate)
-			Kit.path(folder, {
-				points[1] - Vector3.yAxis * 2,
-				points[3] - Vector3.yAxis * 2.4,
-				points[5] - Vector3.yAxis * 2,
-			}, 0.6, color, Enum.Material.Neon)
+		if rock > SHELL + 8 then
+			return -10, basalt
 		end
-	end
+		rock += noise(x, y * 0.7, z, 44) * 9 + noise(z, x, y * 1.6, 15) * 2.6
+		-- upright ribs carry the roof, like the piers of a nave
+		if y > 0 then
+			rock += 5 * math.max(math.cos((z - 20) / 58 * 2 * math.pi), 0) ^ 5 * smooth(0.5, 0.95, edge)
+		end
+		local band = math.sin((y + noise(x, 0, z, 60) * 14) / 6.5)
+		return rock,
+			if y < 2 then basalt elseif band > 0.92 then pale elseif band > -0.2 then slate else shade
+	end)
 end
 
--- The great window in the far wall: the first thing a new arrival looks at.
-local function window(folder, origin: Vector3)
-	local heart = origin + Vector3.new(0, 66, -132)
-	Kit.orb(folder, CFrame.new(heart), Vector3.new(30, 30, 4), rgb(186, 156, 244), Enum.Material.Neon)
-	for index = 0, 11 do
-		local angle = index * math.pi / 6
-		local out = Vector3.new(math.cos(angle), math.sin(angle), 0)
-		local base = CFrame.lookAt(heart + out * 19, heart + out * 60) * CFrame.Angles(-math.pi / 2, 0, 0)
-		AbyssKit.shard(folder, base, 7, if index % 2 == 0 then 30 else 20, COLORS[index % 3 + 1])
-	end
-	lightAt(folder, heart + Vector3.new(0, 0, 16), rgb(190, 160, 255), 60, 2.5)
+-- A place on the wall at the given angle (0 is +X, 90 is +Z) and height, its UpVector growing into the cave.
+local function wall(origin: Vector3, degrees: number, height: number, lean: number): CFrame
+	local angle = math.rad(degrees)
+	local flat = Vector3.new(math.cos(angle) * HALF_X, 0, math.sin(angle) * HALF_Z)
+	local unit = reach(flat.X, flat.Z + MIDDLE_Z)
+	local shrink = (1 - math.clamp(height / TOP, 0, 0.98) ^ 2) ^ (1 / 3.6)
+	local at = flat / unit * shrink + Vector3.new(0, height, MIDDLE_Z)
+	local inward = (-flat.Unit + Vector3.new(0, lean, 0)).Unit
+	return CFrame.lookAt(origin + at - inward * 4, origin + at + inward * 20)
+		* CFrame.Angles(-math.pi / 2, 0, 0)
 end
 
-local function beams(folder, origin: Vector3)
-	for index, spot in
-		{ { -54, -74, 0.2 }, { 40, -96, -0.14 }, { 68, -10, -0.24 }, { -70, 24, 0.18 }, { 6, -54, 0.06 } }
+-- Crystals as thick as towers that grew right across the hall.
+local function giants(folder, origin: Vector3)
+	for _, giant in
+		{
+			{ Vector3.new(-150, -22, -46), Vector3.new(-72, 104, -72), 17, "amethyst" },
+			{ Vector3.new(-146, -14, -70), Vector3.new(-104, 70, -78), 11, "quartz" },
+			{ Vector3.new(154, -26, -22), Vector3.new(84, 98, -48), 19, "indigo" },
+			{ Vector3.new(152, 4, -40), Vector3.new(118, 88, -20), 10, "amethyst" },
+			{ Vector3.new(-152, -20, 26), Vector3.new(-100, 82, 12), 12, "indigo" },
+			{ Vector3.new(-150, 62, 60), Vector3.new(-58, 104, 24), 9, "quartz" },
+			{ Vector3.new(150, 40, 50), Vector3.new(74, 112, 20), 11, "amethyst" },
+			{ Vector3.new(-96, 122, -120), Vector3.new(-22, 82, -138), 10, "quartz" },
+		}
 	do
-		local turn = CFrame.Angles(0, 0, spot[3])
-		for _, wide in { 7, 13 } do
-			local beam = Kit.glow(
-				folder,
-				CFrame.new(origin + Vector3.new(spot[1], TOP / 2, spot[2]))
-					* turn
-					* CFrame.Angles(0, 0, math.pi / 2),
-				Vector3.new(TOP + 8, wide, wide),
-				COLORS[index % 3 + 1]:Lerp(Color3.new(1, 1, 1), 0.35),
-				if wide == 7 then 0.91 else 0.95
-			)
-			beam.Shape = Enum.PartType.Cylinder
-		end
+		local from, to = origin + giant[1], origin + giant[2]
+		local scale = giant[3] / 10
+		AbyssKit.crystal(
+			folder,
+			"Point",
+			CFrame.lookAt(from, to) * CFrame.Angles(-math.pi / 2, giant[3], 0),
+			{ scale = scale, stretch = (to - from).Magnitude / 46 / scale, tone = giant[4], clear = 0.36 }
+		)
 	end
 end
 
--- The sleeping whale: a curled crystal skeleton half sunk in the lake, head to the left.
-local function whale(folder, origin: Vector3)
-	local function spine(t: number): Vector3
-		-- t 0 at the neck, 1 at the tail tip
-		local x = -20 + 92 * t
-		local y = 17 * math.sin(math.pi * math.min(t * 1.25, 1)) + 6 - 2 * t + 20 * math.max(t - 0.8, 0) * 5
-		local z = -46 - 22 * math.sin(math.pi * t) + 34 * t * t
-		return origin + Vector3.new(x, y, z)
-	end
-	local points = {}
-	for step = 0, 16 do
-		table.insert(points, spine(step / 16))
-	end
-	Kit.path(folder, points, 2.4, BONE:Lerp(ROCK, 0.3), Enum.Material.Neon)
-	for step = 0, 15 do
-		local at, ahead = points[step + 1], points[step + 2]
-		local size = 6.5 - step * 0.26
-		local frame = CFrame.lookAt(at, ahead)
-		Kit.orb(folder, frame, Vector3.new(size, size, size * 0.6), BONE, Enum.Material.Neon)
-		AbyssKit.shard(
+-- Druses and clusters line the walls like the inside of a geode, thicker towards the far end.
+local function lining(folder, origin: Vector3, random: Random)
+	local tones = { "amethyst", "amethyst", "indigo", "quartz", "amethyst", "smoke" }
+	for index = 1, 34 do
+		local degrees = 118 + index * 304 / 34 -- leaves the wall behind the dock bare
+		local low = index % 2 == 0
+		local height = if low then random:NextNumber(4, 16) else random:NextNumber(26, 92)
+		local name = if low
+			then ({ "Low", "Spray", "Druse" })[index % 3 + 1]
+			else ({ "Druse", "Spray", "Druse", "Low" })[index % 4 + 1]
+		AbyssKit.crystal(
 			folder,
-			CFrame.new(at + Vector3.new(0, size * 0.3, 0)) * CFrame.Angles(0, 0, -0.35),
-			size * 0.34,
-			size * 1.7,
-			COLORS[step % 3 + 1]
-		)
-		if step <= 8 then
-			local reach = 21 * math.sin(math.pi * (step + 2) / 13)
-			for _, side in { -1, 1 } do
-				local shoulder = at + Vector3.new(0, -1, side * reach * 0.75)
-				local elbow = at + Vector3.new(2, -reach * 0.6, side * reach)
-				local tip = at + Vector3.new(4, -reach * 1.2, side * reach * 0.5)
-				Kit.path(folder, { at, shoulder, elbow, tip }, 1.1, BONE, Enum.Material.Neon)
-			end
-		end
-	end
-	-- skull, jaw and the closed eye
-	local neck = points[1]
-	local function at(x, y, z)
-		return neck + Vector3.new(x, y, z or 0)
-	end
-	local skull = BONE:Lerp(VIOLET, 0.2)
-	Kit.orb(
-		folder,
-		CFrame.new(at(-9, 0, 0)) * CFrame.Angles(0, 0, 0.18),
-		Vector3.new(24, 16, 17),
-		skull,
-		Enum.Material.Neon
-	).Transparency =
-		0.15
-	Kit.orb(
-		folder,
-		CFrame.new(at(-28, -3.5, 2)) * CFrame.Angles(0, 0, 0.12),
-		Vector3.new(30, 6.5, 11),
-		skull,
-		Enum.Material.Neon
-	).Transparency =
-		0.15
-	Kit.path(folder, { at(-3, -9, 7), at(-20, -13, 9), at(-42, -9, 4) }, 2, BONE, Enum.Material.Neon)
-	Kit.path(folder, { at(-14, 2, 8.6), at(-11, 0.2, 9), at(-7, 0.2, 9), at(-4, 2, 8.6) }, 0.8, ROCK)
-	for index = 0, 6 do
-		Kit.bar(
-			folder,
-			at(-40 + index * 4.6, -6, 6),
-			at(-39.6 + index * 4.6, -10, 6),
-			0.8,
-			rgb(232, 250, 255),
-			Enum.Material.Neon
+			name,
+			wall(origin, degrees, height, if low then 0.9 else 0.1) * CFrame.Angles(0, index * 2, 0),
+			{ scale = random:NextNumber(1, 1.7) * (if low then 1 else 1.15), tone = tones[index % 6 + 1] }
 		)
 	end
-	for index, lean in { -0.7, -0.2, 0.35 } do
-		AbyssKit.shard(
+	for _, spot in
+		{
+			{ -112, -96, 1.15, "amethyst" },
+			{ 122, -78, 0.95, "indigo" },
+			{ -118, 58, 0.8, "amethyst" },
+			{ 120, 64, 0.85, "smoke" },
+			{ -26, -140, 1.2, "indigo" },
+			{ 72, -138, 1.3, "amethyst" },
+		}
+	do
+		AbyssKit.crystal(
 			folder,
-			CFrame.new(at(-12 + index * 5, 6, 0)) * CFrame.Angles(0, 0, lean),
-			3,
-			16 - index * 2,
-			COLORS[index]
+			"Grand",
+			CFrame.new(origin + Vector3.new(spot[1], -8, spot[2])) * CFrame.Angles(0, spot[1], 0),
+			{ scale = spot[3], tone = spot[4] }
 		)
-	end
-	-- tail fluke
-	local tail = points[17]
-	for index, turn in { -1.1, -0.4, 0.5, 1.2 } do
-		local frame = CFrame.new(tail) * CFrame.Angles(turn * 0.55, 0, -turn)
-		AbyssKit.shard(folder, frame, 3.4, 18, COLORS[index % 3 + 1])
-	end
-	lightAt(folder, at(-12, 12, 20), CYAN, 56, 2)
-	lightAt(folder, spine(0.5) + Vector3.new(0, 6, 22), PINK, 56, 1.6)
-end
-
-local function lake(folder, origin: Vector3, random: Random)
-	local spots = {
-		{ -66, 58, 1 },
-		{ 70, 52, 2 },
-		{ -110, -20, 3 },
-		{ 118, -66, 1 },
-		{ -58, -112, 2 },
-		{ 60, -116, 3 },
-		{ -118, 66, 2 },
-		{ 116, 70, 3 },
-	}
-	for _, spot in spots do
-		local at = origin + Vector3.new(spot[1], -4, spot[2])
-		Kit.decor(
-			folder,
-			CFrame.new(at) * CFrame.Angles(0.1, random:NextNumber(0, 3), 0.1),
-			Vector3.new(20, 10, 16),
-			ROCK_LIGHT,
-			Enum.Material.Slate
-		)
-		AbyssKit.cluster(
-			folder,
-			random,
-			at + Vector3.new(0, 3, 0),
-			random:NextNumber(4, 6),
-			random:NextNumber(14, 28),
-			COLORS[spot[3]],
-			2
-		)
-	end
-	for index = 1, 10 do
-		local pad = Kit.orb(
-			folder,
-			CFrame.new(origin + Vector3.new(random:NextNumber(-80, 80), 0.1, random:NextNumber(-100, 55))),
-			Vector3.new(random:NextNumber(2, 6), 0.3, random:NextNumber(2, 6)),
-			COLORS[index % 3 + 1],
-			Enum.Material.Neon
-		)
-		pad.Transparency = 0.35
-	end
-	for index = 1, 14 do
-		local at = origin
-			+ Vector3.new(random:NextNumber(-85, 85), random:NextNumber(4, 80), random:NextNumber(-100, 40))
-		Kit.glow(folder, CFrame.new(at), Vector3.one * random:NextNumber(0.3, 0.7), COLORS[index % 3 + 1])
 	end
 end
 
-local function deck(folder, origin: Vector3, random: Random)
+-- The crack in the roof: pale quartz gathers whatever light there is and lets it fall on the lake.
+local function crown(folder, origin: Vector3)
+	for index, spot in
+		{ { -8, -62, 1.5 }, { 22, -40, 1.1 }, { -36, -34, 1 }, { 40, -84, 1.2 }, { 6, 4, 0.9 } }
+	do
+		AbyssKit.crystal(
+			folder,
+			if index % 2 == 1 then "Spray" else "Low",
+			CFrame.new(origin + Vector3.new(spot[1], 111, spot[2])) * CFrame.Angles(math.pi, index * 2, 0.1),
+			{ scale = spot[3], tone = "moon", decor = true, glow = 0.3, clear = 0.4 }
+		)
+	end
+	local moon = rgb(186, 190, 236)
+	for _, ray in
+		{
+			{ -8, -62, -40, -74, 24, 0.17 },
+			{ 4, -56, 26, -96, 30, 0.2 },
+			{ 22, -40, 58, -30, 16, 0.12 },
+			{ -36, -34, -62, -10, 15, 0.12 },
+			{ 6, 4, 2, 26, 14, 0.08 },
+		}
+	do
+		AbyssKit.shaft(
+			folder,
+			origin + Vector3.new(ray[1], 106, ray[2]),
+			origin + Vector3.new(ray[3], 0, ray[4]),
+			ray[5],
+			moon,
+			ray[6]
+		)
+	end
+	AbyssKit.dust(folder, CFrame.new(origin + Vector3.new(0, 45, -30)), Vector3.new(200, 80, 200), moon, 16)
+end
+
+local function fossil(folder, origin: Vector3)
+	AbyssLeviathan.build(folder, origin)
+	for _, side in { { -34, -126, 2.4, 0.95, 0.16 }, { 66, -134, 2.8, 0.75, -0.2 } } do
+		AbyssKit.crystal(
+			folder,
+			"Point",
+			CFrame.new(origin + Vector3.new(side[1], -30, side[2])) * CFrame.Angles(0, side[3], side[5]),
+			{ scale = side[3], stretch = side[4], tone = "quartz", clear = 0.55 }
+		)
+	end
+end
+
+local function lights(folder, origin: Vector3)
+	for _, spot in
+		{
+			{ 14, 84, -84, rgb(206, 208, 240), 90, 2 }, -- over the ribs
+			{ 24, 20, -124, rgb(150, 122, 226), 80, 2.6 }, -- behind them, through the great crystal
+			{ -78, 34, -34, rgb(206, 208, 236), 60, 1.7 }, -- on the skull
+			{ 100, 26, -46, rgb(150, 150, 226), 60, 1.4 },
+			{ -120, 40, -70, rgb(150, 112, 220), 80, 1.7 },
+			{ 122, 56, -30, rgb(128, 134, 222), 80, 1.6 },
+			{ -112, 34, 36, rgb(130, 126, 214), 70, 1.2 },
+			{ 108, 30, 58, rgb(150, 118, 212), 70, 1.2 },
+			{ 0, 96, -52, rgb(206, 208, 244), 80, 1.4 },
+			{ 0, 34, 104, rgb(214, 204, 214), 70, 0.8 }, -- keeps faces on the dock readable
+			{ -52, -14, 40, rgb(130, 110, 230), 50, 1.8 }, -- under water, in the drowned clusters
+			{ 58, -16, 16, rgb(110, 126, 230), 50, 1.8 },
+		}
+	do
+		AbyssKit.lightAt(folder, origin + Vector3.new(spot[1], spot[2], spot[3]), spot[4], spot[5], spot[6])
+	end
+	for _, spot in
+		{
+			{ -58, 34, "Spray", 0.62, "amethyst" },
+			{ 64, 10, "Spray", 0.66, "indigo" },
+			{ -30, 6, "Low", 1.1, "indigo" },
+		}
+	do
+		AbyssKit.crystal(
+			folder,
+			spot[3],
+			CFrame.new(origin + Vector3.new(spot[1], -38, spot[2])),
+			{ scale = spot[4], tone = spot[5], decor = true }
+		)
+	end
+end
+
+local function dock(folder, origin: Vector3, random: Random)
 	local function at(x, y, z)
 		return origin + Vector3.new(x, y, z)
 	end
-	local wood = rgb(130, 108, 164)
-	Kit.deck(folder, CFrame.new(at(0, 4, 112)), 88, 64, wood, CYAN)
-	for _, x in { -36, 0, 36 } do
-		for _, z in { 86, 136 } do
-			Kit.solid(
-				folder,
-				CFrame.new(at(x, -19, z)),
-				Vector3.new(5, 42, 5),
-				ROCK_LIGHT,
-				Enum.Material.Slate
-			)
-		end
+	AbyssKit.terrace(folder, CFrame.new(at(0, 4, 112)), 88, 64, random)
+	for _, x in { -36, -12, 12, 36 } do
+		AbyssKit.stone(folder, CFrame.new(at(x, -19, 84)), Vector3.new(6, 40, 6), AbyssKit.GRANITE)
+		AbyssKit.brass(folder, CFrame.new(at(x, 0.4, 84)), Vector3.new(6.4, 0.6, 6.4))
 	end
-	Kit.ramp(folder, at(-36, 4, 80.5), at(-36, -3, 68), 10, wood)
-	Kit.ramp(folder, at(36, 4, 80.5), at(36, -3, 68), 10, wood)
+	for _, x in { -36, 36 } do
+		AbyssKit.steps(folder, CFrame.new(at(x, 4, 80)), 10)
+	end
+	for _, side in { -1, 1 } do
+		AbyssKit.railing(folder, at(side * 42.8, 4, 90), at(side * 42.8, 4, 142))
+	end
 
 	WorldKit.arrival(CFrame.new(at(0, 4.5, 90)), folder, "DeepArrival")
 	Kit.market(folder, CFrame.lookAt(at(24, 4, 90), at(4, 4, 100)))
 	Kit.shop(folder, CFrame.lookAt(at(-24, 4, 90), at(-4, 4, 100)))
 	Kit.map(folder, CFrame.lookAt(at(-30, 4, 114), at(-6, 4, 104)))
-	Kit.diveBell(folder, CFrame.new(at(28, 4, 118)), "CrystalAbyss", false, PINK)
+	Kit.diveBell(folder, CFrame.new(at(28, 4, 118)), "CrystalAbyss", false, rgb(150, 130, 210))
 
-	Kit.lamp(folder, at(-13, 4, 82), PINK, true)
-	Kit.lamp(folder, at(13, 4, 82), CYAN, true)
-	for _, side in { -1, 1 } do
-		AbyssKit.cluster(folder, random, at(side * 52, -4, 100), 6, 30, if side < 0 then VIOLET else CYAN, 2)
+	for index, spot in { { -13, 82.5 }, { 13, 82.5 }, { -41, 82.5 }, { 41, 82.5 }, { -14, 135 }, { 14, 135 } } do
+		AbyssKit.lantern(folder, at(spot[1], 4, spot[2]), index ~= 3 and index ~= 4)
 	end
-	lightAt(folder, at(0, 24, 106), rgb(255, 214, 190), 56, 1)
-	WorldKit.sign(
-		"Crystal Abyss",
-		CFrame.new(at(0, 18, 142)),
-		Vector3.new(24, 5, 0.6),
-		rgb(64, 30, 120),
-		folder
-	)
+	for _, spot in
+		{ { -54, -4, 118, "Grand", 0.62 }, { 56, -4, 104, "Grand", 0.7 }, { 0, 3, 150, "Spray", 0.9 } }
+	do
+		AbyssKit.crystal(
+			folder,
+			spot[4],
+			CFrame.new(at(spot[1], spot[2], spot[3])) * CFrame.Angles(0, spot[3], 0),
+			{ scale = spot[5] }
+		)
+	end
 end
 
 function AbyssDeep.build(folder, origin: Vector3)
 	local random = Random.new(52)
-	shell(folder, origin, random)
-	nave(folder, origin)
-	window(folder, origin)
-	beams(folder, origin)
-	whale(folder, origin)
-	lake(folder, origin, random)
-	deck(folder, origin, random)
+	shell(origin)
+	giants(folder, origin)
+	lining(folder, origin, random)
+	fossil(folder, origin)
+	crown(folder, origin)
+	lights(folder, origin)
+	dock(folder, origin, random)
 end
 
 return AbyssDeep
