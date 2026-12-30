@@ -303,21 +303,82 @@ local function coop()
 			table.concat(report(late).errors, " | ")
 		)
 	end
+	check(
+		"empty boat of the leaver is cleaned up after a minute",
+		waitUntil(75, function()
+			for _, boat in CollectionService:GetTagged("Boat") do
+				if boat:GetAttribute("OwnerId") == ownerId then
+					return false
+				end
+			end
+			return true
+		end)
+	)
 end
 
--- Everybody fishes in one place for two minutes while the server is timed.
+-- A full server: a full boat that sails, an event, everybody fishing, and people leaving and joining meanwhile.
 local function stress(count: number)
 	check(`{count} players loaded`, ready(count))
 	task.wait(3)
+	local list = Players:GetPlayers()
+	for _, player in list do
+		unlock(player)
+	end
+	ReplicatedStorage.WorldState:SetAttribute("ForceEvent", "Migration")
 	local started, frames, worst = os.clock(), 0, 0
 	local beat = game:GetService("RunService").Heartbeat:Connect(function(dt)
 		frames += 1
 		worst = math.max(worst, dt)
 	end)
+
+	local dock
+	for _, part in CollectionService:GetTagged("BoatDock") do
+		if part:GetAttribute("ZoneId") == "SunnyShallows" then
+			dock = part
+		end
+	end
+	for index = 1, 4 do
+		list[index].Character:PivotTo(dock.CFrame * CFrame.new(index * 3 - 6, 5, 4))
+	end
+	task.wait(1)
+	check("boat launched", request(list[1], "spawnBoat"))
+	task.wait(1)
+	local boat = boatOf(list[1]) :: Model
+	local seats = seatsOf(boat)
+	table.sort(seats, function(x)
+		return x:IsA("VehicleSeat")
+	end)
+	for index = 2, 4 do
+		sit(list[index], seats[index])
+	end
+	task.wait(1)
+	check("full boat", list[1]:GetAttribute("Crew") == 4, list[1]:GetAttribute("Crew"))
+	channel:InvokeClient(list[1], "steer", 0.4)
+	for _, player in list do
+		channel:InvokeClient(player, "fishing", true)
+	end
+	task.wait(20)
+	channel:InvokeClient(list[1], "steer", 0)
+	task.wait(15)
+	check("event is on for everybody", report(list[8]).event == "Migration", report(list[8]).event)
+
+	-- The skipper and an angler on the pier leave with their lines out, two new players walk in.
+	channel:InvokeClient(list[1], "leaveTest")
+	channel:InvokeClient(list[5], "leaveTest")
+	StudioTestService:AddPlayers(2)
+	check(
+		"two left and two joined",
+		waitUntil(60, function()
+			return list[1].Parent == nil and list[5].Parent == nil and #Players:GetPlayers() == 8 and ready(8)
+		end),
+		#Players:GetPlayers()
+	)
+	task.wait(2)
+	check("a crew member took the wheel", list[2]:GetAttribute("Crew") == 3, list[2]:GetAttribute("Crew"))
 	for _, player in Players:GetPlayers() do
 		channel:InvokeClient(player, "fishing", true)
 	end
-	task.wait(90)
+	task.wait(45)
 	beat:Disconnect()
 	local total = 0
 	for _, player in Players:GetPlayers() do
@@ -333,7 +394,7 @@ local function stress(count: number)
 		rate > 50,
 		`{math.floor(rate)} frames per second, worst {math.floor(worst * 1000)} ms`
 	)
-	table.insert(lines, `      {total} fish in 90 seconds`)
+	table.insert(lines, `      {total} fish by the players still here`)
 end
 
 local success, problem = pcall(function()
