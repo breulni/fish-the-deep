@@ -153,7 +153,7 @@ function WeatherHud.start()
 	})
 
 	detail.TextScaled = true
-	Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 16, Parent = detail })
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 8, Parent = detail })
 
 	local big = Kit.title({
 		Name = "ZoneTitle",

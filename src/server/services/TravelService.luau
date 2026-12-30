@@ -41,7 +41,7 @@ function TravelService.move(player: Player, zoneId: string, deep: boolean?): boo
 		player.RespawnLocation = arrival(zoneId, deep) :: any
 	end
 	busy[player] = nil
-	Net.push(player, "arrived", { zoneId = zoneId, deep = deep == true })
+	Net.push(player, "arrived", { zoneId = zoneId, deep = deep == true, at = target.CFrame })
 	return true
 end
 

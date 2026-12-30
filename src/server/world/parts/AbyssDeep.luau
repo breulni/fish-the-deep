@@ -328,7 +328,7 @@ local function deck(folder, origin: Vector3, random: Random)
 	for _, side in { -1, 1 } do
 		AbyssKit.cluster(folder, random, at(side * 52, -4, 100), 6, 30, if side < 0 then VIOLET else CYAN, 2)
 	end
-	lightAt(folder, at(0, 24, 106), rgb(255, 214, 190), 56, 2)
+	lightAt(folder, at(0, 24, 106), rgb(255, 214, 190), 56, 1)
 	WorldKit.sign(
 		"Crystal Abyss",
 		CFrame.new(at(0, 18, 142)),

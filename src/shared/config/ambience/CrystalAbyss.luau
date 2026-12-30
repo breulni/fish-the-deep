@@ -26,7 +26,7 @@ return {
 		tint = Color3.fromRGB(250, 242, 255),
 		saturation = 0.18,
 		contrast = 0.1,
-		bloom = 0.8,
+		bloom = 0.35,
 		darkness = 1,
 	},
 }

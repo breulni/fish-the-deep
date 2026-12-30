@@ -317,7 +317,7 @@ local function deck(folder, origin: Vector3)
 	Kit.lamp(folder, at(13, 4, 82), CYAN, true)
 	Kit.lamp(folder, at(-42, 4, 110), BLUE, true)
 	Kit.lamp(folder, at(42, 4, 110), BLUE, true)
-	lightAt(folder, at(0, 22, 104), rgb(255, 208, 160), 56, 2.6)
+	lightAt(folder, at(0, 22, 104), rgb(255, 208, 160), 56, 1.2)
 	WorldKit.sign(
 		"Midnight Trench",
 		CFrame.new(at(0, 17, 140)),

@@ -64,8 +64,9 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 - `fishing = { phase = "idle"|"casting"|"waiting"|"reel"|"landing", target }`. Tijdens "reel" lees je live `Fishing.sim` (fish, bar, meter, inside, params.bar; 0 is onder, 1 is boven).
 - `catch`: resultaat van een vangst `{ fish, value, isNew, newMutation, record, xp, level? }`. `escaped`: verandert als een vis ontsnapt.
 - `cast` (van de server, voor iedereen): `{ userId, phase = "waiting"|"reel"|"caught"|"escaped"|"cancelled", target?, rod?, skin?, info? = { s, m } }`.
-- `announce = { text, color }` voor chat en banner. `arrived = { zoneId, deep }` na reizen.
+- `announce = { text, color }` voor chat en banner. `arrived = { zoneId, deep, at }` na reizen (`at`: CFrame waar de camera heen draait).
 - `toast`: via `Store.toast(text, "good"|"bad"|"info")`.
+- `boat`: de boot waar deze speler op zit, `cardOpen`: de vangstkaart staat open, `bookView`: "chances" opent het boek op de kansen. Spelerattribuut `BoatOut`: je boot ligt in het water.
 - `screen`: naam van het open scherm of nil: "Market", "Shop", "Book", "Quests", "Map", "Aquarium", "Daily", "Tournament". Er is er hooguit een open. Open met `Store.set("screen", "Book")`, optioneel eerst `Store.set("shopTab", "Rods"|"Bait"|"Bags"|"Boats"|"Skins"|"Premium")`.
 - `zone = { id, deep }`: waar deze speler nu is (Ambience zet dit).
 - `Api.request(action, payload) -> ok, result`; `Api.try` toont een weigering vanzelf als toast.

@@ -51,7 +51,7 @@ Zones.defs = {
 		title = "Kelp Keeper",
 		pageReward = 50000,
 		color = Color3.fromRGB(110, 190, 90),
-		blurb = "Twilight between giant kelp. Many fish here wake up at night.",
+		blurb = "Giant kelp in twilight. Best at night.",
 	},
 	MidnightTrench = {
 		name = "Midnight Trench",

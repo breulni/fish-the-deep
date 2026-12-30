@@ -178,9 +178,10 @@ function QuestsScreen.start()
 	for i = 1, 3 do
 		local v = {}
 		local frame = card(content, UDim2.fromOffset((i - 1) * 290, 160), UDim2.fromOffset(280, 220))
+		-- These limits are screen pixels, the UIScale of a phone does not shrink them; 8 keeps long quests whole.
 		v.title = text(frame, UDim2.fromOffset(12, 6), UDim2.new(1, -24, 0, 52), 22)
 		v.title.TextScaled = true
-		Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 16, Parent = v.title })
+		Kit.make("UITextSizeConstraint", { MaxTextSize = 22, MinTextSize = 8, Parent = v.title })
 		local bar, set = Kit.bar({
 			Position = UDim2.fromOffset(12, 62),
 			Size = UDim2.new(1, -24, 0, 28),
@@ -189,7 +190,7 @@ function QuestsScreen.start()
 		v.bar, v.setBar = bar, set
 		v.reward = text(frame, UDim2.fromOffset(12, 94), UDim2.new(1, -24, 0, 30), 20, Kit.colors.gold)
 		v.reward.TextScaled = true
-		Kit.make("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 16, Parent = v.reward })
+		Kit.make("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 8, Parent = v.reward })
 		v.button = claimButton(frame, {
 			Position = UDim2.fromOffset(12, 126),
 			Size = UDim2.new(1, -24, 0, 86),
