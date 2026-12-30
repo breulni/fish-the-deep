@@ -68,8 +68,9 @@ function FishIcon.new(props: { [string]: any }, speciesId: string, options: { [s
 	local opts = options or {}
 	local base: { [string]: any } = {
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(190, 200, 220),
-		LightColor = Color3.fromRGB(255, 250, 235),
+		-- A cool room with one warm lamp from above: enough shadow to show the shape on dark glass.
+		Ambient = Color3.fromRGB(122, 134, 154),
+		LightColor = Color3.fromRGB(255, 240, 214),
 		LightDirection = Vector3.new(-0.5, -1, -0.7),
 	}
 	for key, value in props do
@@ -80,7 +81,7 @@ function FishIcon.new(props: { [string]: any }, speciesId: string, options: { [s
 	if opts.silhouette then
 		for _, part in model:GetDescendants() do
 			if part:IsA("BasePart") then
-				part.Color = Color3.fromRGB(10, 22, 48)
+				part.Color = Color3.fromRGB(58, 74, 92)
 				part.Material = Enum.Material.SmoothPlastic
 				part.Reflectance = 0
 				-- invisible helpers and see-through effects must not turn into solid blobs

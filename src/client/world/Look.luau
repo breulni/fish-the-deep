@@ -40,6 +40,9 @@ end
 
 -- The part of the look that is the same everywhere.
 function Look.setup()
+	-- A place file built with Rojo opens with the old soft light, whatever the project says.
+	Lighting.LightingStyle = Enum.LightingStyle.Realistic
+	Lighting.PrioritizeLightingQuality = true
 	Lighting.GeographicLatitude = 28
 	Lighting.EnvironmentDiffuseScale = 1
 	Lighting.EnvironmentSpecularScale = 1

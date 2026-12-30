@@ -1,4 +1,4 @@
--- The fight: a tall bar with the player's zone and the fish, read live from Fishing.sim every frame.
+-- The fight: a depth gauge with the player's zone and the fish, read live from Fishing.sim every frame.
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -13,7 +13,7 @@ local ReelView = {}
 
 local HINT_FIGHTS = 3 -- catches after which the player knows how it works
 local BAR_HEIGHT = 440
-local ZONE_IN, ZONE_OUT = Kit.colors.green, Color3.fromRGB(96, 120, 160)
+local ZONE_IN, ZONE_OUT = Color3.fromRGB(150, 226, 214), Color3.fromRGB(190, 176, 168)
 
 local function howTo(): string
 	local input = UserInputService.PreferredInput
@@ -46,55 +46,84 @@ function ReelView.start()
 		Active = false,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 210, 0.5, -6),
-		Size = UDim2.fromOffset(150, BAR_HEIGHT + 62),
+		Size = UDim2.fromOffset(136, BAR_HEIGHT + 64),
 		Parent = root,
 	})
+	-- The lane is a slice of sea: light at the surface, black at the bottom, with a depth scale along the edge.
 	local lane = Kit.make("Frame", {
 		Name = "Lane",
-		BackgroundColor3 = Color3.fromRGB(12, 44, 92),
-		Position = UDim2.fromOffset(12, 14),
-		Size = UDim2.fromOffset(88, BAR_HEIGHT),
+		BackgroundColor3 = Color3.fromRGB(44, 92, 112),
+		BackgroundTransparency = 0.15,
+		Position = UDim2.fromOffset(16, 16),
+		Size = UDim2.fromOffset(76, BAR_HEIGHT),
 		ClipsDescendants = true,
 		Parent = holder,
-	}, { Kit.corner(14) })
+	}, {
+		Kit.corner(6),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.12, 0.13, 0.2)),
+		}),
+	})
+	local laneEdge = Kit.stroke(nil, 0.7)
+	laneEdge.Parent = lane
+	for index = 1, 19 do
+		Kit.line({
+			Position = UDim2.fromScale(0, index / 20),
+			Size = UDim2.fromOffset(if index % 5 == 0 then 16 else 8, 1),
+			Parent = lane,
+		}, nil, if index % 5 == 0 then 0.4 else 0.7)
+	end
 	local zone = Kit.make("Frame", {
 		Name = "Zone",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = ZONE_IN,
-		BackgroundTransparency = 0.25,
-		Size = UDim2.new(1, -6, 0.25, 0),
+		BackgroundTransparency = 0.6,
+		Size = UDim2.fromScale(1, 0.25),
+		ZIndex = 2,
 		Parent = lane,
-	}, { Kit.corner(12), Kit.stroke(Kit.colors.white, 3) })
+	})
+	local zoneEdges = {}
+	for index = 0, 1 do
+		zoneEdges[index + 1] = Kit.line({
+			AnchorPoint = Vector2.new(0, index),
+			Position = UDim2.fromScale(0, index),
+			Size = UDim2.new(1, 0, 0, 3),
+			Parent = zone,
+		}, ZONE_IN, 0)
+	end
 	local fish = Kit.make("Frame", {
 		Name = "Fish",
 		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.15,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(72, 46),
+		Size = UDim2.fromOffset(58, 36),
 		ZIndex = 3,
 		Parent = lane,
-	}, { Kit.corner(23), Kit.stroke(Kit.colors.gold, 3) })
-	local picture = Kit.icon(fish, "fish", 52, Kit.colors.gold)
-	picture.Position = UDim2.fromOffset(10, -3)
+	}, { Kit.corner(18), Kit.stroke(Kit.colors.gold, 0, 1.5) })
+	local picture = Kit.icon(fish, "fish", 40, Kit.colors.gold)
+	picture.AnchorPoint, picture.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
 
 	local meter = Kit.make("Frame", {
 		Name = "Meter",
-		BackgroundColor3 = Kit.colors.ink,
-		Position = UDim2.fromOffset(110, 14),
-		Size = UDim2.fromOffset(28, BAR_HEIGHT),
-		ClipsDescendants = true,
+		BackgroundColor3 = Kit.colors.white,
+		BackgroundTransparency = 0.86,
+		Position = UDim2.fromOffset(106, 16),
+		Size = UDim2.fromOffset(12, BAR_HEIGHT),
 		Parent = holder,
-	}, { Kit.corner(12), Kit.stroke(Kit.colors.glow, 2) })
+	}, { Kit.corner(4) })
 	local fill = Kit.make("Frame", {
 		Name = "Fill",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Parent = meter,
-	}, { Kit.corner(12) })
-	local percent = Kit.title({
+	}, { Kit.corner(4) })
+	local percent = Kit.label({
 		Name = "Percent",
 		Text = "",
+		FontFace = Kit.fontStrong,
 		TextSize = 26,
-		Position = UDim2.fromOffset(0, BAR_HEIGHT + 22),
+		Position = UDim2.fromOffset(0, BAR_HEIGHT + 24),
 		Size = UDim2.new(1, 0, 0, 30),
 		Parent = holder,
 	})
@@ -103,32 +132,37 @@ function ReelView.start()
 		Name = "Hint",
 		Active = false,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, -90, 1, -40),
-		Size = UDim2.fromOffset(400, 84),
+		Position = UDim2.new(0.5, -112, 1, -40),
+		Size = UDim2.fromOffset(440, 84),
 		Parent = root,
 	})
-	local hintText = Kit.title({ Text = "", TextSize = 26, Size = UDim2.fromScale(1, 1), Parent = hint })
+	local hintText = Kit.label({
+		Text = "",
+		FontFace = Kit.fontStrong,
+		TextSize = 24,
+		Size = UDim2.fromScale(1, 1),
+		Parent = hint,
+	})
 
 	local bite = Kit.title({
 		Name = "Bite",
 		Text = "BITE!",
-		TextSize = 96,
-		TextColor3 = Kit.colors.gold,
+		TextSize = 92,
+		TextColor3 = Kit.colors.white,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, -60, 0.36, 0),
 		Size = UDim2.fromOffset(420, 120),
 		Visible = false,
 		Parent = root,
 	})
-	local biteEdge = bite:FindFirstChildOfClass("UIStroke")
-	biteEdge.Thickness = 6
+	local biteShadow = Kit.shade(bite)
 
 	local function flash()
-		bite.Visible, bite.TextTransparency, biteEdge.Transparency = true, 0, 0
+		bite.Visible, bite.TextTransparency, biteShadow.Transparency = true, 0, 0.2
 		Kit.popIn(bite)
 		local info = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.55)
 		TweenService:Create(bite, info, { TextTransparency = 1 }):Play()
-		TweenService:Create(biteEdge, info, { Transparency = 1 }):Play()
+		TweenService:Create(biteShadow, info, { Transparency = 1 }):Play()
 	end
 
 	local function draw()
@@ -136,18 +170,23 @@ function ReelView.start()
 		if not sim then
 			return
 		end
-		zone.Size = UDim2.new(1, -6, sim.params.bar, 0)
+		local color = if sim.inside then ZONE_IN else ZONE_OUT
+		zone.Size = UDim2.fromScale(1, sim.params.bar)
 		zone.Position = UDim2.fromScale(0.5, 1 - sim.bar)
-		zone.BackgroundColor3 = if sim.inside then ZONE_IN else ZONE_OUT
+		zone.BackgroundColor3 = color
+		zone.BackgroundTransparency = if sim.inside then 0.55 else 0.75
+		zoneEdges[1].BackgroundColor3, zoneEdges[2].BackgroundColor3 = color, color
+		laneEdge.Color = if sim.inside then Kit.colors.white else Kit.colors.red
 		fish.Position = UDim2.fromScale(0.5, 1 - sim.fish)
 		fill.Size = UDim2.fromScale(1, sim.meter)
 		fill.BackgroundColor3 = if sim.meter < 0.5
 			then Kit.colors.red:Lerp(Kit.colors.gold, sim.meter * 2)
-			else Kit.colors.gold:Lerp(Kit.colors.green, sim.meter * 2 - 1)
+			else Kit.colors.gold:Lerp(Kit.colors.good, sim.meter * 2 - 1)
 		percent.Text = math.floor(sim.meter * 100) .. "%"
+		-- The rod trembles while the line is about to give way.
 		local shake = 0
 		if not sim.inside and not GuiService.ReducedMotionEnabled then
-			shake = math.sin(os.clock() * 45) * 3
+			shake = math.sin(os.clock() * 45) * 2
 		end
 		holder.Position = UDim2.new(0.5, 210 + shake, 0.5, -6)
 	end

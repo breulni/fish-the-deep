@@ -12,7 +12,8 @@ local TournamentScreen = {}
 
 local ROWS = 50
 local REFRESH = 30
-local MEDALS = { Kit.colors.gold, Color3.fromRGB(215, 225, 240), Color3.fromRGB(230, 150, 90) }
+local ACCENT = Kit.accents.brass
+local MEDALS = { Kit.colors.gold, Color3.fromRGB(204, 212, 222), Color3.fromRGB(206, 146, 104) }
 
 function TournamentScreen.start()
 	local root, gui = Kit.screen("Tournament", 20)
@@ -21,28 +22,34 @@ function TournamentScreen.start()
 		Store.set("screen", nil)
 	end
 	Kit.backdrop({ Parent = root }).Activated:Connect(close)
-	local content, panel = Kit.panel(root, "Tournament", Vector2.new(1000, 570), close)
+	local content, panel = Kit.panel(root, "Tournament", Vector2.new(1000, 570), close, ACCENT)
 
 	local function text(y: number, height: number, size: number, color: Color3?): TextLabel
 		return Kit.label({
 			Text = "",
 			TextSize = size,
 			TextColor3 = color or Kit.colors.white,
-			Position = UDim2.fromOffset(0, y),
-			Size = UDim2.fromOffset(370, height),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(6, y),
+			Size = UDim2.fromOffset(360, height),
 			Parent = content,
 		})
 	end
 
-	text(0, 60, 24).Text = "Catch the heaviest fish this week to win."
-	local timer = text(62, 30, 24, Kit.colors.glow)
+	text(0, 56, 22).Text = "Catch the heaviest fish this week to win."
+	local timer = text(58, 30, 22, ACCENT)
+	timer.FontFace = Kit.fontStrong
 
-	local bestCard = Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark,
-		Position = UDim2.fromOffset(0, 100),
-		Size = UDim2.fromOffset(370, 180),
+	local bestCard = Kit.card({
+		Position = UDim2.fromOffset(0, 98),
+		Size = UDim2.fromOffset(370, 182),
 		Parent = content,
-	}, { Kit.corner(16), Kit.stroke() })
+	})
+	Kit.glow({
+		Position = UDim2.fromOffset(86, 100),
+		Size = UDim2.fromOffset(170, 150),
+		Parent = bestCard,
+	}, ACCENT, 0.24)
 	local iconSlot = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(6, 30),
@@ -50,10 +57,12 @@ function TournamentScreen.start()
 		Parent = bestCard,
 	})
 	Kit.title({
-		Text = "Your best fish",
+		Text = "YOUR BEST FISH",
 		TextSize = 24,
-		Position = UDim2.fromOffset(0, 4),
-		Size = UDim2.new(1, 0, 0, 30),
+		TextColor3 = Kit.colors.soft,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(16, 5),
+		Size = UDim2.new(1, -32, 0, 30),
 		Parent = bestCard,
 	})
 	local function bestText(y: number, height: number, size: number, color: Color3?): TextLabel
@@ -61,23 +70,28 @@ function TournamentScreen.start()
 			Text = "",
 			TextSize = size,
 			TextColor3 = color or Kit.colors.white,
-			Position = UDim2.fromOffset(170, y),
-			Size = UDim2.fromOffset(192, height),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(178, y),
+			Size = UDim2.fromOffset(184, height),
 			Parent = bestCard,
 		})
 	end
-	local bestName = bestText(36, 52, 22)
-	local bestWeight = bestText(92, 36, 30, Kit.colors.gold)
-	local bestRank = bestText(134, 30, 22, Kit.colors.soft)
+	local bestName = bestText(38, 52, 22)
+	local bestWeight = bestText(92, 38, 32)
+	bestWeight.FontFace = Kit.fontStrong
+	local bestRank = bestText(134, 30, 22, ACCENT)
 
-	local prizes = text(288, 104, 20, Kit.colors.soft)
+	local prizes = text(288, 106, 22, Kit.colors.soft)
+	prizes.TextYAlignment = Enum.TextYAlignment.Top
+	Kit.fit(prizes, 20)
 	local claim
 	claim = Kit.button({
 		Text = "Claim prize",
-		TextSize = 30,
-		Color = Kit.colors.green,
+		TextSize = 26,
+		Kind = "primary",
+		Accent = ACCENT,
 		Position = UDim2.fromOffset(0, 398),
-		Size = UDim2.fromOffset(370, 88),
+		Size = UDim2.fromOffset(370, 86),
 		Visible = false,
 		Parent = content,
 	}, function()
@@ -100,7 +114,6 @@ function TournamentScreen.start()
 	)
 	local status = Kit.label({
 		Text = "Loading...",
-		TextSize = 24,
 		TextColor3 = Kit.colors.soft,
 		Size = UDim2.new(1, -16, 0, 60),
 		Parent = list,
@@ -111,12 +124,11 @@ function TournamentScreen.start()
 		if rows[index] then
 			return rows[index]
 		end
-		local frame = Kit.make("Frame", {
-			BackgroundColor3 = Kit.colors.paperDark,
+		local frame = Kit.card({
 			Size = UDim2.new(1, -16, 0, 44),
 			LayoutOrder = index,
 			Parent = list,
-		}, { Kit.corner(10) })
+		})
 		local function column(position: UDim2, size: UDim2, align: Enum.TextXAlignment): TextLabel
 			return Kit.label({
 				TextSize = 22,
@@ -130,10 +142,11 @@ function TournamentScreen.start()
 		end
 		rows[index] = {
 			frame = frame,
-			rank = column(UDim2.fromOffset(10, 0), UDim2.new(0, 52, 1, 0), Enum.TextXAlignment.Left),
+			rank = column(UDim2.fromOffset(16, 0), UDim2.new(0, 46, 1, 0), Enum.TextXAlignment.Left),
 			name = column(UDim2.fromOffset(66, 0), UDim2.new(1, -212, 1, 0), Enum.TextXAlignment.Left),
-			weight = column(UDim2.new(1, -140, 0, 0), UDim2.new(0, 128, 1, 0), Enum.TextXAlignment.Right),
+			weight = column(UDim2.new(1, -144, 0, 0), UDim2.new(0, 128, 1, 0), Enum.TextXAlignment.Right),
 		}
+		rows[index].rank.FontFace, rows[index].weight.FontFace = Kit.fontStrong, Kit.fontStrong
 		return rows[index]
 	end
 
@@ -186,11 +199,14 @@ function TournamentScreen.start()
 			v.frame.Visible = entry ~= nil and index <= ROWS
 			if entry then
 				local mine = entry.userId == game:GetService("Players").LocalPlayer.UserId
-				v.rank.Text = "#" .. entry.rank
+				v.rank.Text = tostring(entry.rank)
 				v.rank.TextColor3 = MEDALS[entry.rank] or Kit.colors.soft
 				v.name.Text = entry.name
 				v.weight.Text = Format.weight(entry.weight)
-				v.frame.BackgroundColor3 = if mine then Kit.colors.blue else Kit.colors.paperDark
+				local edge = v.frame:FindFirstChildOfClass("UIStroke") :: UIStroke
+				edge.Color = if mine then ACCENT else Kit.colors.white
+				edge.Transparency = if mine then 0.15 else 0.9
+				v.frame.BackgroundTransparency = if mine then 0 else 0.5
 			end
 		end
 	end

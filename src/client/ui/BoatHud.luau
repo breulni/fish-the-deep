@@ -21,9 +21,9 @@ local player = Players.LocalPlayer
 local function crewText(): string
 	local crew = player:GetAttribute("Crew") or 1
 	if crew < 2 then
-		return "Crew 1: invite a friend"
+		return `Friends: +{CREW_PERCENT}% XP`
 	end
-	return string.format("Crew %d: +%d%% XP", crew, (crew - 1) * CREW_PERCENT)
+	return string.format("Crew of %d, +%d%% XP", crew, (crew - 1) * CREW_PERCENT)
 end
 
 local function ownBoatNear(position: Vector3): boolean
@@ -81,34 +81,54 @@ function BoatHud.start()
 		Visible = false,
 		Parent = root,
 	})
-	local card = Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paper,
-		BackgroundTransparency = 0.15,
-		Size = UDim2.fromOffset(224, 88),
-		Parent = aboard,
-	}, { Kit.corner(18), Kit.stroke() })
+	local card = Kit.glass({ Name = "Card", Size = UDim2.fromOffset(238, 88), Parent = aboard })
+	-- Speed as on an instrument: a large number with its name next to it.
+	local dial = Kit.make("Frame", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(16, 6),
+		Size = UDim2.fromOffset(160, 46),
+		Parent = card,
+	}, {
+		Kit.make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 8),
+		}),
+	})
+	local speed = Kit.title({
+		Name = "Speed",
+		TextSize = 38,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromScale(0, 1),
+		LayoutOrder = 1,
+		Parent = dial,
+	})
+	Kit.label({
+		Text = "knots",
+		TextColor3 = Kit.colors.soft,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Bottom,
+		Size = UDim2.new(0, 80, 1, -7),
+		LayoutOrder = 2,
+		Parent = dial,
+	})
+	local wheel = Kit.icon(card, "boat", 32, Kit.accents.sea)
+	wheel.Position = UDim2.new(1, -48, 0, 12)
 	local crew = Kit.label({
 		Name = "Crew",
-		TextSize = 22,
-		TextColor3 = Kit.colors.glow,
-		Position = UDim2.fromOffset(10, 6),
-		Size = UDim2.new(1, -20, 0, 48),
-		Parent = card,
-	})
-	local speed = Kit.label({
-		Name = "Speed",
-		TextSize = 22,
-		Position = UDim2.fromOffset(10, 54),
-		Size = UDim2.new(1, -20, 0, 28),
+		TextWrapped = false,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Kit.accents.sea,
+		Position = UDim2.fromOffset(16, 53),
+		Size = UDim2.new(1, -24, 0, 28),
 		Parent = card,
 	})
 	Kit.button({
 		Name = "Leave",
 		Text = "Leave boat",
-		Color = Kit.colors.orange,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(156, 88),
+		Size = UDim2.fromOffset(144, 88),
 		Parent = aboard,
 	}, function()
 		Api.try("leaveBoat")
@@ -116,7 +136,8 @@ function BoatHud.start()
 	local call = Kit.button({
 		Name = "Call",
 		Text = "Call your boat",
-		Color = Kit.colors.green,
+		Kind = "primary",
+		Accent = Kit.accents.sea,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, TOP),
 		Size = UDim2.fromOffset(230, 88),
@@ -134,7 +155,7 @@ function BoatHud.start()
 			crew.Text = crewText()
 			local hull = boat.model.PrimaryPart
 			local moving = if hull then hull.AssemblyLinearVelocity.Magnitude else 0
-			speed.Text = string.format("Speed %d", math.round(moving))
+			speed.Text = tostring(math.round(moving))
 		end
 	end
 	Store.on("boat", refresh)

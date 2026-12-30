@@ -1,11 +1,13 @@
 -- Guides a new player, one short line at a time. It only reads real progress from the profile.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Client = script.Parent.Parent
 local Gear = require(Shared.config.Gear)
 local Hud = require(script.Parent.Hud)
 local Kit = require(script.Parent.Kit)
+local Rail = require(script.Parent.Rail)
 local Store = require(Client.Store)
 
 local Tutorial = {}
@@ -56,40 +58,26 @@ local function arrow(parent: Instance, position: UDim2, rotation: number): Frame
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = position,
-		Size = UDim2.fromOffset(60, 60),
+		Size = UDim2.fromOffset(52, 52),
 		Rotation = rotation,
 		ZIndex = 10,
 		Parent = parent,
 	})
-	-- A shaft and two slanted strokes for the tip, pointing down before rotation.
-	local function stroke(x: number, y: number, width: number, height: number, turn: number)
-		Kit.make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(x, y),
-			Size = UDim2.fromOffset(width, height),
-			Rotation = turn,
-			BackgroundColor3 = Kit.colors.gold,
-			ZIndex = 11,
-			Parent = holder,
-		}, { Kit.corner(7) })
-	end
-	stroke(30, 25, 16, 46, 0)
-	stroke(19, 39, 16, 40, -45)
-	stroke(41, 39, 16, 40, 45)
-	Kit.pulse(holder, 1.3)
+	Kit.glow({ Size = UDim2.fromScale(1.7, 1.7), Parent = holder }, Kit.colors.ink, 0.7)
+	Kit.icon(holder, "down", 52, Kit.accents.brass)
+	Kit.pulse(holder, 1.12)
 	return holder
 end
 
--- A gold rim around a menu button, so the arrow cannot be read as pointing at its neighbour.
+-- A brass rim around a menu button, so the arrow cannot be read as pointing at its neighbour.
 local function rim(button: GuiObject): Frame
-	local edge = Kit.stroke(Kit.colors.gold, 6)
 	local frame = Kit.make("Frame", {
 		Name = "Rim",
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 4,
 		Parent = button,
-	}, { Kit.corner(16), edge })
+	}, { Kit.corner(8), Kit.stroke(Kit.accents.brass, 0, 2) })
 	return frame
 end
 
@@ -114,13 +102,26 @@ function Tutorial.start()
 		Active = false,
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -110),
-		Size = UDim2.fromOffset(520, 60),
+		Size = UDim2.fromOffset(540, 60),
+		BackgroundTransparency = 0.14,
 		Visible = false,
 		Parent = root,
 	})
-	local edge = line:FindFirstChildOfClass("UIStroke")
-	edge.Color, edge.Thickness, edge.Transparency = Kit.colors.gold, 3, 0
-	local text = Kit.title({ Text = "", TextSize = 26, Size = UDim2.fromScale(1, 1), Parent = line })
+	local edge = Kit.line({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 1),
+		Size = UDim2.new(1, -20, 0, 2),
+		Parent = line,
+	}, Kit.accents.brass, 0)
+	Kit.fade("ends").Parent = edge
+	local text = Kit.label({
+		Text = "",
+		FontFace = Kit.fontStrong,
+		TextSize = 24,
+		Position = UDim2.fromOffset(12, 0),
+		Size = UDim2.new(1, -24, 1, 0),
+		Parent = line,
+	})
 
 	local pointer: Frame? = nil
 	local pointed: string? = nil
@@ -159,20 +160,25 @@ function Tutorial.start()
 			ResetOnSpawn = false,
 			Parent = player:WaitForChild("PlayerGui"),
 		})
-		Kit.title({ Text = "SELL HERE", TextSize = 26, Size = UDim2.new(1, 0, 0, 32), Parent = billboard })
-		arrow(billboard, UDim2.new(0.5, 0, 0, 72), 0)
+		Kit.shade(Kit.title({
+			Text = "SELL HERE",
+			TextSize = 26,
+			Size = UDim2.new(1, 0, 0, 32),
+			Parent = billboard,
+		}))
+		arrow(billboard, UDim2.new(0.5, 0, 0, 66), 0)
 		marker = billboard
 		from = Kit.make("Attachment", { Parent = body })
 		to = Kit.make("Attachment", { Position = Vector3.new(0, 2, 0), Parent = market })
 		beam = Kit.make("Beam", {
 			Attachment0 = from,
 			Attachment1 = to,
-			Color = ColorSequence.new(Kit.colors.gold),
-			Transparency = NumberSequence.new(0.35),
-			Width0 = 0.8,
-			Width1 = 0.8,
+			Color = ColorSequence.new(Kit.accents.brass),
+			Transparency = NumberSequence.new(0.5),
+			Width0 = 0.35,
+			Width1 = 0.35,
 			FaceCamera = true,
-			LightEmission = 0.6,
+			LightEmission = 0.4,
 			Parent = body,
 		})
 	end
@@ -191,12 +197,16 @@ function Tutorial.start()
 			pointed = target
 			if button then
 				highlight = if target ~= "cast" then rim(button) else nil
-				-- On top of the cast button. For the menu: right of both columns, so no other button covers it.
+				-- On top of the cast button. For the menu: right of the whole strip, so no other button covers it.
+				local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 				pointer = if target == "cast"
-					then arrow(button, UDim2.new(0.5, 0, 0, -44), 0)
+					then arrow(button, UDim2.new(0.5, 0, 0, -40), 0)
 					else arrow(
 						root,
-						UDim2.fromOffset(254, button.Position.Y.Offset + button.Size.Y.Offset / 2),
+						UDim2.fromOffset(
+							Rail.right(touch) + 34,
+							button.Position.Y.Offset + button.Size.Y.Offset / 2
+						),
 						90
 					)
 			end

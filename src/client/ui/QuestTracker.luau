@@ -1,4 +1,4 @@
--- Small card at the right edge: the story quest (or the closest hunt), and a big Claim button when one is done.
+-- Quiet card at the right edge: the story quest (or the closest hunt), and a Claim button when one is done.
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Api = require(script.Parent.Parent.Api)
 local Format = require(Shared.Format)
@@ -45,41 +45,39 @@ function QuestTracker.start()
 	local holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 94),
-		Size = UDim2.fromOffset(280, 196),
+		Position = UDim2.new(1, -12, 0, 90),
+		Size = UDim2.fromOffset(280, 200),
 		Visible = false,
 		Parent = root,
 	})
 	local card = Kit.button({
 		Name = "Open",
 		Text = "",
-		Color = Kit.colors.paper,
-		Size = UDim2.fromOffset(280, 134),
+		Kind = "glass",
 		Parent = holder,
 	}, function()
 		Store.set("screen", "Quests")
 	end)
 	local title = Kit.label({
-		TextSize = 22,
-		Position = UDim2.fromOffset(12, 8),
-		Size = UDim2.new(1, -24, 0, 78),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(16, 8),
 		Parent = card,
 	})
 	local bar, setBar = Kit.bar({
-		Position = UDim2.fromOffset(12, 92),
-		Size = UDim2.new(1, -24, 0, 30),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 16, 1, -12),
+		Size = UDim2.new(1, -32, 0, 31),
 		Parent = card,
-	}, Kit.colors.glow)
+	}, Kit.accents.ember)
 
 	local quest, slot
 	local claim
 	claim = Kit.button({
 		Name = "Claim",
 		Text = "Claim",
-		TextSize = 34,
-		Color = Kit.colors.green,
-		Size = UDim2.fromOffset(280, 90),
-		Position = UDim2.fromOffset(0, 102),
+		Kind = "primary",
+		Accent = Kit.accents.ember,
 		Visible = false,
 		Parent = holder,
 	}, function()
@@ -90,6 +88,23 @@ function QuestTracker.start()
 		if Api.try("claimQuest", { slot = slot }) then
 			QuestsScreen.celebrate(root, title, "+" .. Format.commas(reward.coins or 0) .. " coins")
 		end
+	end)
+
+	-- A mouse needs less room than a thumb.
+	local touch = false
+	local function layout()
+		local text, button = if touch then 78 else 52, if touch then 86 else 54
+		local height = if claim.Visible then text + 16 else text + 56
+		title.TextSize = if touch then 22 else 19
+		title.Size = UDim2.new(1, -32, 0, text)
+		card.Size = UDim2.fromOffset(280, height)
+		claim.TextSize = if touch then 26 else 22
+		claim.Size = UDim2.fromOffset(280, button)
+		claim.Position = UDim2.fromOffset(0, height + 6)
+	end
+	Kit.onInput(function(isTouch)
+		touch = isTouch
+		layout()
 	end)
 
 	local wasDone = false
@@ -116,8 +131,7 @@ function QuestTracker.start()
 		)
 		claim.Visible = quest.done
 		bar.Visible = not quest.done
-		card.Size = UDim2.fromOffset(280, if quest.done then 96 else 134)
-		title.Size = UDim2.new(1, -24, 0, if quest.done then 76 else 78)
+		layout()
 		if quest.done and not wasDone then
 			Kit.popIn(claim)
 		end

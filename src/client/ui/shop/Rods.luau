@@ -22,6 +22,7 @@ return function(list: Instance, ctx: any)
 			name = rod.name,
 			desc = (if faster > 0 then `Bites come {faster}% faster. ` else "Normal bite speed. ")
 				.. `Catch zone {math.floor(rod.bar * 100 + 0.5)}% of the bar.\nLands fish up to {rod.maxWeight} kg.`,
+			picture = { "rod", id },
 			highlight = profile.rod == id,
 			buttons = { button },
 		})
