@@ -11,23 +11,27 @@ local FishMath = require(Shared.FishMath)
 local FishModels = require(Shared.models.FishModels)
 local Rarity = require(Shared.config.Rarity)
 local Species = require(Shared.config.Species)
+local Swim = require(script.Parent.Swim)
 
 local AquariumView = {}
 
-local RANGE = 70 -- a full tank is about 650 parts
+local RANGE = 70
 local MAX_FISH = 24
-local MOVES_PER_FRAME = 72
+local MOVES_PER_FRAME = 192 -- eight full tanks; a fish is one part, two with a mutation
 local REFRESH = 0.25
 
 export type Swimmer = {
 	model: Model,
-	root: BasePart?, -- set when the model is welded, so only this part has to move
+	root: BasePart, -- the rest is welded to it, so only this part has to move
 	offset: CFrame,
 	frame: CFrame,
 	center: Vector3,
 	radius: Vector3,
 	speed: number,
 	phase: number,
+	style: Swim.Style,
+	length: number,
+	layers: { { part: BasePart, size: Vector3 } }?, -- only for jellyfish, which change shape
 }
 
 -- Small fish stay visible and a whale still fits: about 2 to 6 studs.
@@ -35,7 +39,7 @@ local function displayLength(size: number): number
 	return math.min(1.4 * size ^ 0.55, 6.2)
 end
 
-local function createFish(entry: any, inside: BasePart, parent: Instance): (Model, BasePart?, CFrame, number)
+local function createFish(entry: any, inside: BasePart, parent: Instance): (Model, CFrame, Vector3)
 	local model = FishModels.build(entry.s, entry.m)
 	local extents = model:GetExtentsSize()
 	local longest = math.max(extents.X, extents.Y, extents.Z)
@@ -45,36 +49,41 @@ local function createFish(entry: any, inside: BasePart, parent: Instance): (Mode
 	model:ScaleTo(model:GetScale() * scale)
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") then
-			item.CanCollide, item.CanQuery, item.CanTouch, item.CastShadow = false, false, false, false
+			item.CastShadow = false
+		elseif item:IsA("Light") then
+			item:Destroy() -- a hall full of lamps is too much; the skin glows by itself
 		end
 	end
-	local box = model:GetBoundingBox()
-	-- Models are built facing -Z, so the box centre without rotation is the point to steer.
-	local middle = CFrame.new(box.Position)
-	local weld = (FishModels :: any).weldForMotion
-	local root = if weld then model.PrimaryPart else nil
-	local offset = middle:ToObjectSpace(if root then root.CFrame else model:GetPivot())
-	if weld then
-		weld(model)
-	end
+	-- Models face -Z around the origin; the mesh inside may be turned.
+	local offset = (model.PrimaryPart :: BasePart).CFrame
+	FishModels.weldForMotion(model)
 	model.Parent = parent
-	return model, root, offset, longest * scale
+	return model, offset, extents * scale
 end
 
 function AquariumView.move(swimmer: Swimmer, now: number)
-	local angle = swimmer.phase + now * swimmer.speed
+	local style, seed = swimmer.style, swimmer.phase
+	local angle = seed + Swim.clock(style, now, seed) * swimmer.speed
 	local cos, sin = math.cos(angle), math.sin(angle)
 	local radius = swimmer.radius
-	local bob = angle * 2 + swimmer.phase
+	local bob = angle * 2 + seed
 	local position = swimmer.center + Vector3.new(cos * radius.X, math.sin(bob) * radius.Y, sin * radius.Z)
-	-- Heading is the derivative of the path, with the climb softened so fish do not nose-dive.
-	local heading = Vector3.new(-sin * radius.X, math.cos(bob) * radius.Y * 0.8, cos * radius.Z)
-		* math.sign(swimmer.speed)
-	local goal = swimmer.frame * CFrame.lookAt(position, position + heading) * swimmer.offset
-	if swimmer.root then
-		swimmer.root.CFrame = goal
-	else
-		swimmer.model:PivotTo(goal)
+	local facing = CFrame.new(position)
+	if not style.sideways and not style.rest then
+		-- Heading is the derivative of the path, with the climb softened so fish do not nose-dive.
+		local climb = if style.upright then 0 else math.cos(bob) * radius.Y * 0.8
+		local heading = Vector3.new(-sin * radius.X, climb, cos * radius.Z) * math.sign(swimmer.speed)
+		facing = CFrame.lookAt(position, position + heading)
+	end
+	swimmer.root.CFrame = swimmer.frame
+		* facing
+		* Swim.pose(style, now, seed, swimmer.length)
+		* swimmer.offset
+	if swimmer.layers then
+		local pulse = Swim.pulse(style, now, seed, swimmer.length)
+		for _, layer in swimmer.layers do
+			layer.part.Size = layer.size * pulse
+		end
 	end
 end
 
@@ -90,12 +99,14 @@ function AquariumView.stock(inside: BasePart, list: { any }, parent: Instance): 
 		if type(entry) ~= "table" or not Species.defs[entry.s] then
 			continue
 		end
-		local ok, model, root, offset, length = pcall(createFish, entry, inside, parent)
+		local ok, model, offset, size = pcall(createFish, entry, inside, parent)
 		if not ok then
 			warn("[Aquarium] could not build", entry.s, model)
 			continue
 		end
 		local random = Random.new(index * 7919 + #entry.s)
+		local style = Swim.style(entry.s)
+		local length = math.max(size.X, size.Y, size.Z)
 		local column, row = (index - 1) % columns, (index - 1) // columns
 		local reach = length / 2
 		local room = Vector3.new(
@@ -108,19 +119,35 @@ function AquariumView.stock(inside: BasePart, list: { any }, parent: Instance): 
 		local cy = ((row + 0.5) / rows * 2 - 1) * room.Y * 0.85 + random:NextNumber(-0.4, 0.4)
 		cy = math.clamp(cy, -room.Y, room.Y)
 		local cz = random:NextNumber(-0.5, 0.5) * room.Z
+		local climb = math.min(0.5, room.Y - math.abs(cy))
+		if style.ground then
+			cy, climb = size.Y * (0.5 + style.lift) - half.Y, 0
+		end
+		local layers
+		if style.pulse then
+			layers = {}
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") then
+					table.insert(layers, { part = part, size = part.Size })
+				end
+			end
+		end
 		local swimmer: Swimmer = {
 			model = model,
-			root = root,
+			root = model.PrimaryPart :: BasePart,
 			offset = offset,
 			frame = inside.CFrame,
 			center = Vector3.new(cx, cy, cz),
 			radius = Vector3.new(
 				math.min(random:NextNumber(2, 6), room.X - math.abs(cx)),
-				math.min(0.5, room.Y - math.abs(cy)),
+				climb,
 				math.max(math.min(random:NextNumber(0.8, 2.5), room.Z - math.abs(cz)), 0.15)
 			),
-			speed = random:NextNumber(0.3, 0.65) * (if random:NextNumber() < 0.5 then -1 else 1),
+			speed = random:NextNumber(0.3, 0.65) * style.pace * (if random:NextNumber() < 0.5 then -1 else 1),
 			phase = random:NextNumber(0, math.pi * 2),
+			style = style,
+			length = length,
+			layers = layers,
 		}
 		AquariumView.move(swimmer, os.clock())
 		table.insert(swimmers, swimmer)
