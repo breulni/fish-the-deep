@@ -128,8 +128,8 @@ local function rocks()
 			{ -98, 100, 7, 2 },
 			{ -72, 118, 5, 1.6 },
 			{ -50, 104, 4, 1.4 },
-			{ 58, 122, 5, 1.5 },
-			{ 84, 150, 8, 2.5 },
+			{ 60, 124, 5, 2.4 },
+			{ 82, 152, 8, 3.4 },
 			{ 88, 186, 10, 3 },
 			{ 60, 246, 12, 4 },
 			{ -44, 236, 10, 3 },
@@ -201,7 +201,7 @@ local function water()
 		for _, side in { -1, 1 } do
 			local spot = CFrame.new(center + Vector3.new(side * 52, 0, z))
 				* CFrame.Angles(0.05 * side, z, 0.06)
-			Props.mesh(folder, "Buoy", spot, { height = 11, sink = 2.4 })
+			Props.mesh(folder, "Buoy", spot, { height = 9, sink = 2.2 })
 		end
 	end
 end

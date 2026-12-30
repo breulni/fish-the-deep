@@ -11,7 +11,7 @@ local TIMBER = {
 	Color3.fromRGB(101, 87, 75),
 }
 local TARRED = Color3.fromRGB(62, 52, 45)
-local ROPE = BrickColor.new("Burlap")
+local ROPE = BrickColor.new(Color3.fromRGB(126, 108, 82))
 local BRASS = Color3.fromRGB(176, 138, 74)
 local LETTERS = Color3.fromRGB(236, 224, 198)
 local LAMPLIGHT = Color3.fromRGB(255, 186, 104)
@@ -84,7 +84,7 @@ end
 
 -- A wooden pile from the seabed up; `top` is where it ends above the water.
 function Props.pile(parent: Instance, x: number, z: number, water: number, top: number)
-	local height = 13
+	local height = 10.4
 	local lean = CFrame.Angles(0, random:NextNumber(0, 6), 0)
 		* CFrame.Angles(random:NextNumber(-0.02, 0.02), 0, 0)
 	Props.mesh(parent, "Pile", CFrame.new(x, water + top - height, z) * lean, { height = height })
@@ -100,7 +100,7 @@ function Props.rope(parent: Instance, from: Vector3, to: Vector3, slack: number?
 	local rope = Instance.new("RopeConstraint")
 	rope.Attachment0, rope.Attachment1 = a, b
 	rope.Length = (to - from).Magnitude * (slack or 1.06)
-	rope.Thickness = 0.22
+	rope.Thickness = 0.17
 	rope.Color = ROPE
 	rope.Visible = true
 	rope.Parent = holder
@@ -182,7 +182,7 @@ function Props.lamp(parent: Instance, cframe: CFrame, range: number?)
 	local at = Instance.new("Attachment")
 	at.Position = Vector3.new(0, lamp.Size.Y * 0.2, 0)
 	at.Parent = lamp
-	WorldKit.light(at :: any, LAMPLIGHT, range or 22, 1.1)
+	WorldKit.light(at :: any, LAMPLIGHT, range or 22, 0.75)
 end
 
 -- Rails and rungs to look at, with an invisible truss that lets swimmers climb out.

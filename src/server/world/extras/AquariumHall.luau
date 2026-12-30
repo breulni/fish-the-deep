@@ -22,8 +22,8 @@ local EAVES = FLOOR + 20
 local INNER, OUTER = 15, 31 -- the two rows of columns on each side, from the middle
 
 local M = Enum.Material
-local LIMESTONE = Color3.fromRGB(198, 188, 170)
-local PALE = Color3.fromRGB(214, 206, 190)
+local LIMESTONE = Color3.fromRGB(150, 141, 126)
+local PALE = Color3.fromRGB(132, 125, 114)
 local SLATE = Color3.fromRGB(70, 74, 78)
 local INLAY = Color3.fromRGB(46, 66, 72)
 local BRASS = Color3.fromRGB(168, 130, 70)
@@ -150,7 +150,7 @@ local function roof(folder)
 		deco(folder, Vector3.new(1.7, 0.25, 1.7), globe + Vector3.new(0, 0.75, 0), BRASS, M.Metal)
 		deco(folder, Vector3.new(1.3, 0.2, 1.3), globe - Vector3.new(0, 0.7, 0), BRASS, M.Metal)
 		local lamp = deco(folder, Vector3.one * 1.05, globe, WARM, M.Neon, Enum.PartType.Ball)
-		WorldKit.light(lamp, WARM, 26, 0.9)
+		WorldKit.light(lamp, WARM, 24, 0.5)
 	end
 end
 
@@ -159,10 +159,9 @@ local function role(part: BasePart, name: string): any
 	return part
 end
 
--- A mesh without its own texture, so the theme can colour it.
+-- The library keeps these meshes without a texture, so the theme can colour it.
 local function living(tank, name: string, cframe: CFrame, height: number, color: Color3, roleName: string)
 	local part = WorldKit.mesh("Hall", name, cframe, tank, { height = height, color = color, decor = true })
-	part.TextureID = ""
 	part.Material = if name == "Coral" then M.Limestone else M.Fabric
 	part.CastShadow = false
 	role(part, roleName)
@@ -336,13 +335,13 @@ local function lighting(tank: Model, base: CFrame, colours: any)
 		SLATE,
 		M.Slate
 	)
-	local strip = base * CFrame.new(0, HEIGHT - 0.1, -2)
-	local lamp = role(deco(tank, Vector3.new(LENGTH - 6, 0.2, 0.8), strip, colours.glow, M.Neon), "glow")
+	local strip = base * CFrame.new(0, HEIGHT - 0.1, -DEPTH / 2 + 1)
+	local lamp = role(deco(tank, Vector3.new(LENGTH - 4, 0.2, 0.3), strip, colours.glow, M.Neon), "glow")
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Bottom
 	light.Angle = 160
-	light.Range = 22
-	light.Brightness = 3
+	light.Range = 18
+	light.Brightness = 1.1
 	light.Color = colours.glow
 	light.Shadows = false
 	light.Parent = lamp

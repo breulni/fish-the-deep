@@ -34,10 +34,13 @@ local function shop(cf: CFrame, mesh: string, keeper: string, title: string, scr
 	stall.Name = if screen == "Market" then "Market" else "GearShop"
 	WorldKit.station(stall, screen, action, title)
 	Props.mesh(folder, keeper, cf * CFrame.new(-7.6, 0, -1.4) * CFrame.Angles(0, -0.35, 0), { height = 5.6 })
-	Props.sign(folder, cf * CFrame.new(0, 12.4, -2.6), title, 8, 1.8)
+	for _, side in { -1, 1 } do
+		Props.decor(folder, cf * CFrame.new(side * 3.4, 10.6, -2.6), Vector3.new(0.4, 4, 0.4), Props.TARRED)
+	end
+	Props.sign(folder, cf * CFrame.new(0, 12.3, -2.9), title, 8, 1.8)
 	local glow = Props.decor(folder, cf * CFrame.new(0, 8.2, -3), Vector3.one * 0.4, Props.LAMPLIGHT)
 	glow.Transparency = 1
-	WorldKit.light(glow, Props.LAMPLIGHT, 16, 1.3)
+	WorldKit.light(glow, Props.LAMPLIGHT, 13, 0.6)
 	return stall
 end
 
