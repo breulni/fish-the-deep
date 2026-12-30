@@ -172,6 +172,7 @@ Licht, lucht, weer, wateropspatten, eventbeelden, samenvoegen en testen deed ik 
 - Met echte klikken: werpen, boek, winkel, quests, kaart, dagbeloning, aquarium met vissen erin. Daarna dezelfde schermen op een nagebootste iPhone 7: alles past.
 - Alle vijf zones en beide diepe gebieden bezocht, boot gevaren met het toetsenbord, vanaf de boot gevist, avond, nacht en regen gezien.
 - Zwaarte per beeld op de hoogste stand: 150.000 tot 375.000 driehoeken, 250 tot 620 tekenopdrachten, ongeveer 58 beelden per seconde op deze pc.
+- Het bestand uit `rojo build`, zonder testhulpmiddelen, geopend en gespeeld: 0 fouten en 0 waarschuwingen op client en server, belichting Realistic.
 - Beelden van het eindresultaat staan in `screenshots/`.
 
 **Niet getest**
