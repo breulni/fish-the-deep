@@ -1,6 +1,7 @@
 -- Lofts a planked hull that fits the boat specs in BoatModels: bow at -Z, deck at 1.3, water at -0.4.
 -- o = { width, length, bow, planks, lap (how far a plank steps out), rail, bowRise, sternRise, rake, keel, stern (width
--- of the stern, 0..1), full (0.2 round .. 1 straight sides), bends, belly (height of the bottom plank, 0..1), bands = { [plank] = group }, post }
+-- of the stern, 0..1), full (0.2 round .. 1 straight sides), bends (joints in the bow), belly (height of the bottom
+-- plank, 0..1), bands = { [plank] = group }, post (how far the stem stands above the rail) }
 local DECK = 1.3
 local OPENING = 2.5 -- half the gap in the stern where people step aboard
 

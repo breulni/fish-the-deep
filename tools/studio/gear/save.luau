@@ -1,6 +1,11 @@
--- Builds boats or rods and stores each as a Model in src/shared/assets/Gear<Name>.rbxm (Studio can post 1 MB at most). In Edit mode, through execute_luau, with
--- `lune run tools/serve PORT` running and a function `load(name)` that returns the required module tools/studio/gear/name:
---   return load("save")(load, PORT, { "skiff", "reef" })
+-- Builds boats or rods and stores each as a Model in src/shared/assets/Gear<Name>.rbxm. Studio can post 1 MB at
+-- most, so every model has its own file. In Edit mode, through execute_luau, with `lune run tools/serve PORT` running:
+--   local function load(name)
+--       local m = Instance.new("ModuleScript")
+--       m.Source = game:GetService("HttpService"):GetAsync(`http://localhost:PORT/gear/{name}`, true)
+--       return require(m)
+--   end
+--   return load("save")(load, PORT, { "skiff", "Coral" })
 local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
 local SerializationService = game:GetService("SerializationService")
