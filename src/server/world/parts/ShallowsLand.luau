@@ -90,7 +90,7 @@ local function village()
 		Props.lamp(folder, CFrame.new(ground(lamp[1], lamp[2])) * turn, 24)
 	end
 	Props.mesh(folder, "Nets", CFrame.new(ground(-36, 118)) * CFrame.Angles(0, 0.7, 0), { height = 7 })
-	for _, pile in { { 33, 146, 5.6 }, { -33, 150, 5 }, { -31, 126, 4 } } do
+	for _, pile in { { 33, 146, 5.6 }, { -33, 150, 5 }, { -29, 121, 4 } } do
 		local turn = CFrame.Angles(0, random:NextNumber(0, 6), 0)
 		Props.mesh(folder, "Cargo", CFrame.new(ground(pile[1], pile[2])) * turn, { height = pile[3] })
 	end
@@ -164,8 +164,8 @@ local function growth()
 		{
 			{ -33, 108, 22 },
 			{ -40, 113, 17 },
-			{ 36, 116, 24 },
-			{ 42, 121, 18 },
+			{ 67, 131, 24 },
+			{ 57, 133, 18 },
 			{ -64, 134, 20 },
 			{ 66, 142, 21 },
 			{ 71, 150, 16 },
@@ -175,25 +175,25 @@ local function growth()
 			{ 60, 180, 20 },
 			{ -20, 200, 25 },
 			{ 30, 212, 21 },
-			{ -84, 128, 17 },
-			{ -134, 92, 16 },
+			{ -90, 141, 17 },
+			{ -147, 97, 16 },
 			{ 90, -64, 19 },
 			{ 95, -68, 15 },
 		}
 	do
 		plant("PalmA", palm[1], palm[2], palm[3], 0.4)
 	end
-	scatter("Grass", 62, 2.4, 4.4, 2.3, 9)
-	scatter("Bush", 34, 3, 6, 2.6, 26)
+	scatter("Grass", 46, 2.4, 4.4, 2.3, 9)
+	scatter("Bush", 26, 3, 6, 2.6, 26)
 end
 
 local function water()
 	-- the ketch at anchor frames the view from the quay, its sister lies along the quay
 	local anchor = CFrame.new(center + Vector3.new(74, 0, -22)) * CFrame.Angles(0, 0.75, 0)
-	Props.mesh(folder, "Ketch", anchor, { length = 40, sink = 2.6 })
-	Props.mesh(folder, "Ketch", CFrame.new(center + Vector3.new(41, 0, 57)), { length = 36, sink = 2.4 })
+	Props.mesh(folder, "Ketch", anchor, { length = 40, sink = 3.6 })
+	Props.mesh(folder, "Ketch", CFrame.new(center + Vector3.new(41, 0, 62)), { length = 36, sink = 3.4 })
 	Props.rope(folder, center + Vector3.new(29.4, 5.4, 71.6), center + Vector3.new(36, 4, 70), 1.1)
-	for _, boat in { { -24, 92, 0.5 }, { 52, 112, -0.9 } } do
+	for _, boat in { { -24, 92, 0.5 }, { 64, 116, -0.9 } } do
 		local spot = CFrame.new(ground(boat[1], boat[2])) * CFrame.Angles(0, boat[3], 0.12)
 		WorldKit.mesh("Common", "Rowboat", spot, folder, { length = 13, sink = 0.5 })
 	end

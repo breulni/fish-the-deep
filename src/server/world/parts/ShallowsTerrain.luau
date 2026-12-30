@@ -59,9 +59,9 @@ local FLATS = {
 local PATHS = {
 	{ { 0, 98 }, { 1, 122 }, { -2, 150 }, { 4, 178 } },
 	{
-		{ -1, 134 },
-		{ -34, 134 },
-		{ -74, 140 },
+		{ -1, 130 },
+		{ -34, 127 },
+		{ -72, 134 },
 		{ -110, 116 },
 		{ -132, 78 },
 		{ -142, 20 },
@@ -142,7 +142,9 @@ function Terrain.height(x: number, z: number): (number, number)
 		end
 	end
 	hill *= (1 - flat) * smooth(2, 16 - headland * 9, inland)
-	local rough = 1 + noise(x, z, 12, 5) * 0.55
+	-- broken ground instead of smooth cones, and a low ridge that ties the headland together
+	local rough = 0.85 + noise(x, z, 19, 5) * 0.9 + noise(x, z, 8, 8) * 0.55
+	hill += headland * (1 - flat) * smooth(2, 15, inland) * math.max(1.5 + noise(x, z, 21, 9) * 9, 0)
 	-- a trodden path is a little lower and smoother than the ground beside it
 	local trail = 1 - smooth(4, 10, pathDistance(x, z))
 	local bumps = (hill * rough + dunes) * (1 - trail) + hill * 0.78 * trail
@@ -154,7 +156,7 @@ local function groundMaterial(x: number, z: number, y: number, rocky: number, sl
 	if y < -14 then
 		return if patch > 0.25 then Enum.Material.Rock else Enum.Material.Sand
 	end
-	if rocky > 0.3 and (y < 2.2 or slope > 0.75) then
+	if rocky > 0.3 and (y < 2.2 or slope > 0.95) then
 		return if patch > 0.1 then Enum.Material.Slate else Enum.Material.Rock
 	end
 	if slope > 1.05 then

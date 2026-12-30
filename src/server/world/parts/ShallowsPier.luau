@@ -46,8 +46,8 @@ end
 
 local function quay()
 	-- boards run along the front edge
-	Props.deck(folder, at(0, DECK, 72), at(0, DECK, 42), 60, 2, 3)
-	Props.deck(folder, at(0, DECK, 106), at(0, DECK, 72), 14, 2)
+	Props.deck(folder, at(0, DECK, 72), at(0, DECK, 42), 60, 1.5, 3)
+	Props.deck(folder, at(0, DECK, 106), at(0, DECK, 72), 14, 1.6)
 	supports(at(-29, 0, 42.8), at(29, 0, 42.8), 6)
 	supports(at(-28, 0, 57), at(28, 0, 57), 3)
 	for _, side in { -1, 1 } do
@@ -61,8 +61,8 @@ local function quay()
 	Props.ladder(folder, turned(30.8, 47, 90))
 
 	Props.mesh(folder, "Cargo", turned(24.5, 66, 200), { height = 5.4 })
-	Props.mesh(folder, "Cargo", turned(-15.5, 68.2, 80), { height = 4 })
-	Props.mesh(folder, "Nets", turned(-26.6, 66.4, 90), { height = 6.4 })
+	Props.mesh(folder, "Cargo", turned(-27.6, 69, 80), { height = 3.8 })
+	Props.mesh(folder, "Nets", turned(-19, 69, 0), { height = 6 })
 
 	local market = shop(facing(20, 52, 4, 65), "Market", "Monger", "Fish Market", "Market", "Sell")
 	WorldKit.tag(market, "Market")

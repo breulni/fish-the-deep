@@ -103,9 +103,9 @@ local function roof(folder)
 			local line = beam + Vector3.new(0, 0.95, 0)
 			deco(folder, Vector3.new(ROOF_LENGTH + 0.4, 0.3, 2.7), line, BRASS, M.Metal)
 		end
-		local middle = CENTER_Z + side * (INNER + OUTER) / 2
+		local middle = CENTER_Z + side * 24.5
 		local slope = CFrame.new(CENTER_X, EAVES + 2.6, middle) * CFrame.Angles(side * 0.07, 0, 0)
-		block(folder, Vector3.new(ROOF_LENGTH + 2, 0.7, OUTER - INNER + 5), slope, SLATE, M.Slate)
+		block(folder, Vector3.new(ROOF_LENGTH + 2, 0.7, 24), slope, SLATE, M.Slate)
 		-- the warm timber ceiling you see from below
 		local ceiling = slope * CFrame.new(0, -0.45, 0)
 		deco(
@@ -180,8 +180,6 @@ local function scenery(tank: Model, base: CFrame, colours: any, random: Random)
 			{ left, 3, 5.6 },
 			{ left + 3.4, 2, 2.8 },
 			{ right, 3.2, 4.2 },
-			{ right - 3, 1, 1.9 },
-			{ 0.5, 3.8, 1.8 },
 		}
 	do
 		local options = { height = rock[3], sink = rock[3] * 0.18, decor = true }
