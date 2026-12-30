@@ -1,0 +1,23 @@
+{
+  "name": "FishTheDeep",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerStorage": { "UnitTest": { "$path": "tests" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "Lighting": { "$properties": { "LightingStyle": "Soft", "PrioritizeLightingQuality": true } },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 128,
+        "StreamingTargetRadius": 768,
+        "StreamOutBehavior": "Opportunistic",
+        "FallenPartsDestroyHeight": -600
+      }
+    }
+  }
+}

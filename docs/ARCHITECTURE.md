@@ -1,0 +1,96 @@
+# Architectuur
+
+De server beslist alles. De client stuurt intenties en tekent wat de server vertelt.
+
+```
+src/shared/config     cijfers: Rarity, Zones, Species, Mutations, Gear, Events, Skins, Products, ambience/<Zone>
+src/shared/models     FishModels, RodModels, BoatModels: low poly modellen uit parts, gebouwd in code
+src/shared            FishMath (kansen, waarde), ReelSim (gevecht), Levels, Format, WorldState
+src/server/logic      pure spelregels op gewone tabellen, zonder Roblox-services; hier horen de unittests bij
+src/server/services   een bestand per systeem met start(); Main.server start ze allemaal vanzelf
+src/server/world      WorldKit (bouwhulp), WorldBuilder, zones/<ZoneId>, extras/<Naam>
+src/client            Store, Api, Fishing (een visronde), Controls (invoer)
+src/client/world      3D-weergave, elk bestand met start() start vanzelf
+src/client/ui         Kit (stijl), FishIcon, een bestand per scherm, elk bestand met start() start vanzelf
+tests                 specs: lune run tools/test [filter]
+tools                 testharnas, sync-server; tools/studio staat nooit in de gepubliceerde game
+```
+
+Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, Profiles, Router en PlayerData hoef je niet aan te passen.
+
+## Regels voor code
+- Tabs, regels tot 110 tekens, `stylua` en `selene` moeten schoon zijn. Tools staan in `~/.rokit/bin`.
+- Kleine modules, Engelse namen, commentaar alleen voor het waarom. Teksten in de game kort en in eenvoudig Engels (spelers vanaf 9 jaar).
+- Pure logica in `src/server/logic` krijgt tijd en toeval als argument, zodat tests ze sturen.
+- Alles uit de client is verdacht: controleer type, NaN, bereik, bezit en herhaling. Een tabelindex met NaN geeft een error.
+- Gebruik `task`, `:Once`, `Player:LoadCharacterAsync`, `UserInputService.PreferredInput`, Input Action System. Geen verouderde API's.
+- Telefoons: weinig parts, geen schaduw op kleine parts, geen lus per vis per frame als een tween volstaat.
+
+## Server
+- `Router.on(action, handler(player, payload) -> ok, result|message)`. Payload is altijd een tabel, inhoud niet gecontroleerd.
+- `Profiles.get(player) -> data, flags` (nil als niet geladen). Na elke wijziging `Profiles.changed(player)`; de client krijgt dan een nieuw "profile".
+- `Profiles.addView(key, fn(data, flags, player))` voegt een berekend veld toe aan het profiel van de client.
+- `Bus.on(event, fn(player, info))`: "loaded", "catch", "sell", "buy", "unlock", "level", "page". Velden staan in Bus.luau.
+- `Net.push(player, channel, data)` en `Net.broadcast(channel, data)`.
+- `flags`: doubleSell, vip, randomItemsRestricted.
+- `player:GetAttribute("Crew")`: aantal mensen op dezelfde boot (BoatService), `"Title"`: titel boven het hoofd, `"Vip"`: boolean.
+- Vorm van een save: `logic/PlayerData.template()`. Alle velden bestaan al. Zet een aantal op 0 in plaats van nil, want Reconcile vult ontbrekende sleutels weer aan.
+
+### Acties
+| Actie | Payload | Wie |
+|---|---|---|
+| cast, cancelCast, reel | target / - / steps, toggles | FishingService (klaar) |
+| sell, keep | ids? / id, keep | StoreService (klaar) |
+| buyRod, buyBag, buyBait, buyBoat, unlockZone | id (bag: volgende tier) | StoreService (klaar) |
+| equip | kind = rod, bait, boat, title; id | StoreService (klaar) |
+| claimPage | zoneId | StoreService (klaar) |
+| travel, dive | zoneId / - | TravelService (klaar) |
+| claimQuest | slot = "story", 1, 2 of 3 | QuestService |
+| claimDaily, claimDailyQuest | - | DailyService |
+| getTournament, claimTournament | - | TournamentService |
+| spawnBoat, leaveBoat | - / - | BoatService |
+| aquariumPlace, aquariumTake | id, slot / slot | AquariumService |
+| aquariumBuySlot, aquariumBuyTheme, aquariumTheme | - / id / id | AquariumService |
+| buyWithCoins | key uit Products of Skins | ShopService |
+| equipSkin | kind = rod of boat, id ("" = geen) | ShopService |
+| devPurchase | key; alleen in Studio, alleen als id = 0 | ShopService |
+
+## Client: Store-sleutels
+- `profile`: de hele save zonder receipts, plus `flags`, `xpNeed`, `bagSize` en de velden hieronder. Elke keer een nieuwe tabel.
+  - `questsView = { story = Quest?, hunts = { Quest, Quest, Quest } }`, `Quest = { id, text, hint?, progress, goal, reward = { coins, xp?, baits? = { Lucky = 2 } }, done }`
+  - `dailyView = { canClaim, day = 1..7, streak, rewards = { { coins, baits? }, ... 7 } }`
+  - `dailyQuestView = { text, progress, goal, reward, done, claimed, endsAt }` (endsAt in os.time)
+  - `tournamentView = { week, endsAt, best, species, prize = { coins, baits }? }` (prize: klaar om op te halen)
+- `fishing = { phase = "idle"|"casting"|"waiting"|"reel"|"landing", target }`. Tijdens "reel" lees je live `Fishing.sim` (fish, bar, meter, inside, params.bar; 0 is onder, 1 is boven).
+- `catch`: resultaat van een vangst `{ fish, value, isNew, newMutation, record, xp, level? }`. `escaped`: verandert als een vis ontsnapt.
+- `cast` (van de server, voor iedereen): `{ userId, phase = "waiting"|"reel"|"caught"|"escaped"|"cancelled", target?, rod?, skin?, info? = { s, m } }`.
+- `announce = { text, color }` voor chat en banner. `arrived = { zoneId, deep }` na reizen.
+- `toast`: via `Store.toast(text, "good"|"bad"|"info")`.
+- `screen`: naam van het open scherm of nil: "Market", "Shop", "Book", "Quests", "Map", "Aquarium", "Daily", "Tournament". Er is er hooguit een open. Open met `Store.set("screen", "Book")`, optioneel eerst `Store.set("shopTab", "Rods"|"Bait"|"Bags"|"Boats"|"Skins"|"Premium")`.
+- `zone = { id, deep }`: waar deze speler nu is (Ambience zet dit).
+- `Api.request(action, payload) -> ok, result`; `Api.try` toont een weigering vanzelf als toast.
+
+## Schermindeling (ontwerp 1100 x 620, Kit.screen schaalt)
+Een telefoon schaalt tot ongeveer 0,5: knoppen die je tijdens het spelen gebruikt zijn minstens 86 hoog, tekst minstens 22.
+Links onder zit de duimstick, rechts onder de springknop (laat 190 x 190 vrij), bovenaan de Roblox-knoppen.
+- Linksboven: munten, level, rugzak (Hud). Linkerrand midden: menuknoppen (Hud).
+- Midden boven: zone, weer en event (WeatherHud). Daaronder toasts (Toasts), vanaf y = 110.
+- Rechts, y 90 tot 300: questtracker (QuestTracker). Rechts onder, links van de springknop: grote werpknop (Hud).
+- Midden onder: gekozen aas (Hud). Midden: gevecht (ReelView) en vangstkaart (CatchCard).
+- Schermen openen in het midden via Kit.panel met Kit.backdrop, DisplayOrder 20; HUD is 5; ReelView 10; CatchCard 30.
+
+## Wereld
+Alles wordt uit code gebouwd, zodat het in git staat. Zee: y = 0, bodem y = -40, zones liggen langs -Z met 760 studs ertussen (`Zones.center`). De diepe gebieden liggen los op `Zones.deepCenter` met een eigen wateroppervlak op y = -300.
+- `zones/<ZoneId>.luau` geeft `{ build = function(folder, center, deepCenter) }`. Bouw alleen in `folder`.
+- Vaarroute: |x| < 45 blijft vrij van vaste objecten, van zone tot zone (in Sunny Shallows vanaf z = 40 naar -Z).
+- Verplicht per zone: `WorldKit.arrival(...)` (naam "Arrival", voorkant naar het water, water binnen 25 studs), een kraam met tag "Market" en `WorldKit.station(part, "Market", "Sell", "Fish Market")`, een part met tag "BoatDock" en attribuut ZoneId op waterhoogte met de voorkant naar open water en 16 x 30 studs vrij, trapjes of hellingen zodat je uit het water komt.
+- Diepe zones ook: arrival met naam "DeepArrival" in het diepe gebied, daar een Market, en twee duikklokken: part met tag "DiveBell", attributen ZoneId en Down (true boven, false beneden) en een ProximityPrompt met attribuut Action = "dive".
+- Decor boven water waar geworpen wordt: `WorldKit.decor` (CanQuery uit), anders blokkeert het de lijn. Budget per zone: 900 parts, 25 lampen.
+- Reserveringen in Sunny Shallows: x 120 tot 320, z -80 tot 200 is voor de aquariumhal (extras/AquariumHall). Part met tag "TournamentBoard" (12 x 8) voor de ranglijst.
+- Licht per zone: `src/shared/config/ambience/<ZoneId>.luau`:
+  `{ surface = Look, deep = Look? }`, `Look = { ambient, outdoor, brightness, fogColor, fogDensity (0..1), haze (0..10), waterColor, waterTransparency, tint, saturation, contrast, bloom (0..2), darkness (0..1: hoeveel de zon genegeerd wordt) }`.
+
+## Testen
+- `lune run tools/test [filter]` draait alle specs buiten Studio.
+- Studio: `lune run tools/serve <poort>` en dan de puller uit `tools/studio/sync.luau`.
+- Speeltest zonder handen: `ReplicatedStorage.DevClient:Invoke("fish", 3, 60)` op de client, `ServerStorage.Dev:Invoke("unlockAll")` op de server.
