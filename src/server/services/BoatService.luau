@@ -20,6 +20,7 @@ local TICK = 0.2
 local BOARD_RANGE = 30
 local LEAVE_RANGE = 45 -- this close to a dock, "Leave boat" puts you on the dock
 local HOLD_SECONDS = 0.7 -- after a correction the server keeps the boat for a moment
+local SIT_TRIES, SIT_CHECK_SECONDS = 4, 0.35 -- together shorter than Boats.CLAIM_SECONDS
 local GROUP = "Boats"
 
 local fleet = Boats.new()
@@ -135,15 +136,22 @@ local function standUp(humanoid: Humanoid): boolean
 	return humanoid.SeatPart == nil
 end
 
+-- A slow connection can shake somebody loose right after sitting down, so look again before calling it done.
 local function place(entry, player: Player, index: number)
-	local humanoid, root = body(player)
 	local seat = entry.seats[index]
-	if not humanoid or not root or not seat:IsDescendantOf(workspace) then
-		return
-	end
-	if not seat.Occupant and (humanoid.Parent :: any):IsA("Model") then
-		(humanoid.Parent :: Model):PivotTo(seat.CFrame * CFrame.new(0, 2.5, 0))
-		seat:Sit(humanoid)
+	for _ = 1, SIT_TRIES do
+		local humanoid, root = body(player)
+		if not humanoid or not root or not seat:IsDescendantOf(workspace) then
+			return
+		end
+		if not seat.Occupant then
+			(humanoid.Parent :: Model):PivotTo(seat.CFrame * CFrame.new(0, 2.5, 0))
+			seat:Sit(humanoid)
+		end
+		task.wait(SIT_CHECK_SECONDS)
+		if seat.Occupant then
+			return
+		end
 	end
 end
 
@@ -157,11 +165,13 @@ local function seatPeople(entry, moves)
 		end
 	end
 	for _, move in moves do
-		local player = Players:GetPlayerByUserId(move.user)
-		if player then
-			place(entry, player, move.seat)
-		end
-		Boats.release(entry.boat, move.user)
+		task.spawn(function()
+			local player = Players:GetPlayerByUserId(move.user)
+			if player then
+				place(entry, player, move.seat)
+			end
+			Boats.release(entry.boat, move.user)
+		end)
 	end
 end
 

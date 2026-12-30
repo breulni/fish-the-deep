@@ -381,6 +381,8 @@ local function stress(count: number)
 	task.wait(15)
 	check("event is on for everybody", report(list[8]).event == "Migration", report(list[8]).event)
 
+	check("still four aboard", list[2]:GetAttribute("Crew") == 4, list[2]:GetAttribute("Crew"))
+
 	-- The skipper and an angler on the pier leave with their lines out, two new players walk in.
 	channel:InvokeClient(list[1], "leaveTest")
 	channel:InvokeClient(list[5], "leaveTest")
@@ -393,7 +395,16 @@ local function stress(count: number)
 		#Players:GetPlayers()
 	)
 	task.wait(2)
-	check("a crew member took the wheel", list[2]:GetAttribute("Crew") == 3, list[2]:GetAttribute("Crew"))
+	local crew = {}
+	for index = 2, 4 do
+		local humanoid = list[index].Character and list[index].Character:FindFirstChildOfClass("Humanoid")
+		local seat = humanoid and humanoid.SeatPart
+		table.insert(
+			crew,
+			`{list[index].Name} {seat and seat.Name or "loose"} {humanoid and humanoid.Health}`
+		)
+	end
+	check("a crew member took the wheel", list[2]:GetAttribute("Crew") == 3, table.concat(crew, ", "))
 	for _, player in Players:GetPlayers() do
 		channel:InvokeClient(player, "fishing", true)
 	end
