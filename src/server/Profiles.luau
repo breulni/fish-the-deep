@@ -62,6 +62,10 @@ function Profiles.flush()
 		dirty[player] = nil
 		local view = Profiles.view(player)
 		if view then
+			-- Other players see these through CastView and Titles.
+			player:SetAttribute("Rod", view.rod)
+			player:SetAttribute("RodSkin", view.rodSkin)
+			player:SetAttribute("Title", view.title)
 			Net.push(player, "profile", view)
 		end
 	end

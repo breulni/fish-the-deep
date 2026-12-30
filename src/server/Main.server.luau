@@ -49,11 +49,9 @@ local function updateStats(player: Player)
 	if data and stats then
 		(stats :: any).Level.Value = data.level;
 		(stats :: any).Caught.Value = data.stats.catches
-		player:SetAttribute("Title", data.title)
 	end
 end
 Bus.on("catch", updateStats)
-Bus.on("page", updateStats)
 Bus.on("loaded", updateStats)
 
 Players.PlayerAdded:Connect(join)
