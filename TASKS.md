@@ -31,13 +31,13 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] [model: sonnet, effort: medium] Zelftest fase 3: alle vijf zones solo bereikbaar en speelbaar, dieper voelt beter en vreemder, muis en touch, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 4: aquarium, dagelijkse terugkeer en afwerking
-- [ ] [model: sonnet, effort: medium] [parallel] Aquarium: mooiste vissen plaatsen, andere spelers kunnen kijken, extra ruimte met munten en Robux, server valideert bezit en plaatsing.
-- [ ] [model: opusplan, effort: medium] Dagelijkse beloning tot dag 7, dagelijkse vangst-quest en wekelijks zwaarste-vis-toernooi met leaderboard. Server bepaalt dag, voortgang en ranglijst.
-- [ ] [model: opus, effort: high] Robux-shop uit GAME.md: geluksaas-pakketten, 2x verkoop, boot- en hengel-skins, extra aquarium, VIP-titel, private server. Server-side verwerkt, test-aankopen werken, alles ook gratis haalbaar, geen pay-to-win.
-- [ ] [model: sonnet, effort: medium] [parallel] Graphics-ronde: vismodellen en mutatie-gloed, water en licht per zone, vangst-effecten en geluid. Vlot houden op een gsm.
-- [ ] [model: sonnet, effort: medium] [parallel] Mobiele UI-controle: werpen, inhalen, verkopen, boek en shop met touch, alles leesbaar op klein scherm, geen knoppen onder Roblox-UI.
-- [ ] [model: opus, effort: high] Anti-cheat-ronde: vervalste verzoeken testen voor vangst, zeldzaamheid, mutatie, gewicht, verkoop, quests, toernooi en aankopen. Server weigert alles wat niet klopt.
-- [ ] [model: sonnet, effort: medium] Volledige zelftest fase 4: eerste minuut begrijpelijk, sessie van 15 minuten met quest en upgrade-doel, shop eerlijk, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
+- [x] [model: sonnet, effort: medium] [parallel] Aquarium: mooiste vissen plaatsen, andere spelers kunnen kijken, extra ruimte met munten en Robux, server valideert bezit en plaatsing.
+- [x] [model: opusplan, effort: medium] Dagelijkse beloning tot dag 7, dagelijkse vangst-quest en wekelijks zwaarste-vis-toernooi met leaderboard. Server bepaalt dag, voortgang en ranglijst.
+- [x] [model: opus, effort: high] Robux-shop uit GAME.md: geluksaas-pakketten, 2x verkoop, boot- en hengel-skins, extra aquarium, VIP-titel, private server. Server-side verwerkt, test-aankopen werken, alles ook gratis haalbaar, geen pay-to-win.
+- [x] [model: sonnet, effort: medium] [parallel] Graphics-ronde: vismodellen en mutatie-gloed, water en licht per zone, vangst-effecten en geluid. Vlot houden op een gsm.
+- [x] [model: sonnet, effort: medium] [parallel] Mobiele UI-controle: werpen, inhalen, verkopen, boek en shop met touch, alles leesbaar op klein scherm, geen knoppen onder Roblox-UI.
+- [x] [model: opus, effort: high] Anti-cheat-ronde: vervalste verzoeken testen voor vangst, zeldzaamheid, mutatie, gewicht, verkoop, quests, toernooi en aankopen. Server weigert alles wat niet klopt.
+- [x] [model: sonnet, effort: medium] Volledige zelftest fase 4: eerste minuut begrijpelijk, sessie van 15 minuten met quest en upgrade-doel, shop eerlijk, geen errors. Commit, push, merge na geslaagde tests, LOG.md.
 
 ## Fase 5: lanceerbaar
 - [ ] [model: sonnet, effort: medium] Lobby en samen spelen afwerken: vrienden joinen, private servers werken, lege servers sluiten netjes, nieuwe speler landt altijd in Sunny Shallows met een duidelijke eerste opdracht.
