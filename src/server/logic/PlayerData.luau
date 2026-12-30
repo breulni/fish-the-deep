@@ -31,7 +31,7 @@ function PlayerData.template()
 		quests = { story = 1, progress = 0, hunts = {}, huntCount = 0 },
 		daily = { lastDay = 0, streak = 0 },
 		dailyQuest = { day = 0, progress = 0, claimed = false },
-		tournament = { week = 0, best = 0, species = "", claimedWeek = 0 },
+		tournament = { week = 0, best = 0, species = "", claimedWeek = 0, lastWeek = 0, lastBest = 0 },
 		skins = { rod = {}, boat = {} },
 		rodSkin = "",
 		boatSkin = "",
