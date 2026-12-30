@@ -137,12 +137,12 @@ Bronnen: https://create.roblox.com/docs/production/publishing/experience-icons e
 
 Prompts voor een beeldgenerator (de drie varianten uit THUMBNAIL.md):
 
-1. `Low poly 3D game art, bright high-contrast colors. A tiny cartoon fisher in a small boat on dark ocean water, pulling up a gigantic glowing fantasy deep-sea fish ten times their size, bursting out of the water with splashes. One clear focal point, big bold text "SECRET FISH?!" at the top. 16:9, original characters, no logos, friendly not scary.`
-2. `Low poly 3D game art. An enormous glowing purple fantasy fish with crystal fins in a dark underwater crystal cave, intense glow, high contrast, a tiny fisher for scale. Big bold text "1 IN 5000!" at the top. 16:9, original design, no logos.`
-3. `Low poly 3D game art. A small cartoon diver with a flashlight facing a row of friendly, mysterious glowing eyes in the deep sea, dark blue background, bright cyan and magenta light. Big bold text "FISH THE DEEP!" at the top. 16:9, original characters, no logos, curious mood, not horror.`
-- **Icoon:** `Low poly 3D game art, square. Close-up of one giant glowing fantasy fish face with a tiny fisher below, dark deep blue background, very high contrast, no text.`
+1. `Cinematic realistic 3D game key art, stylised realism, natural proportions, moody volumetric light, wet surfaces, rich detail. A small fisher in a weathered wooden boat with a warm lantern on dark ocean water, pulling up a gigantic glowing fantasy deep-sea fish ten times their size, bursting out of the water with splashes. One clear focal point, high contrast, big bold text "SECRET FISH?!" at the top. 16:9, original characters, no logos, awe instead of fear.`
+2. `Cinematic realistic 3D game key art, stylised realism, natural proportions, moody volumetric light, wet surfaces, rich detail. An enormous glowing purple fantasy fish with crystal fins in a dark underwater crystal cave, intense glow, high contrast, a tiny fisher for scale. Big bold text "1 IN 5000!" at the top. 16:9, original design, no logos.`
+3. `Cinematic realistic 3D game key art, stylised realism, natural proportions, moody volumetric light, wet surfaces, rich detail. A small diver with a flashlight facing a row of mysterious glowing eyes in the deep sea, near-black blue background, cyan and violet bioluminescence. Big bold text "FISH THE DEEP!" at the top. 16:9, original characters, no logos, curious mood, not horror.`
+- **Icoon:** `Cinematic realistic 3D game key art, stylised realism, natural proportions, moody volumetric light, wet surfaces, rich detail. Square. Close-up of one giant glowing deep-sea fish with a tiny fisher in a boat below, dark deep blue background, very high contrast, no text.`
 
-Let op bij variant 2: THUMBNAIL.md noemt een gouden vis met "1 IN 5000!", maar Golden is in de game ongeveer 1 op 500. 1 op 5.000 is de **Abyssal** mutatie (paars, alleen in de twee diepste zones). Daarom staat er hierboven een paarse vis, zodat de tekst klopt.
+Let op bij variant 2: 1 op 5.000 is de **Abyssal** mutatie (paars, alleen in de twee diepste zones). De vis moet dus paars zijn, anders klopt de tekst niet.
 
 THUMBNAIL.md wil elke variant een week testen. Roblox kan ook 2 tot 5 thumbnails tegelijk actief houden en zelf verdelen ("thumbnail personalization"), met cijfers per afbeelding. Dat is het makkelijkst.
 
@@ -194,11 +194,19 @@ Als een speler vraagt zijn account te wissen, stuurt Roblox je een bericht. Jij 
 | Wat | Waar |
 |---|---|
 | Voortgang (munten, vissen, uitrusting, aankopen) | DataStore `PlayerData_v1`, sleutel `User_<userid>` |
-| Wekelijkse toernooiscore | OrderedDataStores van het toernooi, één per week: zie TournamentService voor de namen en sleutels |
+| Wekelijkse toernooiscore | OrderedDataStore `Tournament_v1_<weeknummer>`, één per week, sleutel is de userid als tekst |
 
 **Automatisch (aanbevolen):** Dashboard > game > Configurations > **Data stores manager** > tabblad **RTBF Deletion** > Create Template.
 - Type *Standard Key*, data store `PlayerData_v1`, patroon `User_{UserId}` (scope `global`). `{UserId}` precies zo schrijven.
-- Voor het toernooi: type *Ordered Key* per weekstore, met het sleutelpatroon uit TournamentService. Controleer of een vaste naam per week nodig is; dan moet je sjablonen bijwerken of de oude weken met de hand wissen (maximaal 100 sjablonen).
+- Voor het toernooi: type *Ordered Key* per weekstore (`Tournament_v1_<weeknummer>`), sleutelpatroon `{UserId}`. Controleer of een vaste naam per week nodig is; dan moet je sjablonen bijwerken of de oude weken met de hand wissen (maximaal 100 sjablonen).
 
 Kijk daarna bij elk RTBF-bericht of de gegevens echt weg zijn, ook die buiten de sjablonen vallen.
 Bronnen: https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten en https://create.roblox.com/docs/production/publishing/RTBF-and-creators
+
+## 8. 3D-modellen en eigendom
+
+De modellen in de nieuwe stijl zijn gemaakt met de modelgenerator van Roblox Studio. Studio heeft ze daarbij **privé op jouw account** opgeslagen (Creator Dashboard > Development Items). Ze zijn niet openbaar en kosten niets.
+
+- **Publiceer je op je eigen account:** niets doen.
+- **Publiceer je onder een groep:** de groep heeft dan toestemming nodig voor die modellen. Studio vraagt daar bij het publiceren om; kies "Grant" of "Allow". Controleer daarna in de gepubliceerde privégame of alle vissen, boten en gebouwen zichtbaar zijn. Een onzichtbaar model betekent dat de toestemming ontbreekt.
+- Verwijder of archiveer deze modellen niet, dan verdwijnen ze uit de game.
