@@ -6,16 +6,17 @@ local KelpPlants = require(script.Parent.KelpPlants)
 
 local KelpWalk = {}
 
+-- Cool on purpose: the board texture and the lamplight are both warm, together they give weathered grey-brown.
 local WOODS = {
-	Color3.fromRGB(104, 92, 76),
-	Color3.fromRGB(88, 76, 62),
-	Color3.fromRGB(74, 66, 54),
-	Color3.fromRGB(96, 90, 78),
-	Color3.fromRGB(78, 82, 56), -- moss has grown into this one
+	Color3.fromRGB(112, 128, 122),
+	Color3.fromRGB(94, 110, 106),
+	Color3.fromRGB(80, 94, 90),
+	Color3.fromRGB(126, 138, 130),
+	Color3.fromRGB(86, 108, 78), -- moss has grown into this one
 }
-local BEAM = Color3.fromRGB(52, 45, 37)
+local BEAM = Color3.fromRGB(48, 54, 50)
 local ROPE = Color3.fromRGB(148, 130, 98)
-local PLANK = 2.1
+local PLANK = 3.1
 
 local function plank(folder: Instance, rng: Random, frame: CFrame, length: number, width: number)
 	WorldKit.decor({
@@ -25,7 +26,7 @@ local function plank(folder: Instance, rng: Random, frame: CFrame, length: numbe
 			* CFrame.new(0, rng:NextNumber(-0.05, 0.05) - 0.22, 0)
 			* CFrame.Angles(rng:NextNumber(-0.02, 0.02), rng:NextNumber(-0.025, 0.025), 0),
 		Color = WOODS[rng:NextInteger(1, #WOODS)],
-		Material = Enum.Material.Wood,
+		Material = Enum.Material.WoodPlanks,
 		Parent = folder,
 	})
 end

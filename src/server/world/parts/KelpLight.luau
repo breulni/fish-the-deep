@@ -3,8 +3,9 @@ local WorldKit = require(script.Parent.Parent.WorldKit)
 
 local KelpLight = {}
 
-local FLAME = Color3.fromRGB(255, 170, 88)
-local PALE = Color3.fromRGB(196, 226, 214)
+local FLAME = Color3.fromRGB(255, 124, 44)
+local LAMPLIGHT = Color3.fromRGB(255, 196, 140) -- softer than the flame, or all wood turns red
+local PALE = Color3.fromRGB(232, 226, 178)
 local SOFT = "rbxasset://textures/particles/smoke_main.dds"
 
 local function anchor(folder: Instance, name: string, at: Vector3, size: Vector3): Part
@@ -23,7 +24,7 @@ function KelpLight.flame(folder: Instance, at: Vector3, range: number?, brightne
 	local wick = WorldKit.decor({
 		Name = "Flame",
 		Shape = Enum.PartType.Ball,
-		Size = Vector3.one * 0.5,
+		Size = Vector3.one * 0.38,
 		CFrame = CFrame.new(at),
 		Color = FLAME,
 		Material = Enum.Material.Neon,
@@ -31,7 +32,7 @@ function KelpLight.flame(folder: Instance, at: Vector3, range: number?, brightne
 		Parent = folder,
 	})
 	if range then
-		WorldKit.light(wick, FLAME, range, brightness or 1.5)
+		WorldKit.light(wick, LAMPLIGHT, range, brightness or 1.3)
 	end
 end
 

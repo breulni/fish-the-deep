@@ -7,8 +7,8 @@ local KelpWalk = require(script.Parent.KelpWalk)
 local KelpHouse = {}
 
 local M = Enum.Material
-local GREY = Color3.fromRGB(98, 90, 78)
-local BROWN = Color3.fromRGB(82, 68, 52)
+local GREY = Color3.fromRGB(100, 104, 94)
+local BROWN = Color3.fromRGB(80, 80, 66)
 local DARK = Color3.fromRGB(56, 48, 39)
 local MOSS = Color3.fromRGB(72, 82, 48)
 local CANVAS = Color3.fromRGB(122, 104, 74)
@@ -245,52 +245,21 @@ function KelpHouse.market(folder: Instance, rng: Random, frame: CFrame): BasePar
 	return solid
 end
 
--- Tackle shop: board roof, a wall of rods, jars and coils, a net over the side.
+-- Tackle shop: a shingled shed with shelves of jars and line. An invisible block makes it solid and carries the prompt.
 function KelpHouse.tackle(folder: Instance, rng: Random, frame: CFrame): BasePart
-	local solid = counter(folder, rng, frame, 9.5)
-	frameOf(folder, rng, frame, 10.5, 8.8, 8.8)
-	roof(folder, rng, frame * CFrame.new(0, 10.8, 0.3), 12, 4.6, math.rad(28))
-	for index = 1, 5 do
-		box(
-			folder,
-			frame
-				* CFrame.new(0, 0.8 + (index - 0.5) * 1.6, 2.9)
-				* CFrame.Angles(0, 0, rng:NextNumber(-0.01, 0.01)),
-			Vector3.new(10.4, 1.5, 0.25),
-			shade(rng, BROWN)
-		)
-	end
-	box(folder, frame * CFrame.new(0, 4.6, 2.2), Vector3.new(9.6, 0.25, 1.2), shade(rng, GREY))
-	for index = 1, 5 do
-		local x = -4 + index * 1.35
-		drum(
-			folder,
-			frame * CFrame.new(x, 4.72, 2.2),
-			rng:NextNumber(0.7, 1.1),
-			0.7,
-			Color3.fromRGB(112, 128, 112):Lerp(Color3.fromRGB(150, 108, 62), rng:NextNumber()),
-			M.Glass
-		)
-	end
-	for index = 1, 4 do
-		local x = -3.6 + index * 1.5
-		pole(folder, rng, frame, Vector3.new(x, 3.6, 1.5), Vector3.new(x + 0.4, 9.4, 2.6), 0.14)
-	end
-	for index = 1, 2 do -- line spools and a coil of rope on the counter
-		drum(
-			folder,
-			frame * CFrame.new(-3.6 + index * 1.1, 3.55, -0.3),
-			0.7,
-			0.8,
-			shade(rng, CANVAS),
-			M.Fabric
-		)
-	end
-	drum(folder, frame * CFrame.new(3, 3.55, -0.2), 0.5, 1.9, CANVAS, M.Fabric)
-	net(folder, frame * CFrame.new(5.6, 8.4, 0.3) * CFrame.Angles(0, math.pi / 2, 0), 4.2, 5, 4)
-	barrel(folder, rng, frame * CFrame.new(6.8, 0, -0.8), 2.7)
-	KelpWalk.board(folder, "Tackle Shop", frame * CFrame.new(0, 9.1, -2.7), Vector3.new(7.5, 1.7, 0.3))
-	KelpWalk.lantern(folder, frame:PointToWorldSpace(Vector3.new(3.6, 6.2, -2.2)), 16, 1.2)
+	WorldKit.mesh("Kelp", "Tackle", frame, folder, { height = 12.5, decor = true })
+	local solid = WorldKit.part({
+		Name = "Counter",
+		Size = Vector3.new(10.4, 5, 7),
+		CFrame = frame * CFrame.new(0, 2.5, 0),
+		Transparency = 1,
+		CastShadow = false,
+		Parent = folder,
+	})
+	net(folder, frame * CFrame.new(6.4, 8.4, 0.3) * CFrame.Angles(0, math.pi / 2, 0), 4.2, 5, 4)
+	barrel(folder, rng, frame * CFrame.new(7.4, 0, -1.6), 2.7)
+	KelpWalk.board(folder, "Tackle Shop", frame * CFrame.new(0, 9.6, -4.6), Vector3.new(7.5, 1.7, 0.3))
+	KelpWalk.lantern(folder, frame:PointToWorldSpace(Vector3.new(3.6, 7, -4.4)), 16, 1.2)
 	return solid
 end
 
@@ -432,7 +401,7 @@ function KelpHouse.hut(folder: Instance, rng: Random, frame: CFrame)
 		Color3.fromRGB(226, 146, 70),
 		M.Neon
 	)
-	WorldKit.light(pane, Color3.fromRGB(255, 166, 86), 26, 1.8)
+	WorldKit.light(pane, Color3.fromRGB(255, 190, 126), 26, 1.8)
 	for _, bar in
 		{
 			{ -3, 4.7, 0.22, 2.8 },

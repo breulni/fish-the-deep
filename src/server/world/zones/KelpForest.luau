@@ -73,6 +73,53 @@ local function build(folder: Instance, center: Vector3)
 		end
 	end
 
+	-- Boulders at the shores and around the feet of the gate, low kelp in the shallows: x, z, height.
+	for _, item in
+		{
+			{ -103, 34, 5 },
+			{ -108, -26, 6 },
+			{ -112, -104, 7 },
+			{ -92, 104, 6 },
+			{ 100, -26, 6 },
+			{ 112, -36, 9 },
+			{ 98, 30, 5 },
+			{ 134, -62, 14 },
+			{ 146, -78, 9 },
+			{ 138, 36, 13 },
+			{ 152, 48, 8 },
+			{ 80, -164, 7 },
+			{ 80, 142, 7 },
+			{ -66, 160, 5 },
+			{ -68, -148, 6 },
+			{ 60, 12, 4 },
+		}
+	do
+		KelpLand.boulders(rng, at(item[1], 0, item[2]), item[3])
+	end
+	for _, item in
+		{
+			{ -106, 18, 8 },
+			{ -106, -14, 9 },
+			{ -100, -40, 8 },
+			{ -72, -84, 9 },
+			{ -70, 88, 8 },
+			{ -54, 58, 7 },
+			{ -56, -40, 8 },
+			{ 62, -20, 9 },
+			{ 74, -60, 8 },
+			{ 82, 8, 10 },
+			{ 66, 70, 9 },
+			{ 62, 124, 10 },
+			{ -62, 128, 9 },
+			{ 64, -134, 10 },
+			{ -160, -36, 9 },
+			{ -150, 40, 8 },
+		}
+	do
+		KelpPlants.bush(forest, rng, at(item[1], 0, item[2]), item[3])
+	end
+	task.wait()
+
 	-- The landing and the hidden spots, linked by sagging bridges.
 	KelpWalk.deck(walk, rng, CFrame.new(at(-78, DECK, 0)), 46, 46)
 	KelpWalk.deck(walk, rng, CFrame.new(at(-86, DECK, -66)), 26, 26)
@@ -132,7 +179,7 @@ local function build(folder: Instance, center: Vector3)
 		Name = "BoatDock",
 		Size = Vector3.new(16, 1, 8),
 		CFrame = CFrame.lookAt(at(-53, 0.2, 36), at(0, 0.2, 36)),
-		Color = Color3.fromRGB(84, 74, 60),
+		Color = Color3.fromRGB(94, 110, 106),
 		Material = Enum.Material.WoodPlanks,
 		Parent = walk,
 	})
@@ -162,8 +209,8 @@ local function build(folder: Instance, center: Vector3)
 
 	-- Two old masts and a rope across the lane, high above the boats.
 	for _, x in { -52, 52 } do
-		KelpPlants.log(forest, at(x, -20, 150), at(x * 1.02, 22, 149), 2.4, Color3.fromRGB(74, 66, 54))
-		KelpPlants.log(forest, at(x * 1.02, 21, 149), at(x * 0.99, 46, 151), 1.9, Color3.fromRGB(84, 76, 62))
+		KelpPlants.log(forest, at(x, -20, 150), at(x * 1.02, 22, 149), 2.4, Color3.fromRGB(66, 74, 66))
+		KelpPlants.log(forest, at(x * 1.02, 21, 149), at(x * 0.99, 46, 151), 1.9, Color3.fromRGB(74, 82, 74))
 	end
 	KelpWalk.rope(forest, at(-51.6, 44, 151), at(-12, 35, 150), 5)
 	KelpWalk.rope(forest, at(12, 35, 150), at(51.6, 44, 151), 5)

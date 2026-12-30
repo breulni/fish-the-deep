@@ -40,4 +40,26 @@ function KelpLand.crag(rng: Random, at: Vector3, radius: number, height: number)
 	end
 end
 
+-- A tumble of wet stones, `height` studs above the water, with moss on the highest one.
+function KelpLand.boulders(rng: Random, at: Vector3, height: number)
+	local turn = rng:NextNumber(0, math.pi * 2)
+	for index = 1, 3 do
+		local angle = turn + index * 2.1
+		local size = height * (1.05 - index * 0.2)
+		local spot = at + Vector3.new(math.cos(angle), 0, math.sin(angle)) * height * 0.8
+		workspace.Terrain:FillBall(
+			spot + Vector3.new(0, size * 0.1, 0),
+			math.max(size, 2.5),
+			if index == 2 then MATERIAL.Rock else MATERIAL.Slate
+		)
+		if index == 1 then
+			workspace.Terrain:FillBall(
+				spot + Vector3.new(0, size * 0.55, 0),
+				math.max(size * 0.62, 2),
+				MATERIAL.LeafyGrass
+			)
+		end
+	end
+end
+
 return KelpLand

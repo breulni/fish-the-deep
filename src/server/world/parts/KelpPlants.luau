@@ -5,6 +5,13 @@ local KelpPlants = {}
 
 local LIBRARY = "Kelp"
 local TAU = math.pi * 2
+-- Wet leathery tones; the meshes carry the Leather material, so the colour is free per plant.
+local LEAVES = {
+	Color3.fromRGB(104, 108, 58),
+	Color3.fromRGB(88, 100, 52),
+	Color3.fromRGB(116, 102, 58),
+	Color3.fromRGB(82, 90, 56),
+}
 
 -- A round length of wood between two points.
 function KelpPlants.log(folder: Instance, from: Vector3, to: Vector3, thickness: number, color: Color3): Part
@@ -25,7 +32,7 @@ function KelpPlants.piling(folder: Instance, rng: Random, deck: Vector3)
 		Vector3.new(deck.X, deck.Y - 16, deck.Z),
 		deck + Vector3.new(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0.4, 1.6), rng:NextNumber(-0.3, 0.3)),
 		rng:NextNumber(1.2, 1.7),
-		Color3.fromRGB(70, 62, 50)
+		Color3.fromRGB(60, 68, 60)
 	)
 end
 
@@ -42,7 +49,11 @@ function KelpPlants.kelp(
 		* CFrame.Angles(0, -heading, 0)
 		* CFrame.Angles(0, 0, -math.rad(lean))
 		* CFrame.Angles(0, rng:NextNumber(0, TAU), 0)
-	WorldKit.mesh(LIBRARY, "Strand", frame, folder, { height = height + 8, decor = true })
+	WorldKit.mesh(LIBRARY, "Frond", frame, folder, {
+		height = height + 8,
+		decor = true,
+		color = LEAVES[rng:NextInteger(1, #LEAVES)],
+	})
 end
 
 -- A stand of kelp: one tall strand with shorter ones around it, all bent by the same current.
@@ -71,6 +82,16 @@ function KelpPlants.mangrove(folder: Instance, at: Vector3, height: number, turn
 		folder,
 		{ height = height, decor = true, sink = sink or 4 }
 	)
+end
+
+-- Low kelp in the shallows.
+function KelpPlants.bush(folder: Instance, rng: Random, at: Vector3, height: number)
+	WorldKit.mesh(LIBRARY, "Bush", CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, TAU), 0), folder, {
+		height = height,
+		decor = true,
+		color = LEAVES[rng:NextInteger(1, #LEAVES)],
+		sink = height * 0.2,
+	})
 end
 
 return KelpPlants
