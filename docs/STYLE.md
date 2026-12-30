@@ -30,3 +30,9 @@ Een avontuur op zee. Verweerd hout, nat touw, messing, roest, mos, echte rots en
 ## Geluid
 - Laag op laag: zee, wind, meeuwen, kraken van hout, regen, in de diepte dreunen en druppels. Muziek rustig en filmisch, niet vrolijk.
 - Elk contact heeft een eigen, natuurlijk geluid: worp, plons, molen, lijn onder spanning, klap van een staart. Beloningen klinken warm en kort, geen kermis.
+
+## Licht, lucht en water
+- LightingStyle Realistic, zon laag (breedtegraad 28), echte wolken, zonnestralen, zachte verte. De vaste waarden staan in `src/client/world/Look.luau` (`Look.setup`), de standaardlook in `Look.DEFAULTS`.
+- Een zone hoeft in `config/ambience/<Zone>.luau` alleen te zetten wat afwijkt. Sleutels: ambient, outdoor, brightness, fogColor, fogDecay, fogDensity, haze, glare, waterColor, waterTransparency, tint, saturation, contrast, bloom, rays, blur, clouds, cloudDensity, cloudColor, darkness.
+- Water is donker en diep van kleur (standaard 14, 58, 72): de weerspiegeling van de lucht maakt het licht. Felle turkooizen waterkleuren worden plastic.
+- Gouden uur rond 6 en 17:30, maannacht en regen mengt `Ambience.luau` erbij, minder sterk naarmate `darkness` hoger is.
