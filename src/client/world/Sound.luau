@@ -214,13 +214,15 @@ function Sound.start()
 	speakers.Name = "GameSpeakers"
 	speakers.Parent = SoundService
 
-	-- With Camera or Character the engine makes the listener itself.
-	local location = SoundService.DefaultListenerLocation
-	if location == Enum.ListenerLocation.Default or location == Enum.ListenerLocation.None then
-		local listener = Instance.new("AudioListener")
-		listener.Parent = workspace.CurrentCamera
-		wire(listener, speakers, listener)
-	end
+	-- The engine makes its own listener, depending on a place setting that scripts cannot read. Only add one when
+	-- it is missing, so sounds are never heard twice.
+	task.delay(1, function()
+		if not game:FindFirstChildWhichIsA("AudioListener", true) then
+			local listener = Instance.new("AudioListener")
+			listener.Parent = workspace.CurrentCamera
+			wire(listener, speakers, listener)
+		end
+	end)
 
 	local gui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	gui.DescendantAdded:Connect(hookButton)

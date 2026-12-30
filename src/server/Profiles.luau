@@ -72,9 +72,11 @@ function Profiles.flush()
 end
 
 function Profiles.load(player: Player): boolean
+	local started = os.clock()
 	local profile = store:StartSessionAsync("User_" .. player.UserId, {
+		-- Taking over a session from another server takes about 40 seconds; past 90 the data stores are down.
 		Cancel = function()
-			return player.Parent ~= Players
+			return player.Parent ~= Players or os.clock() - started > 90
 		end,
 	})
 	if not profile then

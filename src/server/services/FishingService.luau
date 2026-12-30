@@ -6,6 +6,7 @@ local Bus = require(Server.Bus)
 local CatchRoll = require(Server.logic.CatchRoll)
 local Collection = require(Server.logic.Collection)
 local FishMath = require(Shared.FishMath)
+local Format = require(Shared.Format)
 local Gear = require(Shared.config.Gear)
 local Net = require(Server.Net)
 local Profiles = require(Server.Profiles)
@@ -82,17 +83,18 @@ local function bite(player: Player, session)
 	local root = rootOf(player)
 	if not data or not root or (root.Position - session.target).Magnitude > DRIFT_RANGE then
 		finish(player, "cancelled")
+		Net.push(player, "reelTimeout", true)
 		return
 	end
 	-- Bait is only used up when something bites, so reeling in early costs nothing.
-	local baitId = data.bait
+	local baitId = session.bait
 	if not Gear.baits[baitId].endless then
 		if (data.baits[baitId] or 0) < 1 then
 			baitId = "Worm"
 		else
 			data.baits[baitId] -= 1
 		end
-		if (data.baits[baitId] or 0) < 1 then
+		if (data.baits[session.bait] or 0) < 1 and data.bait == session.bait then
 			data.bait = "Worm"
 		end
 		Profiles.changed(player)
@@ -142,7 +144,8 @@ function FishingService.cast(player: Player, payload): (boolean, any)
 	end
 	local _, surface = Zones.at(payload.target)
 	local target = Vector3.new(payload.target.X, surface :: number, payload.target.Z)
-	local session = { phase = "waiting", zoneId = zoneId, target = target }
+	-- The bait is fixed at the cast; swapping it before the bite would give its speed for free.
+	local session = { phase = "waiting", zoneId = zoneId, target = target, bait = data.bait }
 	sessions[player] = session
 	local seconds = CatchRoll.biteTime(data.rod, data.bait, zoneId, WorldState.read(), roll)
 	if data.stats.catches < 3 then
@@ -159,8 +162,9 @@ end
 
 function FishingService.cancel(player: Player): (boolean, any)
 	local session = sessions[player]
-	if session then
-		finish(player, if session.phase == "reel" then "escaped" else "cancelled")
+	-- Reeling in at the very moment of the bite: the bite wins and the fight goes on.
+	if session and session.phase == "waiting" then
+		finish(player, "cancelled")
 	end
 	return true
 end
@@ -172,9 +176,9 @@ local function announce(player: Player, result)
 	if rarity.rank >= 4 or fish.m == "Crystal" or fish.m == "Abyssal" then
 		Net.broadcast("announce", {
 			text = string.format(
-				"%s caught a %s! (%s)",
+				"%s caught %s! (%s)",
 				player.DisplayName,
-				FishMath.fullName(fish),
+				Format.article(FishMath.fullName(fish)),
 				rarity.name
 			),
 			color = rarity.color,
