@@ -42,7 +42,7 @@ local function spiral(
 	thick,
 	start
 )
-	local points, count = {}, math.ceil(math.abs(turns) * 7)
+	local points, count = {}, math.ceil(math.abs(turns) * 6)
 	for i = 0, count do
 		local k = i / count
 		local a, r = (start or 0) + k * turns * math.pi * 2, (d0 + (d1 - d0) * k) / 2
@@ -87,7 +87,7 @@ local function blank(kit: any, id: string, o: any)
 			1
 		)
 		local center = v(0, -d / 2 - size - 0.015, z)
-		kit:sweep(o.guide, ring(CFrame.new(center), size, 10), 0.034, 0.034)
+		kit:sweep(o.guide, ring(CFrame.new(center), size, 8), 0.034, 0.034)
 		for _, side in { -1, 1 } do
 			kit:rod(
 				o.guide,
@@ -332,7 +332,7 @@ function Rods.Kelpweave(kit: any)
 			for k = 0, 2 do
 				local strand = if k == 2 then "WeaveB" else "WeaveA"
 				local wide = 0.062 - i * 0.007
-				spiral(kit, strand, half, -half, d0 + 0.005, d1 + 0.005, 1.7, wide, k * math.pi * 2 / 3)
+				spiral(kit, strand, half, -half, d0 + 0.005, d1 + 0.005, 1.4, wide, k * math.pi * 2 / 3)
 			end
 			turned(
 				kit,
@@ -397,10 +397,10 @@ function Rods.Trenchlight(kit: any)
 end
 
 function Rods.AbyssCrown(kit: any)
-	kit:group("Blank", { role = "main", material = M.Glass })
+	kit:group("Blank", { role = "main", material = M.Marble })
 	kit:group("Grip", { role = "leather", material = M.Leather, shade = -0.45 })
 	kit:group("Fitting", { role = "trim", material = M.Metal })
-	kit:group("Plate", { role = "main", material = M.Glass })
+	kit:group("Plate", { role = "main", material = M.Marble })
 	kit:group("Gem", { role = "glow", material = M.Glass })
 	kit:group("Line", { role = "line", material = M.Fabric })
 	turned(kit, "Grip", { { 0.86, 0.27 }, { 0.6, 0.26 }, { 0.1, 0.29 }, { -0.4, 0.25 } }, 2)

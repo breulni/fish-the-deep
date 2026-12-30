@@ -119,9 +119,9 @@ return function(kit: any, o: any)
 	end
 	local low = bottom(0)
 	for r = 1, rows do
-		local y0, y1 = low + (DECK - low) * (r - 1) / rows, low + (DECK - low) * r / rows - 0.03
+		local y0, y1 = low + (DECK - low) * (r - 1) / rows, low + (DECK - low) * r / rows
 		local x0, x1 = edge(y0), edge(y1)
-		local z = L / 2 - 0.02
+		local z = L / 2 - 0.02 - (r % 2) * 0.05
 		local g = if r % 2 == 0 then "PlankA" else "PlankB"
 		local x = math.min(x0, x1)
 		kit:box(g, Vector3.new(x * 2, y1 - y0, 0.25), CFrame.new(0, (y0 + y1) / 2, z - 0.125))

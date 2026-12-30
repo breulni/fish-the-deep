@@ -79,9 +79,9 @@ function Kit:rod(group: string, from: Vector3, to: Vector3, diameter: number)
 		return self:box(group, size, towards(from, to) * CFrame.Angles(0, 0, math.pi / 4))
 	end
 	local coarse = self.groups[group].look.coarse
-	if diameter < (if self.fine and not coarse then 0.16 else 0.7) then
+	if diameter < (if self.fine and not coarse then 0.2 else 0.7) then
 		-- Three or four crossed bars make a six- or eight-sided one: a third of the triangles of a cylinder.
-		local bars = if diameter < 0.3 then 3 else 4
+		local bars = if diameter < 0.3 and not coarse then 3 else 4
 		local wide = diameter * 1.02
 		local flat = Vector3.new(wide * math.tan(math.pi / bars / 2), wide, (to - from).Magnitude)
 		for i = 1, bars do

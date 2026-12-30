@@ -82,12 +82,6 @@ return function(kit: any, hull: any, props: any)
 				kit:rod("Port", p, p + out * 0.2, 0.52)
 			end
 		end
-		-- Curved bow ornament.
-		local curl = {}
-		for _, t in { 0.8, 0.86, 0.91, 0.95, 0.985 } do
-			table.insert(curl, form.at(t, 0.86 + (t - 0.8) * 0.5, side, 0.1))
-		end
-		kit:sweep("Gilt", curl, 0.2, 0.3)
 	end
 	-- The stem ends in a gilded scroll that curls back over the bow.
 	local tip = form.at(1, 1, 0)

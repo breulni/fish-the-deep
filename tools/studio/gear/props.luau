@@ -236,16 +236,11 @@ end
 -- Outboard motor hanging on the stern; at = top of the transom, propeller towards +Z.
 function Props.motor(kit: any, at: CFrame, cowl: string, band: string, metal: string, dark: string)
 	local body = at * CFrame.new(0, 0, 0.75)
-	for _, layer in
-		{
-			{ 0.35, 1.05, 1.9, 0.5 },
-			{ 0.9, 1.15, 2.05, 0.62 },
-			{ 1.35, 1.1, 1.95, 0.3 },
-			{ 1.6, 0.98, 1.75, 0.22 },
-			{ 1.78, 0.78, 1.4, 0.16 },
-		}
-	do
-		oval(kit, cowl, body * CFrame.new(0, layer[1], 0), layer[2], layer[3], layer[4])
+	for i = 0, 7 do
+		-- a dome: every layer a little smaller than the one below
+		local k = i / 7
+		local wide = 1.14 * math.sqrt(1 - 0.62 * k ^ 4)
+		oval(kit, cowl, body * CFrame.new(0, 0.2 + i * 0.22, 0), wide, wide + 0.86 - 0.16 * k, 0.23)
 	end
 	oval(kit, band, body * CFrame.new(0, 0.6, 0), 1.19, 2.09, 0.09)
 	oval(kit, dark, body * CFrame.new(0, 0.05, 0), 0.8, 1.5, 0.2)

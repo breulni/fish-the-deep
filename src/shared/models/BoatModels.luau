@@ -186,27 +186,78 @@ local function seat(b: Build, index: number, at: CFrame)
 	end
 end
 
-local function wake(b: Build)
-	local foam = Instance.new("ParticleEmitter")
-	foam.Name = "Wake"
-	foam.Rate = 0 -- BoatDriver raises it with the speed
-	foam.Color = ColorSequence.new(Color3.fromRGB(226, 238, 240))
-	foam.Size = NumberSequence.new(1.6, 4.2)
-	foam.Transparency = NumberSequence.new(0.45, 1)
-	foam.Lifetime = NumberRange.new(0.9, 1.5)
-	foam.Speed = NumberRange.new(1, 3)
-	foam.SpreadAngle = Vector2.new(70, 10)
-	foam.LightInfluence = 1
-	for _, side in { -1, 1 } do
-		local point = Instance.new("Attachment")
-		point.Name = "WakePoint"
-		point.CFrame = b.hull.CFrame:ToObjectSpace(
-			CFrame.new(side * (b.spec.width / 2 - 1), -0.2, b.spec.length / 2 + 0.5)
-		)
-		point.Parent = b.hull
-		foam:Clone().Parent = point
+local FOAM = Color3.fromRGB(222, 234, 238) -- the same as in client/world/Effects
+local TEXTURES = "rbxasset://textures/particles/"
+
+local function curve(...: number): NumberSequence
+	local values = { ... }
+	local points = {}
+	for i, value in values do
+		points[i] = NumberSequenceKeypoint.new((i - 1) / (#values - 1), value)
 	end
-	foam:Destroy()
+	return NumberSequence.new(points)
+end
+
+-- A function, because the unit tests have no particles.
+local function wakeKinds(): { [string]: any }
+	return {
+		-- Thin foam that lies on the water, spreads and dissolves behind the boat.
+		trail = {
+			Texture = TEXTURES .. "smoke_main.dds",
+			Lifetime = NumberRange.new(1.6, 2.8),
+			Speed = NumberRange.new(0.02),
+			Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
+			Rotation = NumberRange.new(0, 360),
+			RotSpeed = NumberRange.new(-12, 12),
+			Size = curve(1.2, 3, 4.6),
+			Transparency = curve(0.5, 0.75, 1),
+			LightInfluence = 1,
+			EmissionDirection = Enum.NormalId.Top,
+		},
+		-- Drops that the bow throws aside.
+		spray = {
+			Texture = TEXTURES .. "sparkles_main.dds",
+			Lifetime = NumberRange.new(0.3, 0.6),
+			Speed = NumberRange.new(4, 9),
+			SpreadAngle = Vector2.new(28, 28),
+			Acceleration = Vector3.new(0, -34, 0),
+			Orientation = Enum.ParticleOrientation.VelocityParallel,
+			Squash = curve(-1.2, -0.3),
+			Size = curve(0.22, 0.16, 0.08),
+			Transparency = curve(0.1, 0.3, 1),
+			LightInfluence = 0.8,
+			EmissionDirection = Enum.NormalId.Top,
+		},
+	}
+end
+
+-- Every point has one emitter; BoatDriver raises its rate with the speed.
+local function wake(b: Build)
+	local width, half = b.spec.width, b.spec.length / 2
+	local kinds = wakeKinds()
+	local water = 0.28 - BoatModels.FLOAT_Y -- just above the waves
+	for _, side in { -1, 1 } do
+		for kind, at in
+			{
+				trail = Vector3.new(side * width * 0.3, water, half - 0.5),
+				spray = Vector3.new(side * width * 0.24, water, -half + b.spec.bow * 0.55),
+			}
+		do
+			local point = Instance.new("Attachment")
+			point.Name = "WakePoint"
+			local out = CFrame.new(at) * CFrame.Angles(0, 0, if kind == "spray" then side * -0.7 else 0)
+			point.CFrame = b.hull.CFrame:ToObjectSpace(out)
+			point.Parent = b.hull
+			local emitter = Instance.new("ParticleEmitter") :: any
+			emitter.Name = "Wake"
+			emitter.Rate = 0
+			emitter.Color = ColorSequence.new(FOAM)
+			for key, value in kinds[kind] do
+				emitter[key] = value
+			end
+			emitter.Parent = point
+		end
+	end
 end
 
 -- Constraints with their resting values. Only the skipper's client changes PlaneVelocity and AngularVelocity, so

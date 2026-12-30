@@ -35,6 +35,23 @@ return function(t)
 		end
 	end)
 
+	t.test("a skin paints main, trim and lamps and leaves wood, rope and iron alone", function()
+		local Paint = require(Shared.models.boats.Paint)
+		local Skins = require(Shared.config.Skins)
+		for _, id in Gear.BOATS do
+			local own = Paint.colors(id)
+			for _, skinId in Skins.BOAT do
+				local skin = Skins.defs[skinId].colors
+				local painted = Paint.colors(id, skin)
+				for role, color in own do
+					local slot = table.find({ "main", "trim", "glow" }, role)
+					expect.equal(painted[role], if slot then skin[slot] else color)
+				end
+			end
+			expect.equal(Paint.colors(id).main, own.main) -- painting one boat never changes the next
+		end
+	end)
+
 	t.test("only an owned boat can be called, whatever the save says", function()
 		local fleet, data = Boats.new(), PlayerData.template()
 		expect.falsy(Boats.mayCall(fleet, OWNER, data, {}, 0))
