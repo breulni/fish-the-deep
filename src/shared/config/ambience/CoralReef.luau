@@ -1,18 +1,13 @@
--- Bright tropical noon with very clear water, so the coral below shows.
+-- Late golden afternoon over a shallow lagoon: warm haze, and water clear enough to see the corals.
 return {
 	surface = {
-		ambient = Color3.fromRGB(128, 126, 140),
-		outdoor = Color3.fromRGB(148, 156, 170),
-		brightness = 2.6,
-		fogColor = Color3.fromRGB(176, 226, 246),
-		fogDensity = 0.22,
-		haze = 1,
-		waterColor = Color3.fromRGB(36, 170, 188),
-		waterTransparency = 1,
-		tint = Color3.fromRGB(255, 250, 244),
-		saturation = 0.22,
-		contrast = 0.06,
-		bloom = 0.25,
-		darkness = 0,
+		ambient = Color3.fromRGB(66, 66, 74),
+		outdoor = Color3.fromRGB(108, 108, 116),
+		fogColor = Color3.fromRGB(226, 208, 184),
+		fogDensity = 0.28,
+		waterColor = Color3.fromRGB(24, 76, 78),
+		waterTransparency = 0.86,
+		tint = Color3.fromRGB(255, 243, 226),
+		clouds = 0.5,
 	},
 }
