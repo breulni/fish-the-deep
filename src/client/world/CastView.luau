@@ -13,6 +13,7 @@ local Skins = require(Shared.config.Skins)
 local Sound = require(script.Parent.Sound)
 local Species = require(Shared.config.Species)
 local Store = require(Client.Store)
+local Swim = require(script.Parent.Swim)
 
 local CastView = {}
 
@@ -229,14 +230,6 @@ local function land(player: Player, view: any, info: any)
 		warn("[CastView] no model for", info.s, model)
 		return
 	end
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") then
-			part.Anchored = true
-			part.CanCollide = false
-			part.CanQuery = false
-			part.CanTouch = false
-		end
-	end
 	local size = model:GetExtentsSize()
 	local longest = math.max(size.X, size.Y, size.Z)
 	if longest > MAX_FISH then
@@ -257,6 +250,8 @@ local function land(player: Player, view: any, info: any)
 		size = longest / MAX_FISH,
 		special = rarity.rank >= 4,
 		color = rarity.color,
+		style = Swim.style(info.s),
+		length = longest,
 	}
 	Effects.splash(from, 1.4)
 	Sound.fish("burst", from, longest / MAX_FISH)
@@ -369,8 +364,15 @@ local function updateFish(player: Player, view: any, dt: number)
 	local position = fish.from:Lerp(goal, p) + Vector3.new(0, math.sin(p * math.pi) * 7, 0)
 	-- Sideways to the angler, nose up on the way out of the water and level when held.
 	local facing = CFrame.lookAt(Vector3.zero, root.CFrame.RightVector).Rotation
-	local tilt = mix(70, 0, p) + math.sin(fish.t * 14) * 8
-	fish.model:PivotTo(CFrame.new(position) * facing * CFrame.Angles(math.rad(tilt), 0, 0))
+	-- It fights on the hook: a fast version of its own way of swimming plus a thrash that dies out.
+	local thrash = math.exp(-fish.t * 1.6)
+	local fight = CFrame.Angles(
+		math.rad(mix(70, 0, p) + math.sin(fish.t * 11) * 10 * thrash),
+		math.rad(math.sin(fish.t * 19) * 24 * thrash),
+		math.rad(math.sin(fish.t * 13 + 1) * 30 * thrash)
+	)
+	local swim = Swim.pose(fish.style, fish.t * 1.8, 0, fish.length)
+	fish.model:PivotTo(CFrame.new(position) * facing * fight * swim)
 	if view.rod and p < 1 then
 		aim(view, fish.from, mix(80, 55, p), 0.3 * (1 - p))
 	elseif view.rod and not fish.rested then

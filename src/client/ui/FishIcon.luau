@@ -41,26 +41,25 @@ function FishIcon.view(speciesId: string, turn: number?): CFrame
 	return CFrame.Angles(0, math.rad(view[1] + (turn or 0)), 0) * CFrame.Angles(math.rad(view[2]), 0, 0)
 end
 
--- Camera distance at which every corner of the model fits in a square picture.
-local function fit(model: Model, center: Vector3, rotation: CFrame): number
+-- Camera distance at which the fish fits in a square picture. A mesh never fills the corners of its box, so those
+-- count for less than the middle of each side.
+local CORNER = 0.8
+
+local function fit(model: Model, rotation: CFrame): number
 	local slope = math.tan(math.rad(FOV / 2))
 	local distance = 0
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") and part.Transparency < 0.75 then
-			local half = part.Size / 2
-			for _, x in { -1, 1 } do
-				for _, y in { -1, 1 } do
-					for _, z in { -1, 1 } do
-						local corner = part.CFrame * (half * Vector3.new(x, y, z))
-						local at = rotation:PointToObjectSpace(corner - center)
-						distance = math.max(distance, at.Z + math.max(math.abs(at.X), math.abs(at.Y)) / slope)
-					end
-				end
+	local body = model.PrimaryPart :: BasePart
+	local half = body.Size / 2
+	for _, x in { -1, 0, 1 } do
+		for _, y in { -1, 0, 1 } do
+			for _, z in { -1, 0, 1 } do
+				local reach = if math.abs(x) + math.abs(y) + math.abs(z) > 1 then CORNER else 1
+				local at = rotation:PointToObjectSpace(body.CFrame * (half * Vector3.new(x, y, z) * reach))
+				distance = math.max(distance, at.Z + math.max(math.abs(at.X), math.abs(at.Y)) / slope)
 			end
 		end
 	end
-	-- box corners overshoot round parts, so no extra margin is needed
-	return distance
+	return distance * 1.04
 end
 
 -- options: mutation = "Golden", silhouette = true (undiscovered), spin = true (slow turn, use for one icon at a time)
@@ -77,34 +76,26 @@ function FishIcon.new(props: { [string]: any }, speciesId: string, options: { [s
 		base[key] = value
 	end
 	local frame = Kit.make("ViewportFrame", base)
-	local model = FishModels.build(speciesId, opts.mutation)
+	local model = FishModels.build(speciesId, if opts.silhouette then nil else opts.mutation, true)
 	if opts.silhouette then
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.Color = Color3.fromRGB(58, 74, 92)
-				part.Material = Enum.Material.SmoothPlastic
-				part.Reflectance = 0
-				-- invisible helpers and see-through effects must not turn into solid blobs
-				if part.Transparency < 0.75 then
-					part.Transparency = 0
-				end
-			elseif part:IsA("ParticleEmitter") or part:IsA("Light") then
-				part:Destroy()
-			end
+		local body = model.PrimaryPart
+		if body and body:IsA("MeshPart") then
+			body.TextureID = ""
+			body.Material = Enum.Material.SmoothPlastic
+			body.Color = Color3.fromRGB(58, 74, 92)
 		end
 		frame.Ambient = Color3.new(1, 1, 1)
 		frame.LightColor = Color3.new(0, 0, 0)
 	end
 	model.Parent = frame
-	local box = model:GetBoundingBox()
 	local camera = Kit.make("Camera", { FieldOfView = FOV, Parent = frame })
 	frame.CurrentCamera = camera
 	local distance = 0
 	for turn = 0, if opts.spin then 330 else 0, 30 do
-		distance = math.max(distance, fit(model, box.Position, FishIcon.view(speciesId, turn)))
+		distance = math.max(distance, fit(model, FishIcon.view(speciesId, turn)))
 	end
 	local function look(turn: number)
-		camera.CFrame = CFrame.new(box.Position) * FishIcon.view(speciesId, turn) * CFrame.new(0, 0, distance)
+		camera.CFrame = FishIcon.view(speciesId, turn) * CFrame.new(0, 0, distance)
 	end
 	look(0)
 	if opts.spin then

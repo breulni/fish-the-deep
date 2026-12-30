@@ -22,7 +22,8 @@ export type Style = {
 }
 
 local function style(values: { [string]: any }): Style
-	local result: any = { beat = 7, yaw = 6, slide = 0.03, roll = 3, pitch = 0, lift = 0, pace = 1, burst = 0.4 }
+	local result: any =
+		{ beat = 7, yaw = 6, slide = 0.03, roll = 3, pitch = 0, lift = 0, pace = 1, burst = 0.4 }
 	for key, value in values do
 		result[key] = value
 	end
@@ -37,10 +38,46 @@ local STYLES: { [string]: Style } = {
 	puffer = style({ beat = 5, yaw = 4, roll = 5, slide = 0.01, lift = 0.03, pace = 0.55, burst = 0.6 }),
 	angler = style({ beat = 3.5, yaw = 5, roll = 3, lift = 0.02, pace = 0.45, burst = 0.8 }),
 	shark = style({ beat = 4.5, yaw = 6, slide = 0.045, roll = 4, pace = 1.15, burst = 0.15 }),
-	whale = style({ beat = 2.2, yaw = 1, slide = 0, roll = 3, pitch = 5, lift = 0.03, pace = 0.6, burst = 0.15 }),
-	ray = style({ beat = 2.6, yaw = 1, slide = 0, roll = 9, pitch = 6, lift = 0.05, pace = 0.75, burst = 0.25 }),
-	turtle = style({ beat = 2.4, yaw = 2, slide = 0, roll = 6, pitch = 7, lift = 0.04, pace = 0.5, burst = 0.6 }),
-	squid = style({ beat = 3, yaw = 2, slide = 0, roll = 4, pitch = 4, lift = 0.02, pace = 0.8, burst = 0.85 }),
+	whale = style({
+		beat = 2.2,
+		yaw = 1,
+		slide = 0,
+		roll = 3,
+		pitch = 5,
+		lift = 0.03,
+		pace = 0.6,
+		burst = 0.15,
+	}),
+	ray = style({
+		beat = 2.6,
+		yaw = 1,
+		slide = 0,
+		roll = 9,
+		pitch = 6,
+		lift = 0.05,
+		pace = 0.75,
+		burst = 0.25,
+	}),
+	turtle = style({
+		beat = 2.4,
+		yaw = 2,
+		slide = 0,
+		roll = 6,
+		pitch = 7,
+		lift = 0.04,
+		pace = 0.5,
+		burst = 0.6,
+	}),
+	squid = style({
+		beat = 3,
+		yaw = 2,
+		slide = 0,
+		roll = 4,
+		pitch = 4,
+		lift = 0.02,
+		pace = 0.8,
+		burst = 0.85,
+	}),
 	jelly = style({
 		beat = 2.4,
 		yaw = 3,
@@ -79,7 +116,8 @@ local STYLES: { [string]: Style } = {
 	star = style({ beat = 0.7, yaw = 14, slide = 0, roll = 7, lift = 0.02, upright = true, rest = true }),
 }
 
-local shrimp = style({ beat = 6, yaw = 3, slide = 0, roll = 3, pitch = 6, lift = 0.03, pace = 0.5, burst = 0.9 })
+local shrimp =
+	style({ beat = 6, yaw = 3, slide = 0, roll = 3, pitch = 6, lift = 0.03, pace = 0.5, burst = 0.9 })
 local EXCEPTIONS: { [string]: Style } = {
 	PrismShrimp = shrimp,
 	TanglePrawn = shrimp,
