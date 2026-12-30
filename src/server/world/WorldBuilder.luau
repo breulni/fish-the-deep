@@ -31,10 +31,10 @@ function WorldBuilder.build()
 	local world = WorldKit.folder("World", workspace)
 	WorldBuilder.sea()
 	local terrain = workspace.Terrain
-	terrain.WaterWaveSize = 0.12
-	terrain.WaterWaveSpeed = 8
+	terrain.WaterWaveSize = 0.26
+	terrain.WaterWaveSpeed = 9
 	terrain.WaterReflectance = 0.6
-	terrain.WaterTransparency = 0.55
+	terrain.WaterTransparency = 0.35
 	for _, zoneId in Zones.ORDER do
 		local folder = WorldKit.folder(zoneId, world)
 		local module = script.Parent.zones:FindFirstChild(zoneId)
