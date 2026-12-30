@@ -49,7 +49,8 @@ function Detail.build(content: Instance, data: any, speciesId: string, onBack: (
 	if entry then
 		line(`Record {Format.weight(tonumber(entry.w) or 0)}`, 30, nil, 26)
 		line(`Weight {Format.weight(def.min)} to {Format.weight(def.max)}`, 30)
-		line(`Caught {Format.commas(tonumber(entry.n) or 0)} times`, 30)
+		local times = tonumber(entry.n) or 0
+		line(`Caught {Format.commas(times)} {if times == 1 then "time" else "times"}`, 30)
 	else
 		line("Not caught yet", 30)
 	end

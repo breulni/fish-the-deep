@@ -8,6 +8,15 @@ local Store = require(script.Parent.Parent.Store)
 
 local QuestTracker = {}
 
+-- One reminder per session: the prize can only be collected at the board, and only for a week.
+local function remindPrize(profile: any): boolean
+	if profile and profile.tournamentView and profile.tournamentView.prize then
+		Store.toast("You won a tournament prize! Get it at the Tournament board.", "good")
+		return true
+	end
+	return false
+end
+
 -- A finished quest first (story before hunts), else the story, else the hunt that is nearest to done.
 local function pick(quests: any): (any, any)
 	if quests.story and quests.story.done then
@@ -116,7 +125,11 @@ function QuestTracker.start()
 	end
 
 	gui.Enabled = true
-	Store.on("profile", refresh)
+	local reminded = false
+	Store.on("profile", function(profile)
+		reminded = reminded or remindPrize(profile)
+		refresh()
+	end)
 	Store.on("fishing", refresh)
 	Store.on("screen", refresh)
 	refresh()

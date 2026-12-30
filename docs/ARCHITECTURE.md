@@ -45,7 +45,7 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 | equip | kind = rod, bait, boat, title; id | StoreService (klaar) |
 | claimPage | zoneId | StoreService (klaar) |
 | travel, dive | zoneId / - | TravelService (klaar) |
-| claimQuest | slot = "story", 1, 2 of 3 | QuestService |
+| claimQuest, swapQuest | slot = "story", 1, 2 of 3 (swap: alleen 1 tot 3) | QuestService |
 | claimDaily, claimDailyQuest | - | DailyService |
 | getTournament, claimTournament | - | TournamentService |
 | spawnBoat, leaveBoat | - / - | BoatService |

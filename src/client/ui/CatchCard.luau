@@ -29,6 +29,7 @@ local function close()
 		end
 		current:Destroy()
 		current = nil
+		Store.set("cardOpen", false)
 	end
 end
 
@@ -105,6 +106,7 @@ local function big(result)
 		Parent = root,
 	})
 	current = holder
+	Store.set("cardOpen", true) -- the daily gift waits until this card is gone
 	if celebrate then
 		-- Only dims; taps go through, so casting again is never blocked.
 		Kit.make("Frame", {

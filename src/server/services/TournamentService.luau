@@ -96,13 +96,13 @@ local function nameOf(userId: number): string
 	if player then
 		names[userId] = player.DisplayName
 	elseif not names[userId] then
-		local ok, name = pcall(Players.GetNameFromUserIdAsync, Players, userId)
-		if not ok then
-			return "Angler"
-		end
-		names[userId] = name
+		names[userId] = "Angler" -- never wait inside a request; the next refresh has the real name
+		task.spawn(function()
+			local ok, name = pcall(Players.GetNameFromUserIdAsync, Players, userId)
+			names[userId] = if ok then name else nil
+		end)
 	end
-	return names[userId]
+	return names[userId] or "Angler"
 end
 
 -- For the screen: { label = "2-3", coins, baits }
@@ -188,6 +188,14 @@ function TournamentService.start()
 			Tournament.roll(data, os.time())
 			-- Sends the best again in case an earlier server could not write it.
 			submit(player, data)
+			local saved = data.tournament
+			if
+				saved.lastBest > 0
+				and saved.lastWeek == Tournament.week(os.time()) - 1
+				and saved.claimedWeek < saved.lastWeek
+			then
+				task.spawn(board.submit, saved.lastWeek, player.UserId, Tournament.score(saved.lastBest))
+			end
 			task.spawn(refreshPrize, player)
 		end
 	end)

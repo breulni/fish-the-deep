@@ -10,6 +10,7 @@ local Products = require(Shared.config.Products)
 local Skins = require(Shared.config.Skins)
 local Zones = require(Shared.config.Zones)
 local Kit = require(script.Parent.Parent.Kit)
+local Store = require(script.Parent.Parent.Parent.Store)
 local Row = require(script.Parent.Row)
 
 local PASS_TEXT = {
@@ -89,6 +90,7 @@ return function(list: Instance, ctx: any)
 					color = Kit.colors.purple,
 					width = 150,
 					onClick = function()
+						Store.set("bookView", "chances")
 						ctx.open("Book")
 					end,
 				})
@@ -115,7 +117,7 @@ return function(list: Instance, ctx: any)
 		Row.add(list, {
 			name = product.name,
 			desc = describe(product, ctx.zoneId),
-			height = if product.random then 156 else 118,
+			height = if product.random then 190 else 118,
 			swatch = if look then Skins.defs[look].colors else nil,
 			buttons = buttons,
 		})

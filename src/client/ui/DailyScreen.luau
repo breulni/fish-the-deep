@@ -31,6 +31,7 @@ local function openOnce()
 			and profile.dailyView.canClaim
 			and profile.stats.catches >= CATCHES_FIRST
 			and Store.get("screen") == nil
+			and not Store.get("cardOpen")
 			and (not fishing or fishing.phase == "idle")
 		calm = if ready then calm + 1 else 0
 		if calm >= CALM_SECONDS then
