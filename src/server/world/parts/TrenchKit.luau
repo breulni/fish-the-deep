@@ -278,6 +278,7 @@ function Kit.diveBell(folder, cframe: CFrame, zoneId: string, down: boolean, acc
 	bell:SetAttribute("Down", down)
 	WorldKit.tag(bell, "DiveBell")
 	local prompt = Instance.new("ProximityPrompt")
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonY -- X casts the line
 	prompt.ActionText = if down then "Dive down" else "Go up"
 	prompt.ObjectText = "Diving Bell"
 	prompt.MaxActivationDistance = 14
