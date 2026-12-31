@@ -11,8 +11,10 @@ Monsters.FIRST_WIN_BAIT = 3 -- Radiant Bait for the first win over each monster
 local rgb = Color3.fromRGB
 
 -- length: longest side in studs. rise: height of its middle above the water. rear: degrees it leans back at rest.
+-- gap: how far from the angler its middle stops when it comes down (9 for a long neck).
+-- bow: which part of the way to the angler it lies while it is open (0.35, less for a head that sticks out far).
 -- health, windup, rest, open (in steps of 1/60 s) and combo go into MonsterSim.
-Monsters.ORDER = { "Stormneck", "RedBreaker", "Thornback", "NightMaw", "CrownWyrm" }
+Monsters.ORDER = { "Stormneck", "Reefbreaker", "Thornback", "NightMaw", "CrownWyrm" }
 Monsters.defs = {
 	Stormneck = {
 		name = "Stormneck",
@@ -33,15 +35,16 @@ Monsters.defs = {
 		open = 112,
 		combo = 0,
 	},
-	RedBreaker = {
-		name = "Red Breaker",
+	Reefbreaker = {
+		name = "Reefbreaker",
 		zone = "CoralReef",
-		mesh = "RubyReaper",
+		mesh = "ShadeStalker",
 		length = 38,
 		rise = 6.5,
 		rear = 48,
-		skin = rgb(176, 120, 120),
-		glow = rgb(255, 120, 90),
+		gap = 25,
+		skin = rgb(178, 164, 158),
+		glow = rgb(255, 150, 110),
 		min = 1500,
 		max = 4200,
 		title = "Breaker Beater",
@@ -59,6 +62,8 @@ Monsters.defs = {
 		length = 40,
 		rise = 12.5,
 		rear = 0,
+		gap = 27,
+		bow = 0,
 		skin = rgb(150, 150, 110),
 		glow = rgb(190, 255, 120),
 		min = 2600,
@@ -78,6 +83,8 @@ Monsters.defs = {
 		length = 34,
 		rise = 7,
 		rear = 14,
+		gap = 23,
+		bow = -0.1,
 		skin = rgb(130, 126, 176),
 		glow = rgb(150, 170, 255),
 		min = 5200,
@@ -97,6 +104,8 @@ Monsters.defs = {
 		length = 44,
 		rise = 15.5,
 		rear = 0,
+		gap = 33,
+		bow = -0.15,
 		skin = rgb(158, 128, 206),
 		glow = rgb(200, 130, 255),
 		min = 9000,

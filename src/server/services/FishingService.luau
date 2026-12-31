@@ -155,6 +155,11 @@ local function bite(player: Player, session)
 		Net.push(player, "reelTimeout", true)
 		return
 	end
+	-- A monster leaves the bait alone: nobody pays for a fish that never came.
+	if MonsterHunt.bites(data, roll) then
+		riseMonster(player, session, data, root)
+		return
+	end
 	-- Bait is only used up when something bites, so reeling in early costs nothing.
 	local baitId = session.bait
 	if not Gear.baits[baitId].endless then
@@ -167,10 +172,6 @@ local function bite(player: Player, session)
 			data.bait = "Worm"
 		end
 		Profiles.changed(player)
-	end
-	if MonsterHunt.bites(data, roll) then
-		riseMonster(player, session, data, root)
-		return
 	end
 	local rolled = CatchRoll.roll(session.zoneId, data.rod, baitId, WorldState.read(), roll)
 	if data.stats.catches == 0 then

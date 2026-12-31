@@ -68,9 +68,9 @@ Dashboard: Publish settings > Content ratings. Antwoord op basis van het heftigs
 |---|---|---|
 | Soort app | **Game** | |
 | Age-restricted content | **No** | Niets daarvan in de game |
-| Geweld | **No** | Vissen vangen; niemand wordt aangevallen of gewond |
+| Geweld | **Yes, mild en niet-realistisch.** Realistisch of hevig: **No** | De speler gooit harpoenen naar fantasie-zeemonsters. Geen bloed, geen verwondingen; het monster zinkt, de speler spoelt aan |
 | Bloed, gore | **No** | Niet aanwezig |
-| Angstaanjagende elementen | **Yes, scary, not often.** Horrifying: **No** | Niet-realistische zeemonsters en een donkere kloof. Geen jumpscares, geen verwondingen |
+| Angstaanjagende elementen | **Yes, scary, not often.** Horrifying: **No** | Fantasie-zeemonsters die uit het water rijzen en uitvallen, en een donkere kloof. Het monster kondigt zich aan, geen verwondingen |
 | Seksualiteit, dating | **No** | |
 | Gokken (speelbaar of afgebeeld) | **No** | Geen inzetten, geen casino. Betaalde willekeur valt hier niet onder |
 | Taalgebruik, drugs/alcohol, grove humor | **No** | |

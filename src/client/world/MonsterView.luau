@@ -126,7 +126,7 @@ local function fightPose(beast: any, sim: any, t: number): (Pose, number)
 			return {
 				side = sim.side * 2.5,
 				up = -beast.def.rise * 0.45,
-				near = reach - 9,
+				near = reach - (beast.def.gap or 9),
 				pitch = -46,
 				yaw = 0,
 				roll = sim.side * 10,
@@ -148,7 +148,7 @@ local function fightPose(beast: any, sim: any, t: number): (Pose, number)
 		return {
 			side = sim.side * 5 + math.sin(t * 2) * 0.6,
 			up = -beast.def.rise * 0.42 + math.sin(t * 2.4) * 0.5,
-			near = reach * 0.35,
+			near = reach * (beast.def.bow or 0.35),
 			pitch = -20 + math.sin(t * 2.2) * 3,
 			yaw = math.sin(t * 1.7) * 7,
 			roll = sim.side * 15 + math.sin(t * 2.6) * 4,
@@ -165,7 +165,14 @@ local function distantPose(beast: any, t: number): (Pose, number)
 	if cycle > 3 and cycle < 4 then
 		return { side = side * 10, up = 4, near = -5, pitch = 20, yaw = -side * 15, roll = side * 14 }, 5
 	elseif cycle >= 4 and cycle < 4.3 then
-		return { side = side * 2, up = -4, near = beast.distance - 9, pitch = -44, yaw = 0, roll = side * 10 },
+		return {
+			side = side * 2,
+			up = -4,
+			near = beast.distance - (beast.def.gap or 9),
+			pitch = -44,
+			yaw = 0,
+			roll = side * 10,
+		},
 			11
 	end
 	return {
@@ -180,7 +187,7 @@ local function distantPose(beast: any, t: number): (Pose, number)
 end
 
 local function light(beast: any, sim: any)
-	local color, strength = beast.def.glow, 0.4
+	local color, strength = beast.def.glow, 0.15
 	if sim and sim.phase == "windup" then
 		local tension = 1 - sim.left / sim.length
 		color, strength = beast.def.glow:Lerp(ALARM, math.min(tension * 2.5, 1)), 0.5 + 1.6 * tension

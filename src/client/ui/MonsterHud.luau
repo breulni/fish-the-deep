@@ -83,22 +83,15 @@ local function heart(parent: Instance, size: number): (Color3, number) -> ()
 	for _, piece in { { 0, 0, 45, 0 }, { -0.177, -0.177, 0, 0.5 }, { 0.177, -0.177, 0, 0.5 } } do
 		table.insert(
 			pieces,
-			Kit.make(
-				"Frame",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5 + piece[1], 0.5 + piece[2]),
-					Size = UDim2.fromOffset(half, half),
-					Rotation = piece[3],
-					Parent = holder,
-				},
-				{
-					Kit.make(
-						"UICorner",
-						{ CornerRadius = UDim.new(piece[4], if piece[4] == 0 then 3 else 0) }
-					),
-				}
-			)
+			Kit.make("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5 + piece[1], 0.5 + piece[2]),
+				Size = UDim2.fromOffset(half, half),
+				Rotation = piece[3],
+				Parent = holder,
+			}, {
+				Kit.make("UICorner", { CornerRadius = UDim.new(piece[4], if piece[4] == 0 then 3 else 0) }),
+			})
 		)
 	end
 	return function(color, transparency)

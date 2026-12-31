@@ -200,3 +200,30 @@ Licht, lucht, weer, wateropspatten, eventbeelden, samenvoegen en testen deed ik 
 - Gepubliceerd via File > Publish in Studio, met Team Create uit. Zichtbaarheid nagekeken: PRIVATE, telefoon, tablet en computer staan aan.
 - Daarna in Studio gestart in die place: geen scriptfouten op de client. De server meldt alleen dat Studio niet bij de opslag mag; dat is een instelling die in de echte game niet speelt. Echte opslag is nog niet getest.
 - Nog te doen door de eigenaar: het maximum aantal spelers staat op 50 en moet 8 worden (Creator Dashboard, Places). De toestemming om dat vanuit Claude te doen staat uit.
+
+## 31 december 2026: fase 6, zeemonsters
+Vraag van de eigenaar: "Kan je ook iets toevoegen dat je bv een zeemonster vangt en dan moet vechten om te overleven?"
+
+**Gemaakt**
+- Vijf zeemonsters, een per zone. Bijt er een, dan heb je drie harten: opzij springen als het uitvalt, harpoenen als het openligt. Regels en cijfers staan in GAME.md en `src/shared/config/Monsters.luau`.
+- Eigen camera, gevechtsmuziek, trofeekaart, titels en een monsterpagina in het boek.
+- De server kiest wanneer een monster komt en speelt het gevecht na uit de ingedrukte knoppen (`MonsterSim`), net als bij het inhalen van een vis.
+
+**Keuzes**
+- De monsters gebruiken bestaande vismodellen in andere kleuren en veel groter. Er is niets nieuws gegenereerd of geupload.
+- Verliezen kost alleen de trofee. Een monster verbruikt geen aas, want aas kan met Robux gekocht zijn.
+- Aas en aankopen maken de kans op een monster niet groter.
+- Balans volgens een rekenbot met een gemiddelde speler: 97 procent winst in Sunny Shallows tot 88 procent in Crystal Abyss, in 28 tot 35 seconden. Een slordige speler wint 33 tot 3 procent. Echte spelers kunnen anders uitvallen.
+
+**Wat stuk ging**
+- Grote koppen kwamen bij een uitval door de camera of over de speler. Elk monster heeft nu een eigen afstand (`gap`, `bow`).
+- De waarschuwing en de harten stonden voor de kop van het monster en staan nu onderaan.
+- Een monster gebruikte in de eerste versie wel aas; gevonden bij het nalezen.
+
+**Getest in Studio**
+- 158 unittests slagen. Alle vijf zones, de duikzone, steiger en boot; winnen, verliezen, doorknippen en resetten tijdens een gevecht. Toetsen, en tikken op een nagebootste iPhone 7. Geen scriptfouten.
+- Drie spelers tegelijk: twee gevechten naast elkaar, een derde ziet beide, een verzonnen winst wordt geweigerd en levert niets op, vertrekken tijdens een gevecht laat niets achter. 0 fouten. Deze test liep voor de aas-correctie; daarna is alleen nog solo getest.
+
+**Niet getest**: een echte telefoon, een controller, het geluid door een mens beluisterd, en de eerste ontmoeting na 8 vangsten in een lopende game (wel in een unittest).
+
+**Let op bij publiceren**: in de vragenlijst is Geweld nu "Yes, mild en niet-realistisch" (docs/PUBLISH.md). De privé-testversie op Roblox heeft de monsters nog niet.

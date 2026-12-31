@@ -32,6 +32,16 @@ Zones ontgrendelen met munten én vissersniveau, nooit alleen met Robux. Elke zo
 - Weer en tijd veranderen kansen: regen, nacht en volle maan brengen andere soorten naar boven. Een server-event, bijvoorbeeld een migratie of een reusachtige schaduw onder de boot, geeft iedereen in de zone tijdelijk betere kansen.
 - Alle soorten, namen en modellen origineel, gestileerd realisme met gloed in de diepte (keuze van de eigenaar op 30 december 2026, vervangt lage poly; zie docs/STYLE.md). Nieuwe soorten blijven goedkoop te maken met gegenereerde 3D-modellen.
 
+## Zeemonsters
+Soms bijt er geen vis maar een zeemonster (idee van de eigenaar, 31 december 2026). Dan moet je vechten om niet overboord te gaan.
+- Vijf monsters, een per zone: Stormneck, Reefbreaker, Old Thornback, Night Maw en Crown Wyrm. Dieper zijn ze sneller, taaier en vallen ze vaker twee keer na elkaar aan.
+- Je hebt drie harten. Het monster leunt eerst naar links of rechts en komt dan op die kant neer. Spring naar de andere kant (A en D, of twee grote knoppen). Daarna ligt het open: dan telt je harpoen drie keer. Een gevecht duurt ongeveer een halve minuut.
+- De eerste keer komt zeker, na 8 vangsten, en is makkelijker tot je een keer gewonnen hebt. Daarna 12 rustige beten, dan 1 kans op 14 per beet en nooit later dan na 40 beten. Gemiddeld is dat eens per 25 beten. Aas en aankopen veranderen daar niets aan.
+- Winst: munten (350 tot 550, maal de waarde van de zone), 100 ervaring maal de zone en een aankondiging voor de server. De eerste winst per monster geeft een titel en 3 Radiant Bait. Het boek heeft een pagina met alle monsters.
+- Verlies: een golf spoelt je aan bij de start van de zone. Je verliest geen vis, munten of uitrusting. Een monster verbruikt ook je aas niet.
+- Geen zin? Zolang het opduikt kun je de lijn doorknippen.
+- Anderen zien het monster en je sprongen, maar kunnen er geen last van hebben.
+
 ## Verzamelboek en aquarium
 - Het boek toont per zone alle soorten als silhouet tot je ze vangt, met zeldzaamheid, beste gewicht, mutaties gevonden en hoeveel er nog ontbreken.
 - Volledige zone-pagina geeft een beloning en een titel die andere spelers zien, bijvoorbeeld Reef Ranger of Abyss Diver.

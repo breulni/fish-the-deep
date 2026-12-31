@@ -3,13 +3,13 @@
 De server beslist alles. De client stuurt intenties en tekent wat de server vertelt.
 
 ```
-src/shared/config     cijfers: Rarity, Zones, Species, Mutations, Gear, Events, Skins, Products, ambience/<Zone>
+src/shared/config     cijfers: Rarity, Zones, Species, Monsters, Mutations, Gear, Events, Skins, Products, ambience/<Zone>
 src/shared/models     FishModels (meshes uit src/shared/assets/Fish.rbxm, mutaties in fish/Mutate), RodModels, BoatModels. Boten en hengels: onzichtbare natuurkunde plus schrijnwerk uit src/shared/assets/Gear*.rbxm (gemaakt door tools/studio/gear, zie save.luau); kleuren per rol in boats/Paint en RodModels
-src/shared            FishMath (kansen, waarde), ReelSim (gevecht), Levels, Format, WorldState
+src/shared            FishMath (kansen, waarde), ReelSim (gevecht met een vis), MonsterSim (gevecht met een zeemonster), Levels, Format, WorldState
 src/server/logic      pure spelregels op gewone tabellen, zonder Roblox-services; hier horen de unittests bij
 src/server/services   een bestand per systeem met start(); Main.server start ze allemaal vanzelf
 src/server/world      WorldKit (bouwhulp), WorldBuilder, zones/<ZoneId>, extras/<Naam>
-src/client            Store, Api, Fishing (een visronde), Controls (invoer)
+src/client            Store, Api, Fishing (een visronde), MonsterFight (een gevecht met een monster), Controls (invoer)
 src/client/world      3D-weergave, elk bestand met start() start vanzelf
 src/client/ui         Kit (stijl), Icons, Rail, FishIcon, GearIcon, een bestand per scherm, elk bestand met start() start vanzelf
 tests                 specs: lune run tools/test [filter]
@@ -40,6 +40,7 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 | Actie | Payload | Wie |
 |---|---|---|
 | cast, cancelCast, reel | target / - / steps, toggles | FishingService (klaar) |
+| monster | steps, presses (zie `MonsterSim.encode`) of cut = true | FishingService: speelt het gevecht na met `MonsterSim.replay` |
 | sell, keep | ids? / id, keep | StoreService (klaar) |
 | buyRod, buyBag, buyBait, buyBoat, unlockZone | id (bag: volgende tier) | StoreService (klaar) |
 | equip | kind = rod, bait, boat, title; id | StoreService (klaar) |
@@ -61,9 +62,10 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
   - `dailyView = { canClaim, day = 1..7, streak, rewards = { { coins, baits? }, ... 7 } }`
   - `dailyQuestView = { text, progress, goal, reward, done, claimed, endsAt }` (endsAt in os.time)
   - `tournamentView = { week, endsAt, best, species, prize = { coins, baits }? }` (prize: klaar om op te halen)
-- `fishing = { phase = "idle"|"casting"|"waiting"|"reel"|"landing", target }`. Tijdens "reel" lees je live `Fishing.sim` (fish, bar, meter, inside, params.bar; 0 is onder, 1 is boven).
+- `fishing = { phase = "idle"|"casting"|"waiting"|"reel"|"monster"|"landing", target }`. Tijdens "reel" lees je live `Fishing.sim` (fish, bar, meter, inside, params.bar; 0 is onder, 1 is boven).
 - `catch`: resultaat van een vangst `{ fish, value, isNew, newMutation, record, xp, level? }`. `escaped`: verandert als een vis ontsnapt.
-- `cast` (van de server, voor iedereen): `{ userId, phase = "waiting"|"reel"|"caught"|"escaped"|"cancelled", target?, rod?, skin?, info? = { s, m } }`.
+- `cast` (van de server, voor iedereen): `{ userId, phase = "waiting"|"reel"|"monster"|"caught"|"slain"|"overboard"|"escaped"|"cancelled", target?, rod?, skin?, info? = { s, m } }`.
+- `monsterBite` (van de server): `{ id, at, params, seed }`. `monster = { id, at }` zolang het gevecht loopt, lees live `MonsterFight.sim`. `monsterEnd`: "won", "lost", "fled" of "cut". `trophy`: resultaat van een winst.
 - `announce = { text, color }` voor chat en banner. `arrived = { zoneId, deep, at }` na reizen (`at`: CFrame waar de camera heen draait).
 - `toast`: via `Store.toast(text, "good"|"bad"|"info")`.
 - `boat`: de boot waar deze speler op zit, `cardOpen`: de vangstkaart staat open, `bookView`: "chances" opent het boek op de kansen. Spelerattribuut `BoatOut`: je boot ligt in het water.

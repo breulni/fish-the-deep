@@ -44,3 +44,8 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md in een PUBLISH.md in de repo. Publiceren doet de eigenaar zelf.
 - [x] [model: opus, effort: high] Laatste multiplayer-stresstest: volle server van 8, co-op boot vol, event actief, spelers die joinen en vertrekken op de slechtste momenten, geen vastlopende staat of errors.
 - [x] [model: sonnet, effort: medium] Eindzelftest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, balanscijfers uit tests, advies voor de eerste update na launch, bijvoorbeeld een nieuwe zone of seizoenssoort.
+
+## Fase 6: zeemonsters (vraag van de eigenaar, 31 december 2026)
+- [x] Soms bijt een zeemonster en moet je vechten om te overleven: vijf monsters, springen en harpoenen, server speelt het gevecht na.
+- [x] Scherm, camera, geluid en monsterpagina in het boek, met muis, toetsen en touch.
+- [x] Zelftest: alle vijf zones, steiger en boot, winnen, verliezen en doorknippen, drie spelers tegelijk, vervalste gevechten geweigerd.

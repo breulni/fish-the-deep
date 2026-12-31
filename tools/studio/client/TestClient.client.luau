@@ -86,6 +86,7 @@ channel.OnClientInvoke = function(command, a, b)
 			casts = seen.casts,
 			announces = seen.announces,
 			errors = seen.errors,
+			monsters = if workspace:FindFirstChild("Monsters") then #workspace.Monsters:GetChildren() else 0,
 			screens = #Players.LocalPlayer.PlayerGui:GetChildren(),
 			event = state and state:GetAttribute("EventId") or "",
 		}

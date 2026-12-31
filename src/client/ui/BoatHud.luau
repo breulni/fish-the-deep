@@ -149,7 +149,7 @@ function BoatHud.start()
 
 	local function refresh()
 		local boat = Store.get("boat")
-		aboard.Visible = boat ~= nil
+		aboard.Visible = boat ~= nil and Store.get("monster") == nil
 		call.Visible = boat == nil and wantsBoat()
 		if boat then
 			crew.Text = crewText()
@@ -159,6 +159,7 @@ function BoatHud.start()
 		end
 	end
 	Store.on("boat", refresh)
+	Store.on("monster", refresh)
 	player:GetAttributeChangedSignal("Crew"):Connect(refresh)
 	task.spawn(function()
 		while true do

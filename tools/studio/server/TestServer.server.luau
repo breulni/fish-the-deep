@@ -106,6 +106,8 @@ local function forgeries(player: Player)
 		{ "sell", { ids = "all" } },
 		{ "keep", { id = nan, keep = true } },
 		{ "reel", { steps = 10, toggles = {} } },
+		{ "monster", { steps = 900, presses = {} } },
+		{ "monster", { cut = true } },
 		{ "cast", { target = Vector3.new(nan, nan, nan) } },
 		{ "cast", { target = Vector3.new(0, 0, -3000) } },
 		{ "cast", { target = "water" } },
@@ -151,6 +153,51 @@ local function forgeries(player: Player)
 	task.wait(2.5)
 end
 
+-- The next bite of this player is a sea monster.
+local function lureMonster(player: Player): boolean
+	local data = Profiles.get(player)
+	data.monsters.met, data.monsters.since = 1, 1000
+	channel:InvokeClient(player, "cast")
+	return waitUntil(30, function()
+		return FishingService.phase(player) == "monster"
+	end)
+end
+
+local function monsters(a: Player, b: Player, c: Player)
+	-- One fights honestly, one sends made-up fights, one watches.
+	local before = Profiles.get(a).coins
+	local coins, xp = Profiles.get(b).coins, Profiles.get(b).xp
+	check("a gets a monster", lureMonster(a))
+	check("b gets a monster at the same time", lureMonster(b))
+	task.wait(1.5)
+	check("c sees both monsters", report(c).monsters == 2, report(c).monsters)
+	check("b cannot fish while fighting", not request(b, "cast", { target = Vector3.new(0, 0, 0) }))
+	task.wait(3)
+	check("too late to cut the line", not request(b, "monster", { cut = true }))
+	local presses = {}
+	for step = 151, 900, 2 do
+		table.insert(presses, step * 4 + 3)
+	end
+	local _, answer = request(b, "monster", { steps = 900, presses = presses })
+	check("a made-up win is a loss", type(answer) == "table" and answer.won == false)
+	task.wait(3)
+	local data = Profiles.get(b)
+	check(
+		"the made-up win pays nothing",
+		data.coins == coins and data.xp == xp and next(data.monsters.wins) == nil
+	)
+	check("no second answer", not request(b, "monster", { steps = 900, presses = presses }))
+	check(
+		"a wins the honest fight",
+		waitUntil(80, function()
+			return next(Profiles.get(a).monsters.wins) ~= nil
+		end)
+	)
+	check("a is paid", Profiles.get(a).coins >= before + 350, Profiles.get(a).coins - before)
+	task.wait(5)
+	check("the monsters are gone for c", report(c).monsters == 0, report(c).monsters)
+end
+
 local function coop()
 	check("three players loaded", ready(3))
 	task.wait(3)
@@ -186,6 +233,8 @@ local function coop()
 	)
 	task.wait(0.5)
 	check("everybody hears the announcement", report(b).announces > 0 and report(c).announces > 0)
+
+	monsters(a, b, c)
 
 	-- Shared event
 	local state = ReplicatedStorage:FindFirstChild("WorldState")
@@ -244,9 +293,10 @@ local function coop()
 			local moved = (boat:GetPivot().Position - from).Magnitude
 			check("boat sails", moved > 20, math.floor(moved))
 			task.wait(2)
-			local cast, why = channel:InvokeClient(c, "cast")
-			check("c casts from the boat", cast, why)
-			-- A passenger leaves the server with the line out
+			check("c meets a monster from the boat", lureMonster(c))
+			task.wait(1)
+			check("a sees it from the wheel", report(a).monsters == 1, report(a).monsters)
+			-- A passenger leaves the server in the middle of the fight
 			channel:InvokeClient(c, "leaveTest")
 			check(
 				"c left",
@@ -255,6 +305,7 @@ local function coop()
 				end)
 			)
 			task.wait(1)
+			check("the monster of c is gone", report(a).monsters == 0, report(a).monsters)
 			check("boat stays for the others", boatOf(a) ~= nil)
 			check("crew back to two", a:GetAttribute("Crew") == 2, a:GetAttribute("Crew"))
 			-- Travel together does not break seats
