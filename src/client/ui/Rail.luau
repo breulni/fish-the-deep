@@ -72,8 +72,8 @@ end
 
 -- During a fight the whole screen pulls, so the strip would be dead anyway.
 function Rail.hideInFight(gui: ScreenGui)
-	Store.observe("fishing", function(state)
-		gui.Enabled = not (state and state.phase == "reel")
+	Store.observe("fishing", function()
+		gui.Enabled = not Store.fighting()
 	end)
 end
 

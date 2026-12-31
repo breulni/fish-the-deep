@@ -205,9 +205,10 @@ function WeatherHud.start()
 			Kit.icon(symbol, kind, 28, SKY[kind])
 		end
 
+		top.Visible = Store.get("monster") == nil -- its name and health stand here
 		local event = state.eventId and Events.defs[state.eventId]
 		local left = math.ceil(state.eventEndsAt - workspace:GetServerTimeNow())
-		banner.Visible = event ~= nil and left > 0 and (Store.get("fishing") or {}).phase ~= "reel"
+		banner.Visible = event ~= nil and left > 0 and not Store.fighting()
 		if event and left > 0 then
 			headline.Text = event.name
 			clock.Text = string.format("%d:%02d", left // 60, left % 60)

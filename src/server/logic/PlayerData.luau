@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Gear = require(Shared.config.Gear)
 local Levels = require(Shared.Levels)
+local Monsters = require(Shared.config.Monsters)
 local Mutations = require(Shared.config.Mutations)
 local Species = require(Shared.config.Species)
 local Zones = require(Shared.config.Zones)
@@ -24,6 +25,7 @@ function PlayerData.template()
 		nextId = 1,
 		index = {}, -- [speciesId] = { n = caught, w = best kg, m = { [mutation] = true } }
 		pages = {}, -- [zoneId] = true once the page reward is claimed
+		monsters = { wins = {}, met = 0, since = 0 }, -- wins: [monsterId] = { n = beaten, w = best kg }
 		titles = {},
 		title = "",
 		zones = { SunnyShallows = true },
@@ -100,6 +102,11 @@ function PlayerData.sanitize(data)
 	for speciesId in data.index do
 		if not Species.defs[speciesId] then
 			data.index[speciesId] = nil
+		end
+	end
+	for monsterId in data.monsters.wins do
+		if not Monsters.defs[monsterId] then
+			data.monsters.wins[monsterId] = nil
 		end
 	end
 	for zoneId in data.zones do

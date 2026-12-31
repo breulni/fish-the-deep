@@ -116,10 +116,8 @@ function QuestTracker.start()
 		else
 			quest, slot = nil, nil
 		end
-		local fishing = Store.get("fishing")
-		local fighting = fishing and (fishing.phase == "reel" or fishing.phase == "landing")
 		-- The celebration lives in this gui too, so only the card is hidden.
-		holder.Visible = quest ~= nil and not fighting and Store.get("screen") == nil
+		holder.Visible = quest ~= nil and not Store.fighting(true) and Store.get("screen") == nil
 		if not quest then
 			return
 		end

@@ -39,4 +39,11 @@ function Store.toast(text: string, kind: string?)
 	Store.set("toast", { text = text, kind = kind or "info" })
 end
 
+-- True while a fish or a monster is on the line; also while it is landing when landing is true.
+function Store.fighting(landing: boolean?): boolean
+	local state = values.fishing
+	local phase = if state then state.phase else nil
+	return phase == "reel" or phase == "monster" or (landing == true and phase == "landing")
+end
+
 return Store

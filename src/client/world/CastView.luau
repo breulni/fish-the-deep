@@ -417,6 +417,8 @@ local function onCast(message: any)
 			Sound.playAt("gulp", line.target)
 			setPhase(line, "reel")
 		end
+	elseif phase == "monster" then
+		retract(view) -- MonsterView takes over
 	elseif phase == "caught" then
 		land(player, view, message.info)
 	elseif phase == "escaped" or phase == "cancelled" then

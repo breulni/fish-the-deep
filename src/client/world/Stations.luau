@@ -22,9 +22,7 @@ function Stations.start()
 
 	-- Prompts would sit on top of an open screen, and a stray tap would interrupt a fight.
 	local function update()
-		local fishing = Store.get("fishing")
-		local fighting = fishing ~= nil and (fishing.phase == "reel" or fishing.phase == "landing")
-		ProximityPromptService.Enabled = Store.get("screen") == nil and not fighting
+		ProximityPromptService.Enabled = Store.get("screen") == nil and not Store.fighting(true)
 	end
 	Store.on("screen", update)
 	Store.on("fishing", update)

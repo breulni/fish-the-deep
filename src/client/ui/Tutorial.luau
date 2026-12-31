@@ -26,7 +26,7 @@ function Tutorial.step(data: any, phase: string): (string?, string?)
 			return nil
 		end
 	end
-	if phase == "reel" or phase == "landing" then
+	if phase == "reel" or phase == "monster" or phase == "landing" then
 		return nil -- the fight explains itself
 	end
 	local catches = data.stats.catches

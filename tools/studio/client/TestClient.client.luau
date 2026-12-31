@@ -50,7 +50,7 @@ channel.OnClientInvoke = function(command, a, b)
 	elseif command == "cast" then
 		Fishing.cast()
 		local phase = Store.get("fishing").phase
-		return phase == "waiting" or phase == "reel", phase
+		return phase == "waiting" or phase == "reel" or phase == "monster", phase
 	elseif command == "steer" then
 		local humanoid = Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 		local seat = humanoid and humanoid.SeatPart

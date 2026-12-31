@@ -199,6 +199,9 @@ Sounds.fight = {
 	strain = { file = "ropeStress", loud = 0.045, region = { 2.3, 5.4 } },
 }
 
+-- Music of a fight with a sea monster.
+Sounds.battle = { file = "restless", loud = 0.085, region = { 4, 94 } }
+
 -- Single sounds. files: one is picked at random. loud = wanted loudness, spread = random pitch, seconds = cut off,
 -- priority decides who gives way when too much sounds at once (see VoicePool).
 Sounds.shots = {

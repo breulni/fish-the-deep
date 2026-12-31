@@ -11,6 +11,7 @@ local Api = require(script.Parent.Parent.Api)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local book = script.Parent:WaitForChild("book")
+local Beasts = require(book.Beasts)
 local Chances = require(book.Chances)
 local Detail = require(book.Detail)
 local Grid = require(book.Grid)
@@ -24,7 +25,7 @@ local ACCENT = Kit.accents.sea
 local root: Frame, gui: ScreenGui
 local window: Frame? -- backdrop and panel while the book is open
 local content: Frame, totalLabel: TextLabel
-local view = "grid" -- "grid", "fish", "chances", "reward", "titles" or "party"
+local view = "grid" -- "grid", "fish", "chances", "reward", "titles", "beasts" or "party"
 local zoneId = Zones.ORDER[1]
 local speciesId: string? = nil
 local drawn: string? = nil -- what is on screen now, so an unrelated profile push does not rebuild the 3D fish
@@ -63,6 +64,11 @@ local function signature(data: any): string
 	for _, id in Zones.ORDER do
 		table.insert(parts, tostring(BookMath.unlocked(data, id)))
 		table.insert(parts, tostring((BookMath.zoneProgress(data.index, id))))
+	end
+	if view == "beasts" then
+		for id, entry in data.monsters.wins do
+			table.insert(parts, `{id}:{entry.n}:{entry.w}`)
+		end
 	end
 	local entry = view == "fish" and speciesId and BookMath.entry(data.index, speciesId)
 	if entry then
@@ -141,7 +147,7 @@ local function infoBar(data: any)
 		TextColor3 = if requirement then Kit.accents.ember else Kit.colors.white,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(4, 94),
-		Size = UDim2.fromOffset(500, 46),
+		Size = UDim2.fromOffset(370, 46),
 		Parent = content,
 	})
 	Kit.label({
@@ -150,7 +156,7 @@ local function infoBar(data: any)
 		TextColor3 = Kit.colors.soft,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(4, 140),
-		Size = UDim2.fromOffset(500, 44),
+		Size = UDim2.fromOffset(370, 44),
 		Parent = content,
 	})
 
@@ -168,8 +174,9 @@ local function infoBar(data: any)
 			go(to)
 		end)
 	end
-	action("Chances", "Chances", 516, 150, "chances")
-	action("Titles", "Titles", 674, 130, "titles")
+	action("Beasts", "Monsters", 388, 156, "beasts")
+	action("Chances", "Chances", 552, 138, "chances")
+	action("Titles", "Titles", 698, 106, "titles")
 	local state = BookMath.pageState(data, zoneId)
 	local reward = action(
 		"Reward",
@@ -232,6 +239,8 @@ function render()
 		Chances.build(content, zoneId, backToGrid)
 	elseif view == "reward" then
 		Reward.build(content, data, zoneId, backToGrid, claim)
+	elseif view == "beasts" then
+		Beasts.build(content, data, backToGrid)
 	elseif view == "titles" then
 		Titles.build(content, data, backToGrid, pickTitle)
 	else

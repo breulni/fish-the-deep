@@ -13,6 +13,7 @@ Api.push.OnClientEvent:Connect(function(channel, data)
 end)
 
 require(script.Parent.Fishing).start()
+require(script.Parent.MonsterFight).start()
 require(script.Parent.Controls).start()
 for _, name in { "world", "ui" } do
 	local folder = script.Parent:FindFirstChild(name)

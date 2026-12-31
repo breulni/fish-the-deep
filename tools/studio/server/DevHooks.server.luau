@@ -58,6 +58,14 @@ function hooks.travel(player, zoneId, deep)
 	return TravelService.move(player, zoneId, deep)
 end
 
+-- The next bite is the monster of the zone.
+function hooks.monster(player)
+	local data = Profiles.get(player)
+	data.monsters.met = math.max(data.monsters.met, 1)
+	data.monsters.since = 1000
+	return "ready"
+end
+
 function hooks.data(player)
 	return Profiles.view(player)
 end

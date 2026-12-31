@@ -78,7 +78,11 @@ local function step(dt: number)
 		end
 	end
 	local seat, hull = current.seat :: VehicleSeat, driving.hull
-	BoatModels.drive(driving, seat.ThrottleFloat, seat.SteerFloat, driving.top, forwardSpeed(hull), dt)
+	-- Nobody sails away from a sea monster.
+	local held = Store.get("monster") ~= nil
+	local throttle = if held then 0 else seat.ThrottleFloat
+	local steer = if held then 0 else seat.SteerFloat
+	BoatModels.drive(driving, throttle, steer, driving.top, forwardSpeed(hull), dt)
 	local look = hull.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local velocity = BoatModels.keepInside(hull.Position, look.Unit * driving.speed)
 	driving.drive.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)

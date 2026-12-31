@@ -276,7 +276,7 @@ local function castButton(root: Frame)
 	end)
 
 	return function(phase: string, open: boolean)
-		button.Visible = not open and phase ~= "reel" and phase ~= "landing"
+		button.Visible = not open and not Store.fighting(true)
 		local waiting = phase == "waiting"
 		label.Text = if waiting then "REEL IN" elseif phase == "casting" then "..." else "CAST"
 		label.TextSize = if waiting then 30 else 36
@@ -337,9 +337,9 @@ local function baitSelector(root: Frame)
 		Store.set("screen", "Shop")
 	end)
 
-	return function(newData, phase: string, open: boolean)
+	return function(newData, open: boolean)
 		data = newData
-		button.Visible = data ~= nil and not open and phase ~= "reel" and phase ~= "landing"
+		button.Visible = data ~= nil and not open and not Store.fighting(true)
 		if not data then
 			return
 		end
@@ -367,9 +367,9 @@ function Hud.start()
 		local phase = if state then state.phase else "idle"
 		local open = Store.get("screen") ~= nil
 		-- During a fight the whole screen pulls, so the buttons would be dead anyway.
-		menuFrame.Visible = phase ~= "reel"
+		menuFrame.Visible = not Store.fighting()
 		showCast(phase, open)
-		showBait(Store.get("profile"), phase, open)
+		showBait(Store.get("profile"), open)
 	end
 	Store.observe("profile", function(data)
 		if data then
