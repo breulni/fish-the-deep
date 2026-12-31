@@ -194,3 +194,9 @@ Licht, lucht, weer, wateropspatten, eventbeelden, samenvoegen en testen deed ik 
 1. Kijk eerst een week naar de eerste minuut en naar dag 1. Los op waar nieuwe spelers afhaken.
 2. Breng daarna een seizoenssoort per zone uit, die twee weken te vangen is. Dat is weinig werk en geeft een reden om terug te komen.
 3. Een zesde zone pas als genoeg spelers de Crystal Abyss halen. Bij een gemiddeld tempo is dat na vier uur spelen.
+
+**Privé-testversie op Roblox (31 december 2026, op vraag van de eigenaar, om op de gsm te testen)**
+- Fish the Deep staat als nieuwe, privé experience op Roblox: universe 10797956697, place 83119481530422. De bouw komt van main (570d7cb), zonder testhulp. Er is niets openbaar gezet, geen vragenlijst ingevuld en geen product aangemaakt.
+- Gepubliceerd via File > Publish in Studio, met Team Create uit. Zichtbaarheid nagekeken: PRIVATE, telefoon, tablet en computer staan aan.
+- Daarna in Studio gestart in die place: geen scriptfouten op de client. De server meldt alleen dat Studio niet bij de opslag mag; dat is een instelling die in de echte game niet speelt. Echte opslag is nog niet getest.
+- Nog te doen door de eigenaar: het maximum aantal spelers staat op 50 en moet 8 worden (Creator Dashboard, Places). De toestemming om dat vanuit Claude te doen staat uit.
