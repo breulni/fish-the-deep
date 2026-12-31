@@ -254,3 +254,11 @@ Vraag van de eigenaar: "Steek in alle games veel skins. (...) Geen pay 2 win maa
 - Drie spelers tegelijk, 0 fouten: de ander ziet hengel, dobber, boot en spoor; dragen wat een ander kocht, dubbel kopen en verdiende skins kopen wordt geweigerd. Deze test bevat ook de zeemonsters, nu met de aas-correctie van fase 6. Daarna is alleen de tint van het bootspoor nog veranderd.
 
 **Niet getest**: een echte telefoon, en hoe vlot het blijft met een volle server waarin iedereen bewegende skins draagt.
+
+**Privé-testversie bijgewerkt (31 december 2026, na een ja van de eigenaar)**
+- De zeemonsters en de 87 skins staan nu in de privé experience Fish the Deep (place 83119481530422), over de oude testversie heen. De bouw komt van main (377c23f), zonder testhulp.
+- Nagekeken door de online versie opnieuw te openen: 87 skins, monsters aanwezig, geen testhulp, zichtbaarheid PRIVATE. Alle 184 modellen en texturen in de game laden.
+- Bij het publiceren vroeg Roblox toestemming om onze eigen modellen en texturen in deze experience te laden; die is gegeven. Ze staan op het account van de eigenaar.
+- Roblox weigerde een deel van de versiegeschiedenis per script ("Too Many Requests"). Dat raakt de game niet; onze geschiedenis staat in git.
+- Leerpunt: Studio heeft een maximum aantal vensters. Tests met meerdere spelers van andere games tellen mee, en een venster dat tijdens het laden al een klik krijgt, mist het publiceermenu.
+- Echte opslag en een echte telefoon zijn nog niet getest. Het maximum aantal spelers staat nog op 50 en moet 8 worden; dat doet de eigenaar.
