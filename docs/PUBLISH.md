@@ -2,6 +2,16 @@
 
 Voor de eigenaar. Je hoeft niet te kunnen programmeren. Volg de stappen van boven naar beneden.
 
+## 0. Kort: alleen dit moet jij doen om te lanceren
+De nieuwste versie staat al in je prive-game Fish the Deep.
+1. **Op je gsm:** speel tien minuten, sluit af, open opnieuw. Munten, vissen en skins moeten er nog zijn. Zo niet: niet lanceren, meld het aan Claude.
+2. **Max spelers** van 50 naar **8** (deel 1, stap 4).
+3. **Titel, beschrijving, genre** plakken (deel 2), **icoon en thumbnail** toevoegen (deel 5).
+4. **Vragenlijst** invullen (deel 3).
+5. **Openbaar** zetten (deel 1, stap 8). Welke leeftijden mee mogen, hangt af van je account (deel 1, "Wat Roblox van je account vraagt").
+
+Producten voor Robux kunnen later: zolang een id 0 is, toont de winkel "Soon" en kan niemand iets kopen.
+
 **Claude publiceert nooit.** Alles hieronder doe je zelf. Alle product-id's in `src/shared/config/Products.luau` staan op 0, tot jij ze invult. Zolang een id 0 is, is dat item niet met Robux te koop.
 
 Roblox-regels nagekeken in de Creator Hub-documentatie (pagina's van 18 december 2026, gelezen op 30 december 2026). Waar "controleer in het dashboard" staat, kon het niet uit de documentatie worden bevestigd. Menunamen kunnen veranderen.
@@ -43,7 +53,8 @@ Fill your Fish Book with 60 original species across 5 zones, from the Sunny Shal
 
 - Simple one-tap fishing with a skill-based reel game
 - Rare catches and mutations: Albino, Golden, Crystal and Abyssal
-- Better rods, bait, bags and boats
+- Sea monsters: sometimes the bite bites back. Leap aside and throw your harpoon!
+- Better rods, bait, bags and boats, and 87 looks for your gear
 - Dive deep, sail together (up to 4 on a boat) and show off your aquarium
 - Quests, daily gifts, weather, server events and a weekly tournament
 - Fully playable solo. Up to 8 players per server.

@@ -262,3 +262,9 @@ Vraag van de eigenaar: "Steek in alle games veel skins. (...) Geen pay 2 win maa
 - Roblox weigerde een deel van de versiegeschiedenis per script ("Too Many Requests"). Dat raakt de game niet; onze geschiedenis staat in git.
 - Leerpunt: Studio heeft een maximum aantal vensters. Tests met meerdere spelers van andere games tellen mee, en een venster dat tijdens het laden al een klik krijgt, mist het publiceermenu.
 - Echte opslag en een echte telefoon zijn nog niet getest. Het maximum aantal spelers staat nog op 50 en moet 8 worden; dat doet de eigenaar.
+
+## 31 december 2026, avond: laatste controle voor de lancering
+- Geen nieuwe onderdelen. 166 unittests slagen, selene 0 fouten, stylua schoon.
+- Winkel nagelezen: product-id 0 toont in de echte game "Soon", niet te kopen; `devPurchase` werkt alleen in Studio. Alles met een muntprijs blijft met munten te koop.
+- Winkeltekst aangevuld met zeemonsters en 87 skins. Korte lijst voor de eigenaar bovenaan `docs/PUBLISH.md`.
+- Nog altijd niet getest: echt opslaan op Roblox en een echte gsm. Dat is stap 1 voor de eigenaar en bepaalt of er gelanceerd kan worden.
