@@ -1,4 +1,4 @@
--- The shop: six tabs of gear, looks and Robux products. Redrawn from the profile on every change.
+-- The shop: tabs of gear and Robux products; the Skins tab opens the wardrobe (SkinsScreen). Redrawn from the profile on every change.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Client = script.Parent.Parent
@@ -15,7 +15,9 @@ local ACCENT = Kit.accents.brass
 function ShopScreen.start()
 	local tabs = {}
 	for _, name in TABS do
-		tabs[name] = require(script.Parent.shop[name]) :: any
+		if name ~= "Skins" then
+			tabs[name] = require(script.Parent.shop[name]) :: any
+		end
 	end
 
 	local root, gui = Kit.screen("Shop", 20)
@@ -114,7 +116,11 @@ function ShopScreen.start()
 			Position = UDim2.new((index - 1) / #TABS, 4, 0, 0),
 			Parent = content,
 		}, function()
-			Store.set("shopTab", name)
+			if name == "Skins" then
+				Store.set("screen", "Skins")
+			else
+				Store.set("shopTab", name)
+			end
 		end)
 	end
 

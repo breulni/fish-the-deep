@@ -7,6 +7,7 @@ return function(t)
 	local Products = require(Shared.config.Products)
 	local Purchases = require(logic.Purchases)
 	local Skins = require(Shared.config.Skins)
+	local Wardrobe = require(game:GetService("ServerScriptService").Server.logic.Wardrobe)
 	local Zones = require(Shared.config.Zones)
 	local expect = t.expect
 
@@ -71,8 +72,8 @@ return function(t)
 				expect.truthy(def.coins and def.coins > 0)
 			end
 		end
-		for _, kind in { "ROD", "BOAT" } do
-			for _, id in Skins[kind] do
+		for id, def in Skins.defs do
+			if def.coins then
 				local data, flags = setup(Skins.defs[id].coins)
 				expect.truthy(Purchases.buyWithCoins(data, flags, id))
 				expect.equal(data.coins, 0)
@@ -314,20 +315,20 @@ return function(t)
 		local data = setup()
 		data.skins.rod.LavaVein = true
 		data.skins.boat.LavaVein = true -- a damaged save must not put rod paint on a boat
-		expect.truthy(Purchases.equipSkin(data, "rod", "LavaVein"))
+		expect.truthy(Wardrobe.wear(data, "rod", "LavaVein"))
 		expect.equal(data.rodSkin, "LavaVein")
-		expect.falsy(Purchases.equipSkin(data, "boat", "LavaVein"))
-		expect.falsy(Purchases.equipSkin(data, "rod", "Starlight"))
+		expect.falsy(Wardrobe.wear(data, "boat", "LavaVein"))
+		expect.falsy(Wardrobe.wear(data, "rod", "Starlight"))
 		for _, bad in FORGED do
-			expect.falsy(Purchases.equipSkin(data, bad, "LavaVein"))
+			expect.falsy(Wardrobe.wear(data, bad, "LavaVein"))
 			if bad ~= "" then
-				expect.falsy(Purchases.equipSkin(data, "rod", bad))
+				expect.falsy(Wardrobe.wear(data, "rod", bad))
 			end
 		end
-		expect.falsy(Purchases.equipSkin(data, "rod", nil))
-		expect.falsy(Purchases.equipSkin(data, nil, nil))
+		expect.falsy(Wardrobe.wear(data, "rod", nil))
+		expect.falsy(Wardrobe.wear(data, nil, nil))
 		expect.equal(data.rodSkin, "LavaVein")
-		expect.truthy(Purchases.equipSkin(data, "rod", ""))
+		expect.truthy(Wardrobe.wear(data, "rod", ""))
 		expect.equal(data.rodSkin, "")
 	end)
 

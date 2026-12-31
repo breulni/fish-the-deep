@@ -3,9 +3,9 @@
 De server beslist alles. De client stuurt intenties en tekent wat de server vertelt.
 
 ```
-src/shared/config     cijfers: Rarity, Zones, Species, Monsters, Mutations, Gear, Events, Skins, Products, ambience/<Zone>
-src/shared/models     FishModels (meshes uit src/shared/assets/Fish.rbxm, mutaties in fish/Mutate), RodModels, BoatModels. Boten en hengels: onzichtbare natuurkunde plus schrijnwerk uit src/shared/assets/Gear*.rbxm (gemaakt door tools/studio/gear, zie save.luau); kleuren per rol in boats/Paint en RodModels
-src/shared            FishMath (kansen, waarde), ReelSim (gevecht met een vis), MonsterSim (gevecht met een zeemonster), Levels, Format, WorldState
+src/shared/config     cijfers: Rarity, Zones, Species, Monsters, Mutations, Gear, Events, Skins (de lijsten staan in looks/), Products, ambience/<Zone>
+src/shared/models     FishModels (meshes uit src/shared/assets/Fish.rbxm, mutaties in fish/Mutate), RodModels, BoatModels, BobberModels, Finish (materiaal, glans en bewegende kleuren van skins). Boten en hengels: onzichtbare natuurkunde plus schrijnwerk uit src/shared/assets/Gear*.rbxm (gemaakt door tools/studio/gear, zie save.luau); kleuren per rol in boats/Paint en RodModels
+src/shared            FishMath (kansen, waarde), ReelSim (gevecht met een vis), MonsterSim (gevecht met een zeemonster), SkinNeeds (wat een verdiende skin vraagt), Levels, Format, WorldState
 src/server/logic      pure spelregels op gewone tabellen, zonder Roblox-services; hier horen de unittests bij
 src/server/services   een bestand per systeem met start(); Main.server start ze allemaal vanzelf
 src/server/world      WorldKit (bouwhulp), WorldBuilder, zones/<ZoneId>, extras/<Naam>
@@ -53,7 +53,7 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 | aquariumPlace, aquariumTake | id, slot / slot | AquariumService |
 | aquariumBuySlot, aquariumBuyTheme, aquariumTheme | - / id / id | AquariumService |
 | buyWithCoins | key uit Products of Skins | ShopService |
-| equipSkin | kind = rod of boat, id ("" = geen) | ShopService |
+| equipSkin | kind = rod, boat, bobber of wake; id ("" = geen) | SkinService |
 | devPurchase | key; alleen in Studio, alleen als id = 0 | ShopService |
 
 ## Client: Store-sleutels
@@ -69,7 +69,8 @@ Een systeem toevoegen betekent een bestand toevoegen. Main.server, Main.client, 
 - `announce = { text, color }` voor chat en banner. `arrived = { zoneId, deep, at }` na reizen (`at`: CFrame waar de camera heen draait).
 - `toast`: via `Store.toast(text, "good"|"bad"|"info")`.
 - `boat`: de boot waar deze speler op zit, `cardOpen`: de vangstkaart staat open, `bookView`: "chances" opent het boek op de kansen. Spelerattribuut `BoatOut`: je boot ligt in het water.
-- `screen`: naam van het open scherm of nil: "Market", "Shop", "Book", "Quests", "Map", "Aquarium", "Daily", "Tournament". Er is er hooguit een open. Open met `Store.set("screen", "Book")`, optioneel eerst `Store.set("shopTab", "Rods"|"Bait"|"Bags"|"Boats"|"Skins"|"Premium")`.
+- `screen`: naam van het open scherm of nil: "Market", "Shop", "Book", "Quests", "Map", "Aquarium", "Daily", "Tournament", "Skins". Er is er hooguit een open. Open met `Store.set("screen", "Book")`, optioneel eerst `Store.set("shopTab", "Rods"|"Bait"|"Bags"|"Boats"|"Premium")`. Het tabblad Skins in de winkel opent het scherm "Skins".
+- Skins: spelerattributen `RodSkin` en `BobberSkin`, op een bootmodel `Skin` en `Wake`. `world/SkinFx` tekent daar de bewegende kleuren, deeltjes en het spoor bij, alleen dichtbij. Een skin toevoegen is een regel in `config/looks`; de tests bewaken dat hij compleet is en een gratis weg heeft.
 - `zone = { id, deep }`: waar deze speler nu is (Ambience zet dit).
 - `Api.request(action, payload) -> ok, result`; `Api.try` toont een weigering vanzelf als toast.
 

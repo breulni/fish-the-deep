@@ -68,12 +68,20 @@ Soms bijt er geen vis maar een zeemonster (idee van de eigenaar, 31 december 202
 Alles is gratis haalbaar, betalen versnelt of versiert alleen.
 - Geluksaas-pakketten 79, 199 en 499 Robux. Hetzelfde aas is met munten en quests te verdienen, effect en kansen zichtbaar.
 - 2x verkoop pas 299 Robux.
-- Boot-skins en hengel-skins 199 tot 799 Robux, alleen uiterlijk.
+- Acht boot- en hengel-skins 199 tot 799 Robux, alleen uiterlijk en ook met munten te koop.
 - Extra aquarium en decoratie 499 Robux, ook met munten.
 - VIP-titel en gouden naamplaat 399 Robux, geen gameplay-voordeel.
 - Private server 99 Robux.
 
 Geen betaalde vis, zone of hengel die gratis onbereikbaar is, geen kansen verbergen, geen trading van vissen tegen Robux.
+
+## Skins
+87 skins in vier soorten: hengels (27), boten (23), dobbers (24) en bootsporen (13). Een skin verandert alleen het uiterlijk: nooit snelheid, beet, kansen of munten.
+- 54 zijn met munten te koop, van 200 (Cork Float) tot 1.200.000 (Aurora). 33 zijn niet te koop en verdien je door te spelen: vangsten, soorten, mutaties, niveau, dagcadeaus, volle boekpagina's en verslagen zeemonsters.
+- Verdiende skins zijn een bewijs van wat je deed. Ze zijn dus nooit met Robux of munten te krijgen, en geven geen voordeel.
+- Geen skin-kisten of loting: je ziet altijd vooraf wat je krijgt en wat het kost.
+- Duurdere en verdiende skins hebben meer: andere materialen, kleuren die langzaam bewegen, vonken, sneeuw, mist of licht.
+- De eerste skin is haalbaar in de eerste minuten, en andere spelers zien wat je draagt.
 
 ## Dagelijkse terugkeer en sessies
 - Dagelijkse beloning tot dag 7, dagelijkse vangst-quest en wekelijks zwaarste-vis-toernooi.

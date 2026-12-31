@@ -1,4 +1,4 @@
--- Robux purchases, game passes, skins and the coin prices of premium items.
+-- Robux purchases, game passes and the coin prices of premium items.
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -167,19 +167,6 @@ local function buyWithCoins(player: Player, payload): (boolean, any)
 	return ok, result
 end
 
-local function equipSkin(player: Player, payload): (boolean, any)
-	local data = Profiles.get(player)
-	if not data then
-		return false, LOADING
-	end
-	local ok, message = Purchases.equipSkin(data, payload.kind, payload.id)
-	if ok then
-		Profiles.changed(player)
-		Bus.fire("skin", player, { kind = payload.kind, id = payload.id })
-	end
-	return ok, message
-end
-
 -- Lets the shop be tested before the owner has created the products. Never works in a published server.
 local function devPurchase(player: Player, payload): (boolean, any)
 	local key = payload.key
@@ -211,7 +198,6 @@ function ShopService.start()
 	MarketplaceService.ProcessReceipt = processReceipt
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(passPromptClosed)
 	Router.on("buyWithCoins", buyWithCoins)
-	Router.on("equipSkin", equipSkin)
 	Router.on("devPurchase", devPurchase)
 	Bus.on("loaded", function(player)
 		task.spawn(watch, player)

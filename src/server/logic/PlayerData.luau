@@ -4,6 +4,7 @@ local Gear = require(Shared.config.Gear)
 local Levels = require(Shared.Levels)
 local Monsters = require(Shared.config.Monsters)
 local Mutations = require(Shared.config.Mutations)
+local Skins = require(Shared.config.Skins)
 local Species = require(Shared.config.Species)
 local Zones = require(Shared.config.Zones)
 
@@ -34,9 +35,11 @@ function PlayerData.template()
 		daily = { lastDay = 0, streak = 0 },
 		dailyQuest = { day = 0, progress = 0, claimed = false },
 		tournament = { week = 0, best = 0, species = "", claimedWeek = 0, lastWeek = 0, lastBest = 0 },
-		skins = { rod = {}, boat = {} },
+		skins = { rod = {}, boat = {}, bobber = {}, wake = {} },
 		rodSkin = "",
 		boatSkin = "",
+		bobberSkin = "",
+		wakeSkin = "",
 		passes = {}, -- one-time products bought with Robux or coins
 		receipts = {}, -- newest Robux receipts, so a purchase is never paid out twice
 		stats = { catches = 0, sold = 0, earned = 0, robux = 0, mutations = 0, heaviest = 0 },
@@ -124,6 +127,12 @@ function PlayerData.sanitize(data)
 	end
 	if data.boat ~= "" and not Gear.boats[data.boat] then
 		data.boat = ""
+	end
+	for _, kind in Skins.KINDS do
+		local key = kind .. "Skin"
+		if not Skins.get(kind, data[key]) or not data.skins[kind][data[key]] then
+			data[key] = ""
+		end
 	end
 	data.bag = math.clamp(math.floor(data.bag), 1, #Gear.bags)
 	data.coins = math.max(0, math.floor(data.coins))

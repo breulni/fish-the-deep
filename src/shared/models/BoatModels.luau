@@ -5,6 +5,7 @@
 -- Handling lives here because the skipper's client drives with it and the server checks against the same limits.
 local Shared = script.Parent.Parent
 local Gear = require(Shared.config.Gear)
+local Finish = require(script.Parent.Finish)
 local Paint = require(script.Parent.boats.Paint)
 local Skins = require(Shared.config.Skins)
 local Zones = require(Shared.config.Zones)
@@ -121,13 +122,14 @@ local function shell(b: Build)
 end
 
 -- What people see: every piece knows its place on the boat through its pivot, and its paint through its role.
-local function joinery(b: Build)
+local function joinery(b: Build, skin: any)
 	for _, source in Shared.assets[b.spec.look]:GetChildren() do
 		if source:IsA("BasePart") then
 			local part = source:Clone()
 			local role = part:GetAttribute("role")
-			part.Color = Paint.shade(b.colors[role], part:GetAttribute("shade"))
+			part.Color = Finish.shade(b.colors[role], part:GetAttribute("shade"))
 			part.Transparency = part:GetAttribute("transparency") or 0
+			Finish.apply(part, role, skin)
 			part.CastShadow = part.Transparency == 0 and not Paint.NO_SHADOW[role]
 			part.CanCollide = false
 			part.CanQuery = false
@@ -317,10 +319,11 @@ end
 -- boat always has the same parts in the same order, whatever the skin: BoatService repaints a sailing boat with that.
 function BoatModels.build(boatId: string, skinId: string?): Model
 	local spec = BoatModels.specs[boatId]
-	local skin = skinId and Skins.defs[skinId]
-	local colors = Paint.colors(boatId, if skin and skin.kind == "boat" then skin.colors else nil)
+	local skin = Skins.get("boat", skinId)
+	local colors = Paint.colors(boatId, if skin then skin.colors else nil)
 	local model = Instance.new("Model")
 	model.Name = boatId
+	model:SetAttribute("Skin", if skin then skin.id else nil)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- a boat without its seats or constraints is useless
 
 	local hull = Instance.new("Part")
@@ -340,7 +343,7 @@ function BoatModels.build(boatId: string, skinId: string?): Model
 
 	local b: Build = { model = model, hull = hull, spec = spec, colors = colors }
 	shell(b)
-	joinery(b)
+	joinery(b, skin)
 	local deck, side = BoatModels.DECK, spec.width / 2 - 3
 	seat(b, 1, CFrame.new(0, deck, spec.helm))
 	-- The crew looks out over the water, ready to fish.

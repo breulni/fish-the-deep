@@ -133,6 +133,11 @@ local function forgeries(player: Player)
 		{ "buyWithCoins", { key = "GrandAquarium" } },
 		{ "buyWithCoins", { key = "LuckyLarge" } },
 		{ "equipSkin", { kind = "rod", id = "Starlight" } },
+		{ "equipSkin", { kind = "wake", id = "GoldDust" } },
+		{ "equipSkin", { kind = "receipts", id = "" } },
+		{ "equipSkin", { kind = nan, id = nan } },
+		{ "buyWithCoins", { key = "WyrmCrown" } },
+		{ "buyWithCoins", { key = nan } },
 		{ "devPurchase", { key = "nothing" } },
 		{ "give", { coins = 1e9 } },
 		{ nan, {} },
@@ -161,6 +166,34 @@ local function lureMonster(player: Player): boolean
 	return waitUntil(30, function()
 		return FishingService.phase(player) == "monster"
 	end)
+end
+
+-- What one player wears has to be seen by the others, and only what they really own.
+local function skins(a: Player, b: Player)
+	local data = Profiles.get(a)
+	local before = data.coins
+	check("a buys a rod skin", request(a, "buyWithCoins", { key = "SeaMint" }))
+	check("a buys a bobber", request(a, "buyWithCoins", { key = "RubberDuck" }))
+	check("a buys a wake", request(a, "buyWithCoins", { key = "SoftBubbles" }))
+	check("a paid once", before - data.coins == 900 + 2000 + 1500, before - data.coins)
+	check("buying twice is refused", not request(a, "buyWithCoins", { key = "SeaMint" }))
+	check("b cannot wear what a bought", not request(b, "equipSkin", { kind = "rod", id = "SeaMint" }))
+	check("a casts", channel:InvokeClient(a, "cast"))
+	task.wait(1.5)
+	local seen = channel:InvokeClient(b, "looks", a.UserId)
+	check("b sees the rod skin of a", seen.rod == "SeaMint", seen.rod)
+	check("b sees the bobber of a", seen.bobber == "RubberDuck", seen.bobber)
+	data.stats.catches = math.max(data.stats.catches, 100)
+	Profiles.changed(a)
+	task.wait(0.3)
+	check("an earned skin arrives by itself", data.skins.boat.TrustyHull == true)
+	check("a wears it", request(a, "equipSkin", { kind = "boat", id = "TrustyHull" }))
+	check(
+		"a is done fishing",
+		waitUntil(40, function()
+			return FishingService.phase(a) == nil
+		end)
+	)
 end
 
 local function monsters(a: Player, b: Player, c: Player)
@@ -253,6 +286,7 @@ local function coop()
 	unlock(a)
 	unlock(b)
 	unlock(c)
+	skins(a, b)
 	task.wait(0.5)
 	local dock
 	for _, part in CollectionService:GetTagged("BoatDock") do
@@ -271,6 +305,11 @@ local function coop()
 		task.wait(1)
 		local boat = boatOf(a)
 		check("boat is in the world", boat ~= nil)
+		check(
+			"the boat wears its skin and trail",
+			boat and boat:GetAttribute("Skin") == "TrustyHull" and boat:GetAttribute("Wake") == "SoftBubbles",
+			boat and boat:GetAttribute("Skin")
+		)
 		if boat then
 			local seats = seatsOf(boat)
 			check("boat has four seats", #seats == 4, #seats)

@@ -4,6 +4,7 @@ local Gear = require(Shared.config.Gear)
 local PlayerData = require(script.Parent.PlayerData)
 local Products = require(Shared.config.Products)
 local Skins = require(Shared.config.Skins)
+local Wardrobe = require(script.Parent.Wardrobe)
 local Zones = require(Shared.config.Zones)
 
 local Purchases = {}
@@ -47,8 +48,7 @@ end
 function Purchases.owns(data, key: string): boolean
 	local def = Products.defs[key]
 	if def.grant and def.grant.skin then
-		local skin = def.grant.skin
-		return data.skins[Skins.defs[skin].kind][skin] == true
+		return Wardrobe.owns(data, Skins.defs[def.grant.skin].kind, def.grant.skin)
 	end
 	return data.passes[key] == true
 end
@@ -72,12 +72,6 @@ local function compensate(data, robux: number, restricted: boolean): string
 	return amount .. " " .. Gear.baits[bait].name
 end
 
-local function giveSkin(data, id: string)
-	local kind = Skins.defs[id].kind
-	data.skins[kind][id] = true
-	data[kind .. "Skin"] = id
-end
-
 -- Hands over a developer product (or the same thing bought with coins). Returns a short text for the player.
 function Purchases.grant(data, key: string, restricted: boolean): string
 	local def = Products.defs[key]
@@ -93,7 +87,7 @@ function Purchases.grant(data, key: string, restricted: boolean): string
 		PlayerData.addBait(data, bait, amount)
 	end
 	if grant.skin then
-		giveSkin(data, grant.skin)
+		Wardrobe.give(data, grant.skin)
 	elseif def.once then
 		data.passes[key] = true
 	end
@@ -157,10 +151,12 @@ function Purchases.buyWithCoins(data, flags, key: any): (boolean, any)
 	if skin then
 		if data.skins[skin.kind][key] then
 			return false, "You already own this."
+		elseif not skin.coins then
+			return false, "This skin has to be earned."
 		elseif not PlayerData.spend(data, skin.coins) then
 			return false, "Not enough coins."
 		end
-		giveSkin(data, key)
+		Wardrobe.give(data, key)
 		return true, { key = key }
 	elseif not def or not def.coins then
 		return false, "This is not for sale for coins."
@@ -175,18 +171,6 @@ function Purchases.buyWithCoins(data, flags, key: any): (boolean, any)
 		return true, { key = key }
 	end
 	return true, { key = key, text = Purchases.grant(data, key, flags.randomItemsRestricted) }
-end
-
-function Purchases.equipSkin(data, kind: any, id: any): (boolean, string?)
-	if kind ~= "rod" and kind ~= "boat" then
-		return false, "Unknown skin."
-	end
-	local skin = lookup(Skins.defs, id)
-	if id ~= "" and not (skin and skin.kind == kind and data.skins[kind][id]) then
-		return false, "You do not own this yet."
-	end
-	data[kind .. "Skin"] = id
-	return true
 end
 
 -- What something costs, for the "buy" and "unlock" events on the bus. nil when it has no coin price.

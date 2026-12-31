@@ -40,7 +40,7 @@ return function(t)
 		local Skins = require(Shared.config.Skins)
 		for _, id in Gear.BOATS do
 			local own = Paint.colors(id)
-			for _, skinId in Skins.BOAT do
+			for _, skinId in Skins.order.boat do
 				local skin = Skins.defs[skinId].colors
 				local painted = Paint.colors(id, skin)
 				for role, color in own do

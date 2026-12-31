@@ -5,7 +5,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local BoatModels = require(Shared.models.BoatModels)
 local Gear = require(Shared.config.Gear)
-local Skins = require(Shared.config.Skins)
+local Wardrobe = require(script.Parent.Wardrobe)
 
 local Boats = {}
 
@@ -33,12 +33,7 @@ function Boats.choose(data: any): (string?, string?)
 	if type(id) ~= "string" or not Gear.boats[id] or not data.boats[id] then
 		return nil
 	end
-	local skin = data.boatSkin
-	local def = type(skin) == "string" and Skins.defs[skin]
-	if not def or def.kind ~= "boat" or not data.skins.boat[skin] then
-		skin = nil
-	end
-	return id, skin
+	return id, Wardrobe.worn(data, "boat")
 end
 
 -- May this player call a boat now? aboard: ids of everybody on the old boat, sitting or standing.

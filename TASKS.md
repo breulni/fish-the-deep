@@ -49,3 +49,8 @@ Geen dagindeling. De eigenaar zit niet voor zijn pc: werk volledig zelfstandig d
 - [x] Soms bijt een zeemonster en moet je vechten om te overleven: vijf monsters, springen en harpoenen, server speelt het gevecht na.
 - [x] Scherm, camera, geluid en monsterpagina in het boek, met muis, toetsen en touch.
 - [x] Zelftest: alle vijf zones, steiger en boot, winnen, verliezen en doorknippen, drie spelers tegelijk, vervalste gevechten geweigerd.
+
+## Fase 7: veel skins (vraag van de eigenaar, 31 december 2026)
+- [x] Van 8 naar 87 skins: hengels, boten, dobbers en bootsporen. Met munten te koop of te verdienen, alleen uiterlijk, server beslist over bezit.
+- [x] Kleedkamer-scherm met groot voorbeeld, voortgang en kopen of dragen, met muis en touch.
+- [x] Zelftest: kopen, dragen, uitdoen, verdienen door te vissen, varen met elke soort effect, drie spelers tegelijk, vervalste aanvragen geweigerd.

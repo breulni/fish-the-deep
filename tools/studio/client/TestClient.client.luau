@@ -90,6 +90,16 @@ channel.OnClientInvoke = function(command, a, b)
 			screens = #Players.LocalPlayer.PlayerGui:GetChildren(),
 			event = state and state:GetAttribute("EventId") or "",
 		}
+	elseif command == "looks" then
+		local player = Players:GetPlayerByUserId(a)
+		local rod = player and player.Character and player.Character:FindFirstChild("Rod")
+		local seenLooks = { rod = rod and rod:GetAttribute("Skin") }
+		for _, model in workspace.CastViews:GetChildren() do
+			if model.Name == "Bobber" and model:GetAttribute("Skin") then
+				seenLooks.bobber = model:GetAttribute("Skin")
+			end
+		end
+		return seenLooks
 	elseif command == "leaveTest" then
 		task.delay(0.1, function()
 			StudioTestService:LeaveTest()

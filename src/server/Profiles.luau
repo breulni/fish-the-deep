@@ -17,6 +17,7 @@ local store = ProfileStore.New("PlayerData_v1", PlayerData.template())
 local sessions = {} -- [player] = { profile, flags }
 local dirty = {}
 local views = {} -- [key] = fn(data, flags, player)
+local before = {} -- fn(player, data)
 
 -- Returns data, flags or nil when the profile is not loaded (or no longer ours).
 function Profiles.get(player: Player): (any, Flags)
@@ -35,6 +36,11 @@ end
 -- Adds a computed field to what the client sees, for example the current quest.
 function Profiles.addView(key: string, fn: (any, Flags, Player) -> any)
 	views[key] = fn
+end
+
+-- Runs right before a changed save goes to its player; it may change the save as well.
+function Profiles.beforePush(fn: (Player, any) -> ())
+	table.insert(before, fn)
 end
 
 function Profiles.view(player: Player)
@@ -61,11 +67,19 @@ end
 function Profiles.flush()
 	for player in dirty do
 		dirty[player] = nil
+		local data = Profiles.get(player)
+		for _, fn in if data then before else {} do
+			local ok, problem = pcall(fn, player, data)
+			if not ok then
+				warn("[Profiles] before push failed:", problem)
+			end
+		end
 		local view = Profiles.view(player)
 		if view then
 			-- Other players see these through CastView and Titles.
 			player:SetAttribute("Rod", view.rod)
 			player:SetAttribute("RodSkin", view.rodSkin)
+			player:SetAttribute("BobberSkin", view.bobberSkin)
 			player:SetAttribute("Title", view.title)
 			Net.push(player, "profile", view)
 		end

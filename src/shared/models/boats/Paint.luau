@@ -36,12 +36,6 @@ local BOATS = {
 	},
 }
 
--- shade -1 is black, 1 is white.
-function Paint.shade(color: Color3, shade: number?): Color3
-	local s = shade or 0
-	return color:Lerp(if s < 0 then Color3.new() else Color3.new(1, 1, 1), math.abs(s))
-end
-
 -- skin = { main, trim, glow } or nil.
 function Paint.colors(boatId: string, skin: { Color3 }?): { [string]: Color3 }
 	local colors = table.clone(SHARED)

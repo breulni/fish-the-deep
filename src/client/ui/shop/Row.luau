@@ -56,12 +56,7 @@ local function picture(frame: Frame, spec: Spec)
 	Kit.glow({ Size = UDim2.fromScale(1.2, 1.2), Parent = stage }, spec.tint or Kit.accents.brass, 0.2)
 	if spec.picture then
 		local p = spec.picture
-		GearIcon.new(
-			{ Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = stage },
-			p[1] :: "rod" | "boat",
-			p[2],
-			p[3]
-		)
+		GearIcon.new({ Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = stage }, p[1], p[2], p[3])
 	else
 		local icon = Kit.icon(stage, spec.icon or "coin", 54, spec.tint or Kit.accents.brass)
 		icon.AnchorPoint, icon.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)

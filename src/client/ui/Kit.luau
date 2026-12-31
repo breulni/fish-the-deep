@@ -257,7 +257,14 @@ local function motion(object: Instance, seconds: number, goal: Props): Tween
 	return tween
 end
 
-type Look = { kind: string, accent: Color3, enabled: boolean, hover: boolean, down: boolean }
+type Look = {
+	kind: string,
+	accent: Color3,
+	enabled: boolean,
+	hover: boolean,
+	down: boolean,
+	running: { Tween }?,
+}
 local looks = setmetatable({} :: { [Instance]: Look }, { __mode = "k" })
 
 -- Fill, fill transparency, letters, edge, edge transparency.
@@ -281,6 +288,11 @@ end
 
 local function repaint(button: TextButton, seconds: number)
 	local look = looks[button]
+	-- A fade that still runs would paint over the new look.
+	for _, tween in look.running or {} do
+		tween:Cancel()
+	end
+	look.running = nil
 	local fill, clear, letters, edge, edgeClear = paint(look)
 	local sheen = button:FindFirstChild("Sheen") :: UIGradient
 	sheen.Enabled = look.enabled and look.kind == "primary"
@@ -299,8 +311,10 @@ local function repaint(button: TextButton, seconds: number)
 		button.BackgroundColor3, button.BackgroundTransparency = fill, clear
 		stroke.Transparency = edgeClear
 	else
-		motion(button, seconds, { BackgroundColor3 = fill, BackgroundTransparency = clear })
-		motion(stroke, seconds, { Transparency = edgeClear })
+		look.running = {
+			motion(button, seconds, { BackgroundColor3 = fill, BackgroundTransparency = clear }),
+			motion(stroke, seconds, { Transparency = edgeClear }),
+		}
 	end
 end
 

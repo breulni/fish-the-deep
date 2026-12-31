@@ -4,12 +4,14 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Client = script.Parent.Parent
+local BobberModels = require(Shared.models.BobberModels)
 local Effects = require(script.Parent.Effects)
 local FishModels = require(Shared.models.FishModels)
 local Gear = require(Shared.config.Gear)
 local Rarity = require(Shared.config.Rarity)
 local RodModels = require(Shared.models.RodModels)
 local Skins = require(Shared.config.Skins)
+local SkinFx = require(script.Parent.SkinFx)
 local Sound = require(script.Parent.Sound)
 local Species = require(Shared.config.Species)
 local Store = require(Client.Store)
@@ -39,10 +41,7 @@ local function rodOf(player: Player, view: any): (string, string?)
 	if type(rod) ~= "string" or not Gear.rods[rod] then
 		rod = "Wooden"
 	end
-	if type(skin) ~= "string" or not Skins.defs[skin] then
-		skin = nil
-	end
-	return rod, skin
+	return rod, if Skins.get("rod", skin) then skin else nil
 end
 
 local function handOf(character: Model): BasePart?
@@ -96,6 +95,7 @@ local function ensureRod(player: Player, view: any)
 	dropLine(view)
 	dropRod(view)
 	local rod = RodModels.build(rodId, skin)
+	rod:AddTag(SkinFx.TAG)
 	local handle = rod.PrimaryPart :: BasePart
 	local weld = Instance.new("Weld")
 	weld.Name = "RodGrip"
@@ -121,31 +121,20 @@ local function tipOf(view: any): Attachment?
 	return view.rod and view.rod:FindFirstChild("Tip", true) :: Attachment?
 end
 
-local function newBobber(tip: Attachment, at: Vector3): (Model, Attachment, Beam)
-	local model = Instance.new("Model")
-	model.Name = "Bobber"
-	local function ball(size: number, color: Color3, height: number): Part
-		local part = Instance.new("Part")
-		part.Shape = Enum.PartType.Ball
-		part.Size = Vector3.one * size
-		part.Color = color
-		part.Material = Enum.Material.SmoothPlastic
-		part.Anchored = true
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.CastShadow = false
-		part.CFrame = CFrame.new(at + Vector3.new(0, height, 0))
-		part.Parent = model
-		return part
-	end
-	local base = ball(0.75, Color3.fromRGB(245, 245, 240), 0)
-	ball(0.55, Color3.fromRGB(240, 70, 70), 0.3)
-	model.PrimaryPart = base
+local function bobberOf(player: Player): any
+	local profile = player == localPlayer and Store.get("profile")
+	return player:GetAttribute("BobberSkin") or (if profile then profile.bobberSkin else nil)
+end
+
+local function newBobber(player: Player, tip: Attachment, at: Vector3): (Model, Beam)
+	local model, height = BobberModels.build(bobberOf(player))
+	model:PivotTo(CFrame.new(at))
+	model:AddTag(SkinFx.TAG)
+	local base = model.PrimaryPart :: BasePart
 
 	local top = Instance.new("Attachment")
 	-- Its right axis points up, so a negative curve makes the line hang down.
-	top.CFrame = CFrame.new(0, 0.55, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	top.CFrame = base.PivotOffset * CFrame.new(0, height, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	top.Parent = base
 	local beam = Instance.new("Beam")
 	beam.Attachment0 = tip
@@ -159,7 +148,7 @@ local function newBobber(tip: Attachment, at: Vector3): (Model, Attachment, Beam
 	beam.LightInfluence = 0.5
 	beam.Parent = base
 	model.Parent = folder
-	return model, top, beam
+	return model, beam
 end
 
 local function setPhase(line: any, phase: string)
@@ -187,7 +176,7 @@ local function throw(player: Player, target: Vector3)
 		return
 	end
 	dropLine(view)
-	local bobber, _, beam = newBobber(tip, tip.WorldPosition)
+	local bobber, beam = newBobber(player, tip, tip.WorldPosition)
 	view.line = { phase = "casting", t = 0, target = target, bobber = bobber, beam = beam, splashIn = 0 }
 	if player == localPlayer then
 		faceTarget(target)
@@ -197,7 +186,7 @@ end
 local function retract(view: any)
 	local line = view.line
 	if line and line.phase ~= "retract" then
-		line.from = (line.bobber.PrimaryPart :: BasePart).Position
+		line.from = line.bobber:GetPivot().Position
 		Sound.playAt("reelIn", line.from)
 		setPhase(line, "retract")
 	end
@@ -342,7 +331,11 @@ local function updateLine(view: any, dt: number, visible: boolean)
 	end
 
 	aim(view, target, pitch, bend)
-	bobber:PivotTo(CFrame.new(position))
+	-- It faces the angler and rocks on the waves.
+	local back = (tip.WorldPosition - position) * Vector3.new(1, 0, 1)
+	local facing = if back.Magnitude > 0.5 then CFrame.lookAlong(position, back) else CFrame.new(position)
+	local rock = CFrame.Angles(math.sin(line.t * 1.9) * 0.1, 0, math.sin(line.t * 2.6 + 1) * 0.12)
+	bobber:PivotTo(facing * rock)
 	beam.CurveSize1 = -sag
 end
 

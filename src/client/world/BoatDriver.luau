@@ -95,10 +95,11 @@ local function foam(model: Model)
 		return
 	end
 	local speed = hull.AssemblyLinearVelocity.Magnitude
+	local most = if model:GetAttribute("Wake") then 60 else 30 -- a skin has a closed trail, also at full speed
 	for _, point in hull:GetChildren() do
 		local emitter = point.Name == "WakePoint" and point:FindFirstChildOfClass("ParticleEmitter")
 		if emitter then
-			emitter.Rate = if speed > FOAM_AT then math.min(speed * 0.5, 30) else 0
+			emitter.Rate = if speed > FOAM_AT then math.min(speed * most / 60, most) else 0
 		end
 	end
 end

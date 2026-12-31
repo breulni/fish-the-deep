@@ -2,6 +2,7 @@
 -- The blank is a chain of welds, which lets the view bend it. Handle and Blank1..4 are invisible; what people see is
 -- the joinery from assets/GearRod<Id> (made by tools/studio/gear/rods.luau), hung on those five parts.
 local Shared = script.Parent.Parent
+local Finish = require(script.Parent.Finish)
 local Skins = require(Shared.config.Skins)
 
 local RodModels = {}
@@ -47,17 +48,17 @@ local function part(model: Model, name: string, size: Vector3): Part
 	return p
 end
 
-local function dress(model: Model, source: Instance, bases: { [number]: BasePart }, colors: any)
+local function dress(model: Model, source: Instance, bases: { [number]: BasePart }, colors: any, skin: any)
 	for _, item in source:GetChildren() do
 		if not item:IsA("BasePart") then
 			continue
 		end
 		local piece = item:Clone()
-		local color: Color3 = colors[piece:GetAttribute("role")]
-		local shade = piece:GetAttribute("shade") or 0
-		piece.Color = color:Lerp(if shade < 0 then Color3.new() else Color3.new(1, 1, 1), math.abs(shade))
+		local role = piece:GetAttribute("role")
+		piece.Color = Finish.shade(colors[role], piece:GetAttribute("shade"))
 		piece.Transparency = piece:GetAttribute("transparency") or 0
 		piece.Reflectance = piece:GetAttribute("reflectance") or 0
+		Finish.apply(piece, role, skin)
 		piece.Anchored = false
 		piece.CanCollide = false
 		piece.CanQuery = false
@@ -80,13 +81,14 @@ end
 function RodModels.build(rodId: string, skinId: string?): Model
 	local id = if STYLES[rodId] then rodId else "Wooden"
 	local style = STYLES[id]
-	local skin = if skinId then Skins.defs[skinId] else nil
-	local paint = if skin and skin.kind == "rod" then skin.colors else style.colors
+	local skin = Skins.get("rod", skinId)
+	local paint = if skin then skin.colors else style.colors
 	local colors: any = table.clone(FIXED)
 	colors.main, colors.trim, colors.glow = paint[1], paint[2], paint[3]
 
 	local model = Instance.new("Model")
 	model.Name = "Rod"
+	model:SetAttribute("Skin", if skin then skin.id else nil)
 	local handle = part(model, "Handle", Vector3.new(0.34, 0.34, 1.4))
 	model.PrimaryPart = handle
 
@@ -107,7 +109,7 @@ function RodModels.build(rodId: string, skinId: string?): Model
 	end
 
 	local source = Shared.assets["GearRod" .. id]
-	dress(model, source, bases, colors)
+	dress(model, source, bases, colors, skin)
 	local spot = source:FindFirstChild("Lamp1")
 	if spot then
 		local point = Instance.new("Attachment")

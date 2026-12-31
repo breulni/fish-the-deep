@@ -12,6 +12,7 @@ local Bus = require(Server.Bus)
 local Net = require(Server.Net)
 local Profiles = require(Server.Profiles)
 local Router = require(Server.Router)
+local Wardrobe = require(Server.logic.Wardrobe)
 local Zones = require(Shared.config.Zones)
 
 local BoatService = {}
@@ -196,6 +197,7 @@ end
 local function build(player: Player, boatId: string, skin: string?, at: CFrame)
 	local model = BoatModels.build(boatId, skin)
 	model:SetAttribute("OwnerId", player.UserId)
+	model:SetAttribute("Wake", Wardrobe.worn(Profiles.get(player), "wake")) -- drawn by client/world/SkinFx
 	model:PivotTo(at)
 	local entry = {
 		boat = Boats.launch(fleet, player.UserId, boatId, at, os.clock()),
@@ -255,10 +257,20 @@ local function repaint(player: Player)
 			part.Color = from.Color
 			if part:IsA("BasePart") then
 				part.Material = from.Material
+				part.Reflectance = from.Reflectance
 			end
 		end
 	end
+	entry.model:SetAttribute("Skin", fresh:GetAttribute("Skin"))
 	fresh:Destroy()
+end
+
+local function retrail(player: Player)
+	local boat, data = fleet.boats[player.UserId], Profiles.get(player)
+	local entry = boat and live[boat]
+	if entry and data then
+		entry.model:SetAttribute("Wake", Wardrobe.worn(data, "wake"))
+	end
 end
 
 -- The payload is ignored on purpose: which boat, which paint and where all follow from the save and the world.
@@ -473,6 +485,8 @@ function BoatService.start()
 	Bus.on("skin", function(player, info)
 		if info.kind == "boat" then
 			repaint(player)
+		elseif info.kind == "wake" then
+			retrail(player)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

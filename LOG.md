@@ -227,3 +227,30 @@ Vraag van de eigenaar: "Kan je ook iets toevoegen dat je bv een zeemonster vangt
 **Niet getest**: een echte telefoon, een controller, het geluid door een mens beluisterd, en de eerste ontmoeting na 8 vangsten in een lopende game (wel in een unittest).
 
 **Let op bij publiceren**: in de vragenlijst is Geweld nu "Yes, mild en niet-realistisch" (docs/PUBLISH.md). De privé-testversie op Roblox heeft de monsters nog niet.
+
+## 31 december 2026: fase 7, veel skins
+Vraag van de eigenaar: "Steek in alle games veel skins. (...) Geen pay 2 win maar veel skins". De vraag is ook doorgestuurd naar de vensters van de andere games; die doen hun eigen game.
+
+**Gemaakt**
+- Van 8 naar 87 skins: 27 hengels, 23 boten, 24 dobbers en 13 bootsporen. 54 voor munten, 33 alleen te verdienen door te spelen.
+- Skins kunnen nu meer dan kleur: materiaal, glans, kleuren die bewegen, deeltjes, licht en voor dobbers een eigen vorm.
+- Een kleedkamer-scherm achter het tabblad Skins in de winkel: groot draaiend voorbeeld, voortgang per verdiende skin, kopen, dragen en uitdoen.
+- Verdiende skins komen vanzelf binnen met een melding, ook met terugwerkende kracht voor bestaande spelers.
+
+**Keuzes**
+- Geen nieuwe Robux-producten. De acht bestaande skins blijven voor Robux of munten; de rest is er alleen voor munten of prestaties.
+- Geen kisten of loting: dat zijn betaalde kansen en die horen hier niet.
+- Alles is gebouwd met bestaande modellen, Roblox-materialen en eenvoudige vormen. Er is niets gegenereerd of geupload.
+- Een verdiende skin wordt niet vanzelf aangetrokken, een gekochte wel.
+
+**Wat stuk ging**
+- Een knop die net veranderde, bleef soms goud staan doordat een oude overgang erover schilderde (opgelost in Kit, dus voor alle schermen).
+- Neonrelingen op boten waren te fel en zijn vervangen door lava en metaal.
+- Lichtgevende sporen werden wit op blauw water; ze tellen nu bijna geen licht meer op.
+
+**Getest in Studio**
+- 166 unittests slagen, waaronder: elke skin is compleet, heeft precies een gratis weg en verandert niets anders in de save.
+- Muis, en tikken op een nagebootste iPhone 7: kopen, dragen, uitdoen, alle vier de tabbladen. Een skin echt verdiend door de vijftigste vis te vangen. Geen scriptfouten.
+- Drie spelers tegelijk, 0 fouten: de ander ziet hengel, dobber, boot en spoor; dragen wat een ander kocht, dubbel kopen en verdiende skins kopen wordt geweigerd. Deze test bevat ook de zeemonsters, nu met de aas-correctie van fase 6. Daarna is alleen de tint van het bootspoor nog veranderd.
+
+**Niet getest**: een echte telefoon, en hoe vlot het blijft met een volle server waarin iedereen bewegende skins draagt.
