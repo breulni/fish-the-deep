@@ -268,3 +268,6 @@ Vraag van de eigenaar: "Steek in alle games veel skins. (...) Geen pay 2 win maa
 - Winkel nagelezen: product-id 0 toont in de echte game "Soon", niet te kopen; `devPurchase` werkt alleen in Studio. Alles met een muntprijs blijft met munten te koop.
 - Winkeltekst aangevuld met zeemonsters en 87 skins. Korte lijst voor de eigenaar bovenaan `docs/PUBLISH.md`.
 - Nog altijd niet getest: echt opslaan op Roblox en een echte gsm. Dat is stap 1 voor de eigenaar en bepaalt of er gelanceerd kan worden.
+
+## 31 december 2026, avond: winkelplaatjes
+- Twee iconen en twee thumbnails in `assets/store`, van echte beelden uit de game (Stormneck bij zonsondergang, Crown Wyrm in de Crystal Abyss). De eigenaar uploadt ze zelf. Er is niets aan de game veranderd.

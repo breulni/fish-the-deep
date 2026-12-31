@@ -6,7 +6,7 @@ Voor de eigenaar. Je hoeft niet te kunnen programmeren. Volg de stappen van bove
 De nieuwste versie staat al in je prive-game Fish the Deep.
 1. **Op je gsm:** speel tien minuten, sluit af, open opnieuw. Munten, vissen en skins moeten er nog zijn. Zo niet: niet lanceren, meld het aan Claude.
 2. **Max spelers** van 50 naar **8** (deel 1, stap 4).
-3. **Titel, beschrijving, genre** plakken (deel 2), **icoon en thumbnail** toevoegen (deel 5).
+3. **Titel, beschrijving, genre** plakken (deel 2), **icoon en thumbnail** toevoegen (deel 5). De plaatjes staan klaar in `assets/store`.
 4. **Vragenlijst** invullen (deel 3).
 5. **Openbaar** zetten (deel 1, stap 8). Welke leeftijden mee mogen, hangt af van je account (deel 1, "Wat Roblox van je account vraagt").
 
@@ -142,6 +142,8 @@ De prijs in het dashboard moet gelijk zijn aan de tabel. Elk item hieronder komt
 "Eenmalig" betekent: het is bij Roblox een developer product, maar de game verkoopt het maar één keer per speler. Laat "external sales / Listed" uit, zodat alles alleen in de game verkocht wordt.
 
 ## 5. Icoon en thumbnails
+
+**Klaar om te uploaden** in `assets/store`, gemaakt van echte beelden uit de game: `icon.png` (Crown Wyrm), `icon-2.png` (Stormneck, om later te vergelijken), `thumb-1.png` en `thumb-2.png`. Monster en licht zijn voor de foto neergezet; de modellen zijn die uit de game. Opnieuw maken kan met `tools/store/compose.ps1`. De prompts hieronder zijn alleen nodig als je toch een getekend beeld wilt.
 
 Maten (Creator Hub): **icoon** vierkant 512x512; **thumbnail** 16:9, liefst 1920x1080 (maximaal 10; voor de homepagina onder 3 MB). Zet niets belangrijks onderaan. Geen gruwelijke wezens. Controleer op een klein scherm of het icoon leesbaar blijft. Upload: Configurations > Places > startplaats > Icon / Thumbnails.
 Bronnen: https://create.roblox.com/docs/production/publishing/experience-icons en https://create.roblox.com/docs/production/publishing/thumbnails
