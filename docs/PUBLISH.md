@@ -143,7 +143,7 @@ De prijs in het dashboard moet gelijk zijn aan de tabel. Elk item hieronder komt
 
 ## 5. Icoon en thumbnails
 
-**Klaar om te uploaden** in `assets/store`, gemaakt van echte beelden uit de game: `icon.png` (Crown Wyrm), `icon-2.png` (Stormneck, om later te vergelijken), `thumb-1.png` en `thumb-2.png`. Monster en licht zijn voor de foto neergezet; de modellen zijn die uit de game. Opnieuw maken kan met `tools/store/compose.ps1`. De prompts hieronder zijn alleen nodig als je toch een getekend beeld wilt.
+**Klaar om te uploaden** in `assets/store`, gemaakt van echte beelden uit de game: `icon.png` (Crown Wyrm), `icon-2.png` (Stormneck, om later te vergelijken), `thumb-1.jpg` en `thumb-2.jpg`. Monster en licht zijn voor de foto neergezet; de modellen zijn die uit de game. Opnieuw maken kan met `tools/store/compose.ps1`. De prompts hieronder zijn alleen nodig als je toch een getekend beeld wilt.
 
 Maten (Creator Hub): **icoon** vierkant 512x512; **thumbnail** 16:9, liefst 1920x1080 (maximaal 10; voor de homepagina onder 3 MB). Zet niets belangrijks onderaan. Geen gruwelijke wezens. Controleer op een klein scherm of het icoon leesbaar blijft. Upload: Configurations > Places > startplaats > Icon / Thumbnails.
 Bronnen: https://create.roblox.com/docs/production/publishing/experience-icons en https://create.roblox.com/docs/production/publishing/thumbnails
